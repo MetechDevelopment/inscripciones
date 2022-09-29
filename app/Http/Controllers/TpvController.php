@@ -36,27 +36,21 @@ class TpvController extends Controller
         } else {
             $response = $checkout->gatewayResponse();
 
-            try {
-                if ($response->isSuccessful()) {
-                    if ($checkout->status === 'processing') {
-                        $checkout->apply('pay');
-                    }
-                } else {
-                    if ($checkout->status === 'disabled') {
-                        $checkout = Checkout::where('user_id', $checkout->user_id)
-                        ->where('status', '!=', 'disabled')
-                        ->where('token', $checkout->token)
-                        ->first();
-                    } else {
-                        $checkout = $checkout->regenerateId();
-                    }
-
-                    $template = 'payments.error';
+            if ($response->isSuccessful()) {
+                if ($checkout->status === 'processing') {
+                    $checkout->apply('pay');
                 }
-            } catch (\Exception $e) {
-                Log::debug($e->getMessage());
-                // internal error, log exception and display a generic message to the customer
-                exit('Sorry, there was an error processing your payment. Please try again later.');
+            } else {
+                if ($checkout->status === 'disabled') {
+                    $checkout = Checkout::where('user_id', $checkout->user_id)
+                    ->where('status', '!=', 'disabled')
+                    ->where('token', $checkout->token)
+                    ->first();
+                } else {
+                    $checkout = $checkout->regenerateId();
+                }
+
+                $template = 'payments.error';
             }
         }
 
