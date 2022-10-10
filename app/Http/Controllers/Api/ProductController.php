@@ -40,6 +40,9 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        return $product;
+        return [
+            'product' => $product,
+            'registrations' => $product->registrations_paid_count
+        ];
     }
 }
