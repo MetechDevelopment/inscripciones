@@ -108,6 +108,21 @@ return [
             ]
         ],
 
+        'smtp_elmundo' => [
+            'transport' => 'smtp',
+            'host' => env('MAIL_ELMUNDO_HOST', 'smtp.mailgun.org'),
+            'port' => env('MAIL_ELMUNDO_PORT', 587),
+            'encryption' => env('MAIL_ELMUNDO_ENCRYPTION', 'tls'),
+            'username' => env('MAIL_ELMUNDO_USERNAME'),
+            'password' => env('MAIL_ELMUNDO_PASSWORD'),
+            'timeout' => null,
+            'auth_mode' => null,
+            'from' => [
+                'address' => env('MAIL_ELMUNDO_FROM_ADDRESS'),
+                'name' => env('MAIL_ELMUNDO_FROM_NAME'),
+            ]
+        ],
+
         'smtp_gmp' => [
             'transport' => 'smtp',
             'host' => env('MAIL_GMP_HOST', 'smtp.mailgun.org'),
