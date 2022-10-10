@@ -22,6 +22,7 @@ Route::prefix('v1')->group(function () {
 
     // Específico de Productos sin AUTH
     Route::get('/iii-foro/streaming-noauth', 'App\Http\Controllers\Api\IIIForoController@streamingNoAuth');
+    Route::get('/etm', 'App\Http\Controllers\Api\EtmController@index');
 
     // Necesita AUTH
     Route::middleware(['auth:sanctum'])->group(function () {
