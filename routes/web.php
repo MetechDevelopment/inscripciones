@@ -45,6 +45,7 @@ Route::get('/checkouts/payment/{checkout}', [CheckoutController::class, 'payment
 Route::get('/checkouts/purchase/{checkout}', [CheckoutController::class, 'purchase'])->name('checkouts.purchase');
 
 Route::get('/tickets/checkout/{checkout}/{token}', [TicketController::class, 'showCheckout'])->name('tickets.show.checkout');
+Route::get('/tickets/registrations/{checkout}/{token}', [TicketController::class, 'showRegistrations'])->name('tickets.show.registrations');
 Route::get('/tickets/{registration}/{id}', [TicketController::class, 'show'])->name('tickets.show');
 Route::get('/tickets/assign/{registration}/{id}', [TicketController::class, 'assign'])->name('tickets.assign');
 Route::put('/tickets/update/{registration}/{id}', [TicketController::class, 'update'])->name('tickets.update');

@@ -21,7 +21,7 @@ class TicketController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Registration  $registration
+     * @param  \App\Models\Checkout  $checkout
      * @return \Illuminate\Http\Response
      */
     public function showCheckout(Checkout $checkout, $token)
@@ -33,6 +33,27 @@ class TicketController extends Controller
         $user = $checkout->user;
 
         return view('tickets.checkout', [
+            'checkout' => $checkout,
+            'brand' => $this->getBrand($checkout),
+            'user' => $user
+        ]);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Checkout  $checkout
+     * @return \Illuminate\Http\Response
+     */
+    public function showRegistrations(Checkout $checkout, $token)
+    {
+        if ($checkout->token != $token) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $user = $checkout->user;
+
+        return view('tickets.registrations', [
             'checkout' => $checkout,
             'registrations' => $checkout->registrations,
             'brand' => $this->getBrand($checkout),
