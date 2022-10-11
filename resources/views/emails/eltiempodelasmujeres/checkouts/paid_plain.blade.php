@@ -1,18 +1,15 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-Te damos la bienvenida al {{ $checkout->campaign->name }}.
+Te damos la bienvenida a {{ $checkout->campaign->name }}.
 
-@if(empty($checkout->mode()['online']))
-Aquí tienes tus entradas:
-{{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
-@elseif(empty($checkout->mode()['presencial']))
-Podrás acceder al streaming mediante tu email y contraseña.
-@else
-Aquí tienes tus entradas:
+Aquí tienes tu entrada
 {{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 
-Podrás acceder al streaming mediante tu email y contraseña.
-@endif
+Te has inscrito a las siguientes actividades:
+
+@foreach($checkout->products as $product)
+{{ $product->start_date->format("H:i") }}h - {{ $product->name }}
+@endforeach
 
 A través del siguiente enlace podrás ver toda la información relativa al evento:
 https://eltiempodelasmujeres.elmundo.es/

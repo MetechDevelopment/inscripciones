@@ -34,7 +34,7 @@
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         ><strong
-                            >Te damos la bienvenida al {{
+                            >Te damos la bienvenida a {{
                             $checkout->campaign->name }}</strong
                         >.</mj-text
                     >
@@ -43,26 +43,33 @@
                         font-size="14px"
                         color="#2a3a4a"
                     >
-                        @if(empty($checkout->mode()['online'])) Aquí tienes tus
-                        entradas:
+                        Aquí tienes tu entrada:
                         <a
                             href="{{ route('tickets.show.checkout', ['checkout'
                         => $checkout, 'token' => $checkout->token]) }}"
                             >{{ route('tickets.show.checkout', ['checkout' =>
                             $checkout, 'token' => $checkout->token]) }}</a
                         >
-                        @elseif(empty($checkout->mode()['presencial'])) Podrás
-                        acceder al streaming mediante tu email y contraseña.
-                        @else Aquí tienes tus entradas:
-                        <a
-                            href="{{
-                        route('tickets.show.checkout', ['checkout' => $checkout,
-                        'token' => $checkout->token]) }}"
-                            >{{ route('tickets.show.checkout', ['checkout' =>
-                            $checkout, 'token' => $checkout->token]) }}</a
-                        ><br />
-                        Podrás acceder al streaming mediante tu email y
-                        contraseña. @endif
+                    </mj-text>
+                    <mj-text
+                        line-height="22px"
+                        font-size="14px"
+                        color="#2a3a4a"
+                    >
+                        Te has inscrito a las siguientes actividades:
+                    </mj-text>
+                    <mj-text
+                        line-height="22px"
+                        font-size="14px"
+                        color="#2a3a4a"
+                    >
+                        @foreach($checkout->products as $product)
+                        <span style="color: #e6007e"
+                            >{{ $product->start_date->format("H:i") }}h</span
+                        >
+                        <strong>{{ $product->name }}</strong>
+                        <hr />
+                        @endforeach
                     </mj-text>
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         >A través del siguiente enlace podrás ver toda la
@@ -75,7 +82,8 @@
                     >
                     <mj-button
                         href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}"
-                        background-color="#f45e43"
+                        background-color="#e6007e"
+                        border-radius="50px"
                         color="white"
                     >
                         Incluir en mi calendario
@@ -84,7 +92,7 @@
                         >Esperamos que disfrutes del evento,</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        ><strong>Telva</strong></mj-text
+                        ><strong>El Mundo</strong></mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         ><small
