@@ -15,7 +15,7 @@ Podrás acceder al streaming mediante tu email y contraseña.
 @endif
 
 A través del siguiente enlace podrás ver toda la información relativa al evento:
-https://energiayfelicidad.telva.com/
+https://eltiempodelasmujeres.elmundo.es/
 
 Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->products[0]]) }}
 
@@ -23,4 +23,4 @@ Esperamos que disfrutes del evento,
 
 Telva
 
-Más información: inscripciones.telva@unidadeditorial.es
+Más información: inscripciones.elmundo@unidadeditorial.es
