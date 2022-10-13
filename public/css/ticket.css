@@ -205,6 +205,17 @@ ul li a:hover {
     color: #a2aeae;
 }
 
+.products {
+    width: 45em;
+    margin: 0 auto;
+    font-family: sans-serif;
+    font-size: 0.9em;
+}
+
+.products span {
+    color: var(--primary);
+}
+
 @media print {
     .no-print,
     .no-print * {

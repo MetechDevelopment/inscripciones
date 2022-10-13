@@ -42,7 +42,7 @@
         }
     </style>
     @endif
-    <link rel="stylesheet" href="/css/ticket.css">
+    <link rel="stylesheet" href="/css/ticket.css?v3">
 </head>
 
 <body>
@@ -84,7 +84,6 @@
                 <h3>Edición Online<h3>
             </div>
             @endif
-
         </div>
         <div class="card cardRight">
             <div class="qr-container">
@@ -157,7 +156,16 @@
                 </svg></a>
         </li>
     </ul>
-    <p style="text-align:center"><small>Más información: <a href="mailto:{{ $checkout->campaign->from_address }}">{{ $checkout->campaign->from_address }}</a></small></p>
+    <div class="clearfix"></div>
+    <div class="products">
+        <h2>Te has inscrito a las siguientes actividades:</h2>
+        @foreach($checkout->products as $product)
+        <span>{{ $product->start_date->format("H:i") }}h</span>
+        {{ $product->name }}
+        <hr />
+        @endforeach
+    </div>
+    <p style="text-align:center;margin-top:2em"><small>Más información: <a href="mailto:{{ $checkout->campaign->from_address }}">{{ $checkout->campaign->from_address }}</a></small></p>
 </body>
 
 </html>
