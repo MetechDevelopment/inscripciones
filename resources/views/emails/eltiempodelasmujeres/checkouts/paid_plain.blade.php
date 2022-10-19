@@ -18,6 +18,6 @@ Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->pro
 
 Esperamos que disfrutes del evento,
 
-Telva
+El Mundo y Yo Dona
 
 Más información: inscripciones.elmundo@unidadeditorial.es
