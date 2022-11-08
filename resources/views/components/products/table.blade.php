@@ -1,8 +1,8 @@
-<div class="table table-responsive">
+<div class="table-responsive">
     <table class="table">
         <thead>
             <tr>
-                <th width="60%">Nombre</th>
+                <th>Nombre</th>
                 {{-- <th>Fecha</th> --}}
                 <th style="text-align: right">Inscripciones</th>
                 <th></th>
@@ -11,7 +11,7 @@
         <tbody>
             @foreach($products as $product)
             <tr>
-                <td class="font-weight">
+                <td class="font-weight" style="white-space: normal !important; word-wrap: break-word">
                     {{ $product->name }}<br>
                     <span class="badge badge-info">{{ $product->mode }}</span>
                 </td>
