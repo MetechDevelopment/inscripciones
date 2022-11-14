@@ -30,7 +30,6 @@ class VerificationController extends Controller
             if ($checkout) {
                 $registration = $checkout->registrations()
                     ->with(['user', 'product'])
-                    ->where('unique_id', $uniqueId)
                     ->where(function ($q) use ($request) {
                         if ($request->campaign_id) {
                             $q->whereHas('product', function ($q) use ($request) {
