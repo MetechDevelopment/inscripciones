@@ -49,6 +49,7 @@ class RegistrationController extends Controller
                     ->where('mode', $request->mode);
                 });
             })
+            ->groupBy('registrations.user_id')
             ->get();
 
         return new RegistrationCollection($registrations);
@@ -99,7 +100,7 @@ class RegistrationController extends Controller
             if (!$firstAction) {
                 $firstAction = $registration->product->first_action;
             }
-            
+
             $response['registrations'][] = $registration;
         }
 
@@ -116,7 +117,7 @@ class RegistrationController extends Controller
             $checkout->save();
         } else {
             CheckoutCreatedEvent::dispatch($checkout);
-            
+
             $checkout->user->notify(new CheckoutCreated($checkout));
         }
 
