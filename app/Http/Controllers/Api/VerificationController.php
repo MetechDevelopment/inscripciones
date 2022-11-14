@@ -57,15 +57,17 @@ class VerificationController extends Controller
         } catch (\Throwable $th) {
             abort(403, 'Registro no existente: '. $th->getMessage());
         }
-        
+
         try {
             $registration->guardAgainstAlreadyVerifiedRegistration($request);
         } catch (\Throwable $th) {
             abort(403, $th->getMessage());
         }
 
-        $registration->status = 'verified';
-        $registration->save();
+        if ($request->product_id) {
+            $registration->status = 'verified';
+            $registration->save();
+        }
 
         return new RegistrationResource($registration);
     }
