@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Middleware\EnsureRoleIsValid;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,11 +28,14 @@ Route::prefix('v1')->group(function () {
     // Necesita AUTH
     Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/logout', 'App\Http\Controllers\Api\AuthController@logout');
-        Route::get('/products', 'App\Http\Controllers\Api\ProductController@index');
-        Route::get('/campaigns', 'App\Http\Controllers\Api\CampaignController@index');
-        Route::get('/registrations/{product}', 'App\Http\Controllers\Api\RegistrationController@show');
-        Route::get('/registrations/campaign/{campaign}', 'App\Http\Controllers\Api\RegistrationController@campaign');
-        Route::post('/verify/{uniqueId}', 'App\Http\Controllers\Api\VerificationController@update');
+
+        Route::middleware([EnsureRoleIsValid::class])->group(function () {
+            Route::get('/products', 'App\Http\Controllers\Api\ProductController@index');
+            Route::get('/campaigns', 'App\Http\Controllers\Api\CampaignController@index');
+            Route::get('/registrations/{product}', 'App\Http\Controllers\Api\RegistrationController@show');
+            Route::get('/registrations/campaign/{campaign}', 'App\Http\Controllers\Api\RegistrationController@campaign');
+            Route::post('/verify/{uniqueId}', 'App\Http\Controllers\Api\VerificationController@update');
+        });
 
         // Específico de Productos
         Route::get('/iii-foro/streaming', 'App\Http\Controllers\Api\IIIForoController@streaming');
