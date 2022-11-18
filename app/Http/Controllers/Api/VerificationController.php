@@ -68,6 +68,10 @@ class VerificationController extends Controller
             $registration->save();
         }
 
+        if (!$checkout) {
+            $checkout = $registration->checkout;
+        }
+
         $checkout->status = 'verified';
         $checkout->save();
 
