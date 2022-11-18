@@ -68,6 +68,11 @@ class VerificationController extends Controller
             $registration->save();
         }
 
+        if ($request->campaign_id) {
+            $checkout->status = 'verified';
+            $checkout->save();
+        }
+
         return new RegistrationResource($registration);
     }
 }
