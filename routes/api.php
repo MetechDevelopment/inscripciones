@@ -28,10 +28,10 @@ Route::prefix('v1')->group(function () {
     // Necesita AUTH
     Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/logout', 'App\Http\Controllers\Api\AuthController@logout');
+        Route::get('/campaigns/{campaign}/user', 'App\Http\Controllers\Api\CampaignController@user');
 
         Route::middleware([EnsureRoleIsValid::class])->group(function () {
             Route::get('/products', 'App\Http\Controllers\Api\ProductController@index');
-            Route::get('/campaigns/{campaign}/user', 'App\Http\Controllers\Api\CampaignController@user');
             Route::get('/campaigns', 'App\Http\Controllers\Api\CampaignController@index');
             Route::get('/registrations/{product}', 'App\Http\Controllers\Api\RegistrationController@show');
             Route::get('/registrations/campaign/{campaign}', 'App\Http\Controllers\Api\RegistrationController@campaign');
