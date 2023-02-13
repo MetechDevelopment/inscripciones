@@ -32,6 +32,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware([EnsureRoleIsValid::class])->group(function () {
             Route::get('/products', 'App\Http\Controllers\Api\ProductController@index');
             Route::get('/campaigns', 'App\Http\Controllers\Api\CampaignController@index');
+            Route::get('/campaigns/{campaign}/user', 'App\Http\Controllers\Api\CampaignController@user');
             Route::get('/registrations/{product}', 'App\Http\Controllers\Api\RegistrationController@show');
             Route::get('/registrations/campaign/{campaign}', 'App\Http\Controllers\Api\RegistrationController@campaign');
             Route::post('/verify/{uniqueId}', 'App\Http\Controllers\Api\VerificationController@update');

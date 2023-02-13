@@ -8,7 +8,8 @@ use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
 class Partner extends Model
 {
-    use HasFactory, UsesTenantConnection;
+    use HasFactory;
+    use UsesTenantConnection;
 
     /**
      * The attributes that are mass assignable.

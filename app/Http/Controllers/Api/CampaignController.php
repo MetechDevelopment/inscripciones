@@ -20,4 +20,18 @@ class CampaignController extends Controller
 
         return new CampaignCollection($campaigns);
     }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function user(Request $request, Campaign $campaign)
+    {
+        $user = $request->user();
+
+        return $campaign->products()->whereHas('registrations', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
+        })->get();
+    }
 }
