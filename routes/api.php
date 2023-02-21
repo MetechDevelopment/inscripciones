@@ -25,10 +25,11 @@ Route::prefix('v1')->group(function () {
     Route::get('/iii-foro/streaming-noauth', 'App\Http\Controllers\Api\IIIForoController@streamingNoAuth');
     Route::get('/etm', 'App\Http\Controllers\Api\EtmController@index');
 
+    Route::get('/campaigns/{campaign}/user', 'App\Http\Controllers\Api\CampaignController@user');
+
     // Necesita AUTH
     Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/logout', 'App\Http\Controllers\Api\AuthController@logout');
-        Route::get('/campaigns/{campaign}/user', 'App\Http\Controllers\Api\CampaignController@user');
 
         Route::middleware([EnsureRoleIsValid::class])->group(function () {
             Route::get('/products', 'App\Http\Controllers\Api\ProductController@index');

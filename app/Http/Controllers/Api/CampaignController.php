@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Campaign;
+use App\Models\User;
 use App\Http\Resources\CampaignCollection;
 
 class CampaignController extends Controller
@@ -28,10 +29,11 @@ class CampaignController extends Controller
      */
     public function user(Request $request, Campaign $campaign)
     {
-        $user = $request->user();
+        $email = $request->email;
+        $user = User::where('email', $email)->firstOrFail();
 
         return $campaign->products()->whereHas('registrations', function ($query) use ($user) {
             $query->where('user_id', $user->id);
-        })->get();
+        })->pluck('id');
     }
 }
