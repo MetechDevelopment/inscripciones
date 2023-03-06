@@ -9,7 +9,8 @@ use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
 class Product extends Model
 {
-    use HasFactory, UsesTenantConnection;
+    use HasFactory;
+    use UsesTenantConnection;
 
     /**
      * The attributes that are mass assignable.
@@ -194,5 +195,29 @@ class Product extends Model
         return $this->checkouts()
             ->where('checkouts.status', 'cancelled')
             ->count();
+    }
+
+    /**
+     * Get the registrations count.
+     *
+     * @return string
+     */
+    public function getRegistrationsEntourageCountAttribute()
+    {
+        $count = 0;
+
+        $registrations = $this->registrations()
+          ->where('registrations.status', 'paid')
+          ->get();
+
+        foreach ($registrations as $registration) {
+            if (!empty($registration->metadata['entourage'])) {
+                $count += count($registration->metadata['entourage']) + 1;
+            } else {
+                $count += 1;
+            }
+        }
+
+        return $count;
     }
 }
