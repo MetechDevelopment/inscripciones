@@ -56,8 +56,8 @@
                         posible dentro de las próximas 48 horas.<br />
                         Por favor, envíenos el justificante de la transferencia
                         a
-                        <a href="mailto:premiosjuridico@expansion.com"
-                            >premiosjuridico@expansion.com</a
+                        <a href="mailto:reservafondos@expansion.com"
+                            >reservafondos@expansion.com</a
                         >. @endif
                     </mj-text>
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
@@ -83,9 +83,9 @@
                 <mj-text font-size="14px" color="#4a5a6a" align="center"
                     >Para cualquier consulta contacte con
                     <a
-                        href="mailto:premiosjuridico@expansion.com"
+                        href="mailto:reservafondos@expansion.com"
                         style="color: blue"
-                        >premiosjuridico@expansion.com</a
+                        >reservafondos@expansion.com</a
                     ></mj-text
                 >
             </mj-column>

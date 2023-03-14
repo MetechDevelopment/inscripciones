@@ -7,4 +7,4 @@ Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->pro
 Atentamente,
 Expansión
 
-Más información: premiosjuridico@expansion.com
+Más información: reservafondos@expansion.com
