@@ -26,15 +26,6 @@
                             $checkout->campaign->name }}</strong
                         >.</mj-text
                     >
-                    <mj-button
-                        href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}"
-                        border="1px solid #285DB2"
-                        background-color="#fff"
-                        color="#285DB2"
-                        align="left"
-                    >
-                        Incluir en mi calendario
-                    </mj-button>
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         >Atentamente,</mj-text
                     >
