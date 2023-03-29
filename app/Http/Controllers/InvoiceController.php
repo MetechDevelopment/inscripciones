@@ -386,6 +386,7 @@ class InvoiceController extends Controller
             return str_getcsv($v, ";");
         }, file($path));
 
+
         foreach ($data as $index => $import) {
             if ((isset($import[1]) && $import[1] == 'Factura') || $index === 0) {
                 continue;
@@ -412,7 +413,7 @@ class InvoiceController extends Controller
             $errorMessage = '';
 
             foreach ($errors as $error) {
-                $errorMessage .= 'Compra ' . $error['id'] . ' con precio ' . $error['price'] . '<br />';
+                $errorMessage .= 'Compra ' . $error[0] . ' con precio ' . $error[3] . '<br />';
             }
             return redirect()->back()->with('danger', '<strong>Errores en el archivo</strong>:<br />' . $errorMessage);
         } else {
