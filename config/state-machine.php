@@ -59,7 +59,7 @@ return [
                 'to' => 'denied',
             ],
             'cancel' => [
-                'from' => ['new', 'accepted', 'paid', 'pending'],
+                'from' => ['new', 'accepted', 'paid', 'pending', 'processing'],
                 'to' => 'cancelled',
             ],
             'verify' => [
