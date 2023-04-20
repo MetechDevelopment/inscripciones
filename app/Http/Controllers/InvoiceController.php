@@ -262,7 +262,7 @@ class InvoiceController extends Controller
                     foreach ($deals as $deal) {
                         $input = [
                             $counter,
-                            'ZAT',
+                            'ZFO',
                             str_pad($corporation, 4, '0', STR_PAD_LEFT),
                             str_pad($corporation, 4, '0', STR_PAD_LEFT),
                             '02',
