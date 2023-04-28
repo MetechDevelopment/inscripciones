@@ -19,7 +19,7 @@ https://congresointernacional.telva.com/
 
 Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->products[0]]) }}
 
-Esperamos que disfrutes del evento,
+Esperamos que disfrutes de esta interesante jornada,
 
 Telva
 
