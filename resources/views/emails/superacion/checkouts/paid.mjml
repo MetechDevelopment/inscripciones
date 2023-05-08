@@ -53,7 +53,7 @@
                         >
                         @elseif(empty($checkout->mode()['presencial'])) Podrás
                         acceder al streaming mediante tu email y contraseña.
-                        @else Aquí tienes tus entradas:
+                        @else Aquí tienes tu entrada:
                         <a
                             href="{{
                         route('tickets.show.checkout', ['checkout' => $checkout,

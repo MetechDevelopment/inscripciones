@@ -3,12 +3,12 @@ Estimad@ {{ $checkout->user->full_name }}
 Te damos la bienvenida al {{ $checkout->campaign->name }}.
 
 @if(empty($checkout->mode()['online']))
-Aquí tienes tus entradas:
+Aquí tienes tu entrada:
 {{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 @elseif(empty($checkout->mode()['presencial']))
 Podrás acceder al streaming mediante tu email y contraseña.
 @else
-Aquí tienes tus entradas:
+Aquí tienes tu entrada:
 {{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 
 Podrás acceder al streaming mediante tu email y contraseña.
