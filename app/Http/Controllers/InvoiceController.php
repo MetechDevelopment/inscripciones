@@ -155,7 +155,7 @@ class InvoiceController extends Controller
                     if ($product->order) {
                         $class = 'ZCF';
                     } else {
-                        $class = $checkout->amount > 0 ? 'ZAT' : 'ZAB';
+                        $class = 'ZFO';
                     }
 
                     $type = '';
