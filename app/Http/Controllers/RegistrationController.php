@@ -202,11 +202,11 @@ class RegistrationController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Resend the last email
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Registration  $registration
-     * @return \Illuminate\Http\Response
+     * @return void
      */
     public function resend(Registration $registration)
     {

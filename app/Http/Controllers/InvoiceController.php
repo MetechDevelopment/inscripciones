@@ -420,4 +420,17 @@ class InvoiceController extends Controller
             return redirect()->back()->with('success', '<strong>Facturas añadidas correctamente</strong>');
         }
     }
+
+    /**
+     * Resend the last email
+     *
+     * @param  \App\Models\Invoice  $invoice
+     * @return void
+     */
+    public function resend(Invoice $invoice)
+    {
+        $invoice->checkout->user->notify(new InvoiceCreatedNotification($invoice));
+
+        return redirect()->back();
+    }
 }
