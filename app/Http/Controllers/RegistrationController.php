@@ -296,7 +296,9 @@ class RegistrationController extends Controller
                         'metadata' => $request->all()
                     ]);
 
-                    $firstAction = $registration->product->first_action;
+                    $firstAction = $product->first_action;
+
+                    $checkout = $checkout->fresh();
 
                     if ($firstAction) {
                         $checkout->apply($firstAction);
