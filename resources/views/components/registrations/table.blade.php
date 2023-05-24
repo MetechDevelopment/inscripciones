@@ -1,15 +1,19 @@
 <div class="table-responsive">
-    @if (!$showProduct && $product->registrations->count() > 0)
-        <div class="toolbar">
-        </div>
-        <a href="#0" class="btn btn-danger" data-toggle="modal" data-target="#claim">Reclamar no pagados</a>
-        <x-modal :id="'claim'" :title="'Reclamar pendientes de pago'" :footer="''">
-            <p>¿Seguro que quieres mandar un email para reclamar el pago a TODOS los pendientes?</p>
-            <p class="text-danger"><strong>Recuerda completar las invitaciones antes de usar esta función.</strong></p>
-            <p><a href="{{ route('emails.claim', ['product' => $registrations[0]->product]) }}"
-                    class="btn btn-success">Enviar reclamacion de pago</a></p>
-        </x-modal>
-    @endif
+    <div class="toolbar">
+        <button type="button" class="btn btn-info" data-toggle="modal" data-target="#importModal">
+            Importar <i class="lni lni-upload"></i>
+        </button>
+        @if (!$showProduct && $product->registrations->count() > 0)
+            <a href="#0" class="btn btn-danger" data-toggle="modal" data-target="#claim">Reclamar no pagados</a>
+            <x-modal :id="'claim'" :title="'Reclamar pendientes de pago'" :footer="''">
+                <p>¿Seguro que quieres mandar un email para reclamar el pago a TODOS los pendientes?</p>
+                <p class="text-danger"><strong>Recuerda completar las invitaciones antes de usar esta función.</strong>
+                </p>
+                <p><a href="{{ route('emails.claim', ['product' => $registrations[0]->product]) }}"
+                        class="btn btn-success">Enviar reclamacion de pago</a></p>
+            </x-modal>
+        @endif
+    </div>
     <table class="table" {{ $showProduct ? '' : 'data-toggle=table' }} data-search="true" data-show-export="true"
         data-export-data-type="basic" data-export-types="['csv']" data-locale="es_ES" data-filter-control="true"
         data-toolbar=".toolbar">
@@ -48,9 +52,9 @@
                     @endif
                     <td>{{ !empty($registration->checkout->paid_at)
                         ? $registration->checkout->paid_at->format('d-m-Y
-                              H:i')
+                                                                                                              H:i')
                         : $registration->created_at->format('d-m-Y
-                              H:i') }}
+                                                                                                              H:i') }}
                     </td>
                     <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}</td>
                     <td>{{ $registration->user->full_name }}</td>
@@ -79,7 +83,7 @@
                                     @if ($registration->status === 'paid')
                                         @if ($registration->checkout->invoice && $registration->checkout->invoice->number)
                                             <div class="col-sm">
-                                              <a href="{{ route('invoices.resend', ['invoice' => $registration->checkout->invoice]) }}"
+                                                <a href="{{ route('invoices.resend', ['invoice' => $registration->checkout->invoice]) }}"
                                                     class="btn btn-info btn-block"
                                                     onsubmit="return confirm('Seguro que quieres reenviar la factura?');">
                                                     Reenviar factura
@@ -247,4 +251,31 @@
             @endforeach
         </tbody>
     </table>
+    <div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="importModalLabel">Importar registros</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>Archivo csv con nombre, apellidos y email</p>
+                    <form id="importForm" method="POST" action="{{ route('registrations.import') }}"
+                        enctype="multipart/form-data">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        <div class="form-group">
+                            <label for="importBills">Archivo</label>
+                            <input type="file" class="form-control-file" id="importBills" name="import">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" form="importForm" class="btn btn-primary pull-right">Importar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

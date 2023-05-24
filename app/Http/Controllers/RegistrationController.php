@@ -5,9 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Registration;
 use App\Models\User;
+use App\Models\Checkout;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use App\Notifications\RegistrationAsigned as RegistrationAsignedNotification;
+use Illuminate\Database\Eloquent\Builder;
+use App\Notifications\CheckoutCreated;
+use App\Events\CheckoutCreated as CheckoutCreatedEvent;
 
 class RegistrationController extends Controller
 {
@@ -233,4 +238,92 @@ class RegistrationController extends Controller
 
         return redirect()->route('registrations.index');
     }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function import(Request $request)
+    {
+        $request->validate([
+            'import' => 'required|mimes:csv,txt',
+            'product_id' => [
+                'required',
+                'exists:products,id',
+            ],
+        ]);
+
+        $errors = [];
+        $fileName = $request->file('import')->store('registrations/import');
+        $path = Storage::disk('local')->path($fileName);
+        $data = array_map(function ($v) {
+            return str_getcsv($v, ";");
+        }, file($path));
+
+
+        $data = collect($data);
+        foreach ($data as $index => $import) {
+            $user = User::firstOrCreate([
+                'email' => $import[2]
+            ], [
+                'name' => $import[0],
+                'last_name' => $import[1],
+                'email' => $import[2],
+            ]);
+
+            if($user) {
+                $product = Product::findOrFail($request->product_id);
+                $amount = $product->price;
+
+                $checkout = Checkout::where('user_id', $user->id)
+                    ->whereHas('products', function (Builder $query) use ($product) {
+                        $query->where('products.id', $product->id);
+                    })->first();
+
+                if (!$checkout) {
+                    $checkout = Checkout::create([
+                        'user_id' => $user->id,
+                        'amount' => $amount,
+                        'token' => uniqid()
+                    ]);
+
+                    $registration = $user->registrations()->create([
+                        'product_id' => $product->id,
+                        'checkout_id' => $checkout->id,
+                        'promo' => $request->promo,
+                        'metadata' => $request->all()
+                    ]);
+
+                    $firstAction = $registration->product->first_action;
+
+                    if ($firstAction) {
+                        $checkout->apply($firstAction);
+                        $checkout->save();
+                    } else {
+                        CheckoutCreatedEvent::dispatch($checkout);
+
+                        $checkout->user->notify(new CheckoutCreated($checkout));
+                    }
+                } else {
+                    $errors[$index] = implode(array: $import, separator: " ") . ": Registro duplicado";
+                }
+            } else {
+                $errors[$index] = implode(array: $import, separator: " ") . ": Datos no válidos";
+            }
+        }
+
+        if (!empty($errors)) {
+            $errorMessage = '';
+
+            foreach ($errors as $error) {
+                $errorMessage .= "$error<br>";
+            }
+            return redirect()->back()->with('danger', '<strong>Errores en la importación</strong>:<br />' . $errorMessage);
+        } else {
+            return redirect()->back()->with('success', '<strong>Registros añadidos correctamente</strong>');
+        }
+    }
+
 }

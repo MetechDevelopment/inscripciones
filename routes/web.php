@@ -72,6 +72,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('registrations/reassign/{registration}', [RegistrationController::class, 'reassign'])->name('registrations.reassign');
     Route::get('registrations/resend/{registration}', [RegistrationController::class, 'resend'])->name('registrations.resend-email');
     Route::get('registrations/resend/invoice/{invoice}', [InvoiceController::class, 'resend'])->name('invoices.resend');
+    Route::post('registrations/import', [RegistrationController::class, 'import'])->name('registrations.import');
     Route::resource('users', UserController::class);
     Route::resource('partners', PartnerController::class);
     Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
