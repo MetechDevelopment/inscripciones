@@ -24,7 +24,7 @@ Route::prefix('v1')->group(function () {
     // Específico de Productos sin AUTH
     Route::get('/iii-foro/streaming-noauth', 'App\Http\Controllers\Api\IIIForoController@streamingNoAuth');
     Route::get('/etm', 'App\Http\Controllers\Api\EtmController@index');
-    Route::get('/iii-congreso-telva', 'App\Http\Controllers\Api\IICongresoTelvaController@index');
+    Route::get('/iii-congreso-telva', 'App\Http\Controllers\Api\IIICongresoTelvaController@index');
 
     Route::get('/campaigns/{campaign}/user', 'App\Http\Controllers\Api\CampaignController@user');
 
