@@ -92,14 +92,14 @@
             <div class="card bg-white">
                 <div class="card-body">
                     <p class="text-center"><strong>MEDIANTE TRANSFERENCIA:</strong></p>
-                    <p>
-                        <strong>Beneficiario</strong>: {{ $checkout->campaign->partner->legal_name }}<br>
-                        <strong>Nombre del Banco</strong>: {{ $checkout->campaign->partner->bank_name }}<br>
-                        <strong>Cuenta</strong>: {{ $checkout->campaign->partner->bank_account }}<br>
-                        <strong>IBAN</strong>: {{ $checkout->campaign->partner->iban }}<br>
-                        <strong>BIC</strong>: {{ $checkout->campaign->partner->bic }}<br>
-                        <strong>Concepto de transferencia</strong>: Asistencia {{ $checkout->campaign->from_name }} {{ $checkout->id }}<br>
-                    </p>
+                    {{-- <p> --}}
+                    {{--     <strong>Beneficiario</strong>: {{ $checkout->campaign->partner->legal_name }}<br> --}}
+                    {{--     <strong>Nombre del Banco</strong>: {{ $checkout->campaign->partner->bank_name }}<br> --}}
+                    {{--     <strong>Cuenta</strong>: {{ $checkout->campaign->partner->bank_account }}<br> --}}
+                    {{--     <strong>IBAN</strong>: {{ $checkout->campaign->partner->iban }}<br> --}}
+                    {{--     <strong>BIC</strong>: {{ $checkout->campaign->partner->bic }}<br> --}}
+                    {{--     <strong>Concepto de transferencia</strong>: Asistencia {{ $checkout->campaign->from_name }} {{ $checkout->id }}<br> --}}
+                    {{-- </p> --}}
                 </div>
                 <div class="card-footer">
                     <a id="transfer_payment" href="{{ route('tpv.return', ['checkout' => $checkout, 'method' => 'transfer']) }}" class="btn btn-success btn-block btn-lg">Pagar por transferencia</a>
