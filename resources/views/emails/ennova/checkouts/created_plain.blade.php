@@ -1,13 +1,13 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-Tu solicitud para asistir al {{ $checkout->campaign->name }} ha sido registrada correctamente.
+Gracias por su interés en asistir a {{ $checkout->campaign->name }}.
 
-En breve nos pondremos en contacto para confirmar si tu solicitud ha sido aceptada.
+Próximamente recibirá un correo con la confirmación de su plaza.
 
-Te recordamos que el aforo es limitado y por riguroso orden de inscripción.
+Aforo limitado, imprescindible confirmación por parte de la organización.
 
 Atentamente,
 
-Telva
+Diario Médico - Correo Farmacútico
 
-Más información: inscripciones.telva@unidadeditorial.es
+Más información: ennovahealthday@diariomedico.com

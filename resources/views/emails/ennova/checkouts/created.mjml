@@ -33,30 +33,27 @@
                         ></mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Tu solicitud para asistir al
-                        <strong>{{ $checkout->campaign->name }}</strong> ha sido
-                        registrada correctamente.</mj-text
+                        >Gracias por su interés en asistir a
+                        <strong>{{ $checkout->campaign->name }}</strong>.</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >En breve nos pondremos en contacto para confirmar si tu
-                        solicitud ha sido aceptada.</mj-text
+                        >Próximamente recibirá un correo con la confirmación de su plaza.</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Te recordamos que el aforo es limitado y por riguroso
-                        orden de inscripción.</mj-text
+                        >Aforo limitado, imprescindible confirmación por parte de la organización.</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         >Atentamente,</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        ><strong>Telva</strong></mj-text
+                        ><strong>Diario Médico - Correo Farmacútico</strong></mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         ><small
                             >Más información:
                             <a
-                                href="mailto:inscripciones.telva@unidadeditorial.es"
-                                >inscripciones.telva@unidadeditorial.es</a
+                                href="mailto:ennovahealthday@diariomedico.com"
+                                >ennovahealthday@diariomedico.com</a
                             ></small
                         ></mj-text
                     >
@@ -74,9 +71,9 @@
                 <mj-text font-size="14px" color="#4a5a6a" align="center"
                     >Para cualquier consulta contacta con
                     <a
-                        href="mailto:inscripciones.telva@unidadeditorial.es"
+                        href="mailto:ennovahealthday@diariomedico.com"
                         style="color: blue"
-                        >inscripciones.telva@unidadeditorial.es</a
+                        >ennovahealthday@diariomedico.com</a
                     ></mj-text
                 >
             </mj-column>

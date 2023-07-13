@@ -52,9 +52,9 @@
                     @endif
                     <td>{{ !empty($registration->checkout->paid_at)
                         ? $registration->checkout->paid_at->format('d-m-Y
-                                                                                                              H:i')
+                                                                                                                                                      H:i')
                         : $registration->created_at->format('d-m-Y
-                                                                                                              H:i') }}
+                                                                                                                                                      H:i') }}
                     </td>
                     <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}</td>
                     <td>{{ $registration->user->full_name }}</td>
@@ -184,7 +184,11 @@
                                                 action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
                                                 method="POST"
                                                 onsubmit="return confirm('Seguro que quieres aceptar la inscripción?');">
-                                                <input type="hidden" name="action" value="accept">
+                                                @if ($product->price > 0)
+                                                    <input type="hidden" name="action" value="accept">
+                                                @else
+                                                    <input type="hidden" name="action" value="pay">
+                                                @endif
                                                 @csrf
                                                 <button type="submit" class="btn btn-success btn-block">Confirmar
                                                     solicitud</button>
