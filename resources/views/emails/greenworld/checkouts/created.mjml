@@ -21,17 +21,13 @@
                         ></mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Su solicitud para asistir a
-                        <strong>{{ $checkout->campaign->name }}</strong> ha sido
-                        registrada correctamente.</mj-text
+                        >Agradecemos tu interés en el encuentro organizado por <strong>Expansión</strong>.</mj-text
+                    >
+                    <mj-text line-height="30px" font-size="24px" align="center" font-weight="bold" color="#204d38"
+                        >{{ $checkout->campaign->name }}</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >En breve nos pondremos en contacto con usted para
-                        confirmar si su solicitud ha sido aceptada.</mj-text
-                    >
-                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Le recordamos que el aforo es limitado y por riguroso
-                        orden de inscripción.</mj-text
+                        >Dado que el aforo del encuentro es limitado, a la mayor brevedad posible te informaremos si ha sido posible o no, tramitar tu asistencia.</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         >Atentamente,</mj-text
