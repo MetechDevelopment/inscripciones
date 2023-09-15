@@ -48,6 +48,20 @@ return [
                 'name' => env('MAIL_FROM_NAME'),
             ]
         ],
+        'smtp_green' => [
+            'transport' => 'smtp',
+            'host' => env('MAIL_GREEN_HOST', 'smtp.mailgun.org'),
+            'port' => env('MAIL_GREEN_PORT', 587),
+            'encryption' => env('MAIL_GREEN_ENCRYPTION', 'tls'),
+            'username' => env('MAIL_GREEN_USERNAME'),
+            'password' => env('MAIL_GREEN_PASSWORD'),
+            'timeout' => null,
+            'auth_mode' => null,
+            'from' => [
+                'address' => env('MAIL_GREEN_FROM_ADDRESS'),
+                'name' => env('MAIL_GREEN_FROM_NAME'),
+            ]
+        ],
         'smtp_telva' => [
             'transport' => 'smtp',
             'host' => env('MAIL_TELVA_HOST', 'smtp.mailgun.org'),
