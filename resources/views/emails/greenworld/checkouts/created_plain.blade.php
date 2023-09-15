@@ -9,4 +9,4 @@ Atentamente,
 
 Expansión
 
-Más información: greenworld@unidadeditorial.es
+Más información: green.world@unidadeditorial.es

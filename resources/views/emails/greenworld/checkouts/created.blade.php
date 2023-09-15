@@ -263,8 +263,8 @@
                                                 <div
                                                     style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:1;text-align:center;color:#4a5a6a;">
                                                     Para cualquier consulta contacte con <a
-                                                        href="mailto:greenworld@unidadeditorial.es"
-                                                        style="color: blue">greenworld@unidadeditorial.es</a></div>
+                                                        href="mailto:green.world@unidadeditorial.es"
+                                                        style="color: blue">green.world@unidadeditorial.es</a></div>
                                             </td>
                                         </tr>
                                     </tbody>
