@@ -7,8 +7,8 @@ Aquí tienes tu entrada
 
 Te has inscrito a las siguientes actividades:
 
-@foreach($checkout->products as $product)
-{{ $product->start_date->format("H:i") }}h - {{ $product->name }}
+@foreach ($checkout->products as $product)
+    {{ $product->start_date->format('H:i') }}h - {{ $product->name }}
 @endforeach
 
 A través del siguiente enlace podrás ver toda la información relativa al evento:

@@ -10,4 +10,4 @@ Un cordial saludo,
 
 Expansión
 
-Más información: foro.expansion@unidadeditorial.es
+Más información: green.world@unidadeditorial.es
