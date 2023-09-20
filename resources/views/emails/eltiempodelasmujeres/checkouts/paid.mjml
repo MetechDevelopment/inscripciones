@@ -65,11 +65,9 @@
             >
                 <mj-column width="100%">
                     <mj-image
-                        src="https://emailing.eventosue.com/2022/11/eventosue/tdm/img/mail-tiempo-mujeres.jpg"
-                        width="600px"
-                        alt="El tiempo de las mujeres"
-                        padding="0"
-                    />
+                        src="{{ asset('storage/' . $checkout->campaign->image) }}"
+                        alt="{{ $checkout->campaign->name }}"
+                    ></mj-image>
                 </mj-column>
             </mj-section>
 
