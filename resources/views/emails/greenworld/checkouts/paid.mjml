@@ -26,6 +26,31 @@
                             $checkout->campaign->name }}</strong
                         >.</mj-text
                     >
+
+                    <mj-text
+                        >Estimad@ {{ $checkout->user->full_name }}:</mj-text
+                    >
+                    <mj-text>
+                        <strong
+                            >Te damos la bienvenida a El Tiempo de las
+                            Mujeres.</strong
+                        >
+                    </mj-text>
+                    <mj-text> Aquí tienes tu entrada:</mj-text>
+
+                    <mj-button
+                        align="center"
+                        background-color="#fb0081"
+                        color="#fff"
+                        font-size="16px"
+                        inner-padding="20px 30px"
+                        padding="0"
+                        vertical-align="middle"
+                        href="{{ route('tickets.show.registrations', ['checkout'
+                        => $checkout, 'token' => $checkout->token]) }}"
+                        >Descargar entrada</mj-button
+                    >
+
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         >A través del siguiente enlace podrá acceder a toda la
                         información relativa al evento:</mj-text
