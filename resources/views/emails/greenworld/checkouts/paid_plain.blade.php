@@ -1,6 +1,6 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-Le damos la bienvenida al {{ $checkout->campaign->name }}.
+Le damos la bienvenida a {{ $checkout->campaign->name }}.
 
 Aquí tienes sus entradas:</mj-text>
 {{ route('tickets.show.registrations', ['checkout' => $checkout, 'token' => $checkout->token]) }}
