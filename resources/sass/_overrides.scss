@@ -38,7 +38,7 @@ body.dark {
         color: $body-dark-color;
         border: 1px solid #ced4da;
     }
-    .nav-link{
+    .nav-link {
         color: $body-dark-color !important;
     }
 }
@@ -141,7 +141,7 @@ nav {
             }
         }
     }
-    &-link{
+    &-link {
         color: $body-color !important;
     }
 }
@@ -165,7 +165,7 @@ button.bg-light:focus {
     td {
         padding: 0.75rem 0.75rem 0.5rem;
         max-width: 100%;
-        white-space: nowrap;
+        white-space: wrap;
         i {
             position: relative;
             top: 2px;
@@ -230,7 +230,9 @@ td.has-icon {
     }
 }
 
-.bootstrap-select:not([class*="col-"]):not([class*="form-control"]):not(.input-group-btn) {
+.bootstrap-select:not([class*="col-"]):not([class*="form-control"]):not(
+        .input-group-btn
+    ) {
     width: 100%;
 }
 
@@ -307,8 +309,11 @@ h6,
     text-align: center;
     white-space: nowrap;
     vertical-align: baseline;
-    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out,
-        border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    transition:
+        color 0.15s ease-in-out,
+        background-color 0.15s ease-in-out,
+        border-color 0.15s ease-in-out,
+        box-shadow 0.15s ease-in-out;
     border-radius: 0.3rem;
     -webkit-border-radius: 0.3rem;
     -moz-border-radius: 0.3rem;
@@ -326,7 +331,7 @@ h6,
 }
 
 .switch {
-    margin-top: .5rem;
+    margin-top: 0.5rem;
     margin-bottom: 0;
     position: relative;
     display: inline-block;
@@ -389,61 +394,61 @@ input:checked + .slider:before {
     border-radius: 50%;
 }
 .page-loader {
-	position: fixed;
-	background: #000;
-	bottom: 0;
-	right: 0;
-	left: 0;
-	top: 0;
-	z-index: 9998;
+    position: fixed;
+    background: #000;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    top: 0;
+    z-index: 9998;
 }
 
 .loader {
-	position: absolute;
-	border-left: 2px solid #ffffff;
-	border-top: 2px solid rgba(255, 255, 255, 0.2);
-	border-right: 2px solid rgba(255, 255, 255, 0.2);
-	border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-	height: 46px;
-	width: 46px;
-	left: 50%;
-	top: 50%;
-	margin: -23px 0 0 -23px;
-	text-indent: -9999em;
-	font-size: 10px;
-	z-index: 9999;
-	-webkit-animation: load 0.8s infinite linear;
-	-moz-animation: load 0.8s infinite linear;
-	ms-animation: load 0.8s infinite linear;
-	o-animation: load 0.8s infinite linear;
-	animation: load 0.8s infinite linear;
+    position: absolute;
+    border-left: 2px solid #ffffff;
+    border-top: 2px solid rgba(255, 255, 255, 0.2);
+    border-right: 2px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    height: 46px;
+    width: 46px;
+    left: 50%;
+    top: 50%;
+    margin: -23px 0 0 -23px;
+    text-indent: -9999em;
+    font-size: 10px;
+    z-index: 9999;
+    -webkit-animation: load 0.8s infinite linear;
+    -moz-animation: load 0.8s infinite linear;
+    ms-animation: load 0.8s infinite linear;
+    o-animation: load 0.8s infinite linear;
+    animation: load 0.8s infinite linear;
 }
 
 .loader,
 .loader:after {
-	border-radius: 50%;
-	width: 46px;
-	height: 46px;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
 }
 
 @-webkit-keyframes load {
-	0% {
-		-webkit-transform: rotate(0deg);
-		transform: rotate(0deg);
-	}
-	100% {
-		-webkit-transform: rotate(360deg);
-		transform: rotate(360deg);
-	}
+    0% {
+        -webkit-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+    100% {
+        -webkit-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
 }
 
 @keyframes load {
-	0% {
-		-webkit-transform: rotate(0deg);
-		transform: rotate(0deg);
-	}
-	100% {
-		-webkit-transform: rotate(360deg);
-		transform: rotate(360deg);
-	}
+    0% {
+        -webkit-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+    100% {
+        -webkit-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
 }
