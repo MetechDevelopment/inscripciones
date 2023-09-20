@@ -59,7 +59,7 @@
                 </mj-column>
             </mj-section>
             <mj-section
-                background-color="#eaeaea"
+                background-color="#fff"
                 padding="0"
                 css-class="all-shadow"
             >
