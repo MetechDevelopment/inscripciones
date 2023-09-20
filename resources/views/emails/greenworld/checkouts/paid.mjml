@@ -27,16 +27,7 @@
                         >.</mj-text
                     >
 
-                    <mj-text
-                        >Estimad@ {{ $checkout->user->full_name }}:</mj-text
-                    >
-                    <mj-text>
-                        <strong
-                            >Te damos la bienvenida a El Tiempo de las
-                            Mujeres.</strong
-                        >
-                    </mj-text>
-                    <mj-text> Aquí tienes tu entrada:</mj-text>
+                    <mj-text> Aquí tiene sus entradas:</mj-text>
 
                     <mj-button
                         align="center"
