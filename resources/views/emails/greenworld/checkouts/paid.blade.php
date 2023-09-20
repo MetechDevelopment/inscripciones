@@ -179,7 +179,7 @@
                                   <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%;">
                                     <tbody>
                                       <tr>
-                                        <td align="center" bgcolor="#fb0081" role="presentation" style="border:none;border-radius:3px;cursor:auto;mso-padding-alt:20px 30px;background:#fb0081;" valign="middle"><a href="{{ route('tickets.show.registrations', ['checkout'
+                                        <td align="center" bgcolor="#204d38" role="presentation" style="border:none;border-radius:3px;cursor:auto;mso-padding-alt:20px 30px;background:#204d38;" valign="middle"><a href="{{ route('tickets.show.registrations', ['checkout'
                         => $checkout, 'token' => $checkout->token]) }}" style="display:inline-block;background:#fb0081;color:#ffffff;font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:16px;font-weight:normal;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:20px 30px;mso-padding-alt:0px;border-radius:3px;" target="_blank">Descargar entrada</a></td>
                                       </tr>
                                     </tbody>
