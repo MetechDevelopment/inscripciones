@@ -293,6 +293,7 @@ class RegistrationController extends Controller
                         'product_id' => $product->id,
                         'checkout_id' => $checkout->id,
                         'promo' => $request->promo,
+                        'type' => $import[3],
                         'metadata' => $request->all()
                     ]);
 

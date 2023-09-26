@@ -52,9 +52,9 @@
                     @endif
                     <td>{{ !empty($registration->checkout->paid_at)
                         ? $registration->checkout->paid_at->format('d-m-Y
-                                                                                                                                                      H:i')
+                                                                                                                                                                                              H:i')
                         : $registration->created_at->format('d-m-Y
-                                                                                                                                                      H:i') }}
+                                                                                                                                                                                              H:i') }}
                     </td>
                     <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}</td>
                     <td>{{ $registration->user->full_name }}</td>
@@ -265,7 +265,7 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <p>Archivo csv con nombre, apellidos y email</p>
+                    <p>Archivo csv con nombre, apellidos, email y tipo (asistente, invitado, ponente)</p>
                     <form id="importForm" method="POST" action="{{ route('registrations.import') }}"
                         enctype="multipart/form-data">
                         @csrf
