@@ -10,7 +10,8 @@ use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
 class Registration extends Model
 {
-    use HasFactory, UsesTenantConnection;
+    use HasFactory;
+    use UsesTenantConnection;
 
     /**
      * The attributes that are mass assignable.
@@ -25,7 +26,8 @@ class Registration extends Model
         'metadata',
         'status',
         'promo',
-        'asigned'
+        'asigned',
+        'type'
     ];
 
     /**

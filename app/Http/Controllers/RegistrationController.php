@@ -299,6 +299,10 @@ class RegistrationController extends Controller
 
                     $firstAction = $product->first_action;
 
+                    if($import[3] !== 'asistente') {
+                        $firstAction = 'pay';
+                    }
+
                     $checkout = $checkout->fresh();
 
                     if ($firstAction) {
