@@ -3,7 +3,7 @@ Estimad@ {{ $checkout->user->full_name }}
 Su solicitud para asistir al {{ $checkout->campaign->name }} 2023 ha sido aceptada.
 
 AQUÍ TIENE DISPONIBLE EL QR QUE DEBERÁ PRESENTAR EN EL MOSTRADOR DE ACCESO PARA SU ACREDITACIÓN:</mj-text>
-{{ route('tickets.show.registrations', ['checkout' => $checkout, 'token' => $checkout->token]) }}
+{{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 
 Le recomendamos que consulte la web del evento para conocer la agenda y otra información de utilidad.:
 https://www.congresodelespacio.com/
