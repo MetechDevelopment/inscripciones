@@ -1,12 +1,10 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-Su solicitud para asistir a {{ $checkout->campaign->name }} ha sido registrada correctamente.
+Se ha registrado correctamente su solicitud para asistir al Congreso del Espacio 2023.
 
-Dado que el aforo del encuentro es limitado, a la mayor brevedad posible le informaremos si ha sido posible, o no,
-tramitar su asistencia.
+Una vez se valide en el sistema, recibirá un correo de confirmación con su acreditación digital.
 
 Atentamente,
+TEDAE
 
-Expansión
-
-Más información: green.world@unidadeditorial.es
+Más información: incripiciones-congresoespacio23@tedae.org

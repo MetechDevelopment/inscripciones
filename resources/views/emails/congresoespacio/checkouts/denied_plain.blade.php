@@ -7,7 +7,6 @@ Si finalmente quedara alguna plaza libre, nos pondremos en contacto con usted.
 Muchas gracias por su interés.
 
 Un cordial saludo,
+TEDAE
 
-Expansión
-
-Más información: green.world@unidadeditorial.es
+Más información: incripiciones-congresoespacio23@tedae.org
