@@ -167,6 +167,21 @@ return [
             ]
         ],
 
+        'smtp_tedae' => [
+            'transport' => 'smtp',
+            'host' => env('MAIL_TEDAE_HOST', 'smtp.mailgun.org'),
+            'port' => env('MAIL_TEDAE_PORT', 587),
+            'encryption' => env('MAIL_TEDAE_ENCRYPTION', 'tls'),
+            'username' => env('MAIL_TEDAE_USERNAME'),
+            'password' => env('MAIL_TEDAE_PASSWORD'),
+            'timeout' => null,
+            'auth_mode' => null,
+            'from' => [
+                'address' => env('MAIL_TEDAE_FROM_ADDRESS'),
+                'name' => env('MAIL_TEDAE_FROM_NAME'),
+            ]
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

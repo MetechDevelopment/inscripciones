@@ -56,7 +56,7 @@ class Partner extends Model
      */
     public function scopeCurrent($query)
     {
-        $host = str_replace('.localhost', '', request()->getHost());
+        $host = str_replace('.test', '', request()->getHost());
         $hostNames = explode('.', $host);
         $domain = $hostNames[count($hostNames) - 2];
 

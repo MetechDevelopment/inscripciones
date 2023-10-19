@@ -18,7 +18,7 @@ class GetDomain
      */
     public function handle(Request $request, Closure $next)
     {
-        $host = str_replace('.localhost', '', request()->getHost());
+        $host = str_replace('.test', '', request()->getHost());
         $hostNames = explode('.', $host);
         $domain = $hostNames[count($hostNames) - 2];
 

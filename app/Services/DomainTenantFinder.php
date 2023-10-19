@@ -13,7 +13,7 @@ class DomainTenantFinder extends TenantFinder
 
     public function findForRequest(Request $request): ?Tenant
     {
-        $host = str_replace('.localhost', '', request()->getHost());
+        $host = str_replace('.test', '', request()->getHost());
         $hostNames = explode('.', $host);
         if (count($hostNames) > 3) {
             abort(500, 'Error, dominio muy largo');
