@@ -20,15 +20,15 @@
           <mj-text><strong>AQUÍ TIENE DISPONIBLE EL QR QUE DEBERÁ PRESENTAR EN EL MOSTRADOR DE ACCESO PARA SU ACREDITACIÓN</strong>:</mj-text>
 
           <mj-button align="center" background-color="#06afbb" color="#000" font-size="16px" inner-padding="20px 30px" padding="0" vertical-align="middle" href="{{ route('tickets.show.checkout', ['checkout'
-                        => $checkout, 'token' => $checkout->token]) }}">Descargar QR</mj-button>
+                        => $checkout, 'token' => $checkout->token]) }}">DESCARGAR QR</mj-button>
 
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><strong>Le recomendamos que consulte la web del evento</strong> para conocer la agenda y otra información de utilidad.:</mj-text>
 
           <mj-text line-height="22px" font-size="16px" color="#2a3a4a"><a href="https://www.congresodelespacio.com/">www.congresodelespacio.com</a></mj-text>
 
-          <mj-text line-height="22px" font-size="16px" color="#2a3a4a">Fechas y horarios:<br>9 de noviembre: 14:00 h. - 18:30 h.<br>10 de noviembre: 9:15 h. - 14:15 h.</mj-text>
+          <mj-text line-height="22px" font-size="16px" color="#2a3a4a"><strong>Fechas y horarios</strong>:<br>9 de noviembre: 14:00 h. - 18:30 h.<br>10 de noviembre: 9:15 h. - 14:15 h.</mj-text>
 
-          <mj-text line-height="22px" font-size="16px" color="#2a3a4a">DIRECCIÓN:<br>FIBES 2. Palacio de Congresos y Exposiciones de Sevilla<br>Avda. Alcalde Luis Uruñuela, 1<br>41020. Sevilla</mj-text>
+          <mj-text line-height="22px" font-size="16px" color="#2a3a4a"><strong>Dirección</strong>:<br>FIBES 2. Palacio de Congresos y Exposiciones de Sevilla<br>Avda. Alcalde Luis Uruñuela, 1<br>41020. Sevilla</mj-text>
 
           <mj-button align="center" background-color="#06afbb" color="#000" font-size="16px" inner-padding="20px 30px" padding="0" vertical-align="middle" href="https://congresodelespacio.com/#mapa">CÓMO LLEGAR</mj-button>
 
