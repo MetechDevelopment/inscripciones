@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\URL;
 
 class CheckoutPaid extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public $checkout;
     public $registration;
@@ -42,7 +43,8 @@ class CheckoutPaid extends Mailable
         $fromAddress = $this->checkout->campaign->from_address;
         $fromName = $this->checkout->campaign->from_name;
 
-        return $this->subject($name . ' ' . ($name === 'Expansión' ? 'le' : 'te') . ' da la Bienvenida')
+        // return $this->subject($name . ' ' . ($name === 'Expansión' ? 'le' : 'te') . ' da la Bienvenida')
+        return $this->subject('Bienvenido al encuentro')
             ->from($fromAddress, $fromName)
             ->view('emails.' . $folder . '.checkouts.paid')
             ->text('emails.' . $folder . '.checkouts.paid_plain');
