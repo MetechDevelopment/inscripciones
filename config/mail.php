@@ -77,6 +77,21 @@ return [
             ]
         ],
 
+        'smtp_eventos' => [
+            'transport' => 'smtp',
+            'host' => env('MAIL_EVENTOSUE_HOST', 'smtp.mailgun.org'),
+            'port' => env('MAIL_EVENTOSUE_PORT', 587),
+            'encryption' => env('MAIL_EVENTOSUE_ENCRYPTION', 'tls'),
+            'username' => env('MAIL_EVENTOSUE_USERNAME'),
+            'password' => env('MAIL_EVENTOSUE_PASSWORD'),
+            'timeout' => null,
+            'auth_mode' => null,
+            'from' => [
+                'address' => env('MAIL_EVENTOSUE_FROM_ADDRESS'),
+                'name' => env('MAIL_EVENTOSUE_FROM_NAME'),
+            ]
+        ],
+
         'smtp_prjur' => [
             'transport' => 'smtp',
             'host' => env('MAIL_PRJUR_HOST', 'smtp.mailgun.org'),
