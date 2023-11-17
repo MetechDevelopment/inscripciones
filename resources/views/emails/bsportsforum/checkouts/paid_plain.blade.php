@@ -11,6 +11,6 @@ https://www.businessandsportforum.com/
 Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->products[0]]) }}
 
 Atentamente,
-Expansión
+Expansión y MARCA
 
-Más información: e5b024@unidadeditorial.es
+Más información: inscripcioneseventos@unidadeditorial.es

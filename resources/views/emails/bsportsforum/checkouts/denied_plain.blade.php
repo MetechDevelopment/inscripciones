@@ -7,7 +7,6 @@ Si finalmente quedara alguna plaza libre, nos pondremos en contacto con usted.
 Muchas gracias por su interés.
 
 Un cordial saludo,
-
-Expansión
+Expansión y MARCA
 
 Más información: inscripcioneseventos@unidadeditorial.es

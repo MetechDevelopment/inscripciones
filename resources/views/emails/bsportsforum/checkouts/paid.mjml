@@ -19,7 +19,7 @@
 
           <mj-text>Aquí tiene sus entradas:</mj-text>
 
-          <mj-button align="center" background-color="#204d38" color="#fff" font-size="16px" inner-padding="20px 30px" padding="0" vertical-align="middle" href="{{ route('tickets.show.registrations', ['checkout'
+          <mj-button align="center" background-color="#e5b024" color="#fff" font-size="16px" inner-padding="20px 30px" padding="0" vertical-align="middle" href="{{ route('tickets.show.registrations', ['checkout'
                         => $checkout, 'token' => $checkout->token]) }}">Descargar entrada</mj-button>
 
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">A través del siguiente enlace podrá acceder a toda la
@@ -30,7 +30,7 @@
             Incluir en mi calendario
           </mj-button>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Atentamente,</mj-text>
-          <mj-image width="200px" align="left" src="{{ asset('storage/' . $checkout->campaign->partner->image) }}" href="{{ $checkout->campaign->partner->name }}"></mj-image>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Expansión y MARCA</mj-text>
         </mj-column>
       </mj-section>
     </mj-wrapper>

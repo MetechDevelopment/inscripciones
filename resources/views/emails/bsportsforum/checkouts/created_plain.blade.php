@@ -6,7 +6,6 @@ Dado que el aforo del encuentro es limitado, a la mayor brevedad posible le info
 tramitar su asistencia.
 
 Atentamente,
-
-Expansión
+Expansión y MARCA
 
 Más información: inscripcioneseventos@unidadeditorial.es

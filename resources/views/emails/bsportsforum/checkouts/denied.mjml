@@ -22,7 +22,7 @@
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Muchas gracias por su interés.
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Un cordial saludo,</mj-text>
-          <mj-image width="200px" align="left" src="{{ asset('storage/' . $checkout->campaign->partner->image) }}" href="{{ $checkout->campaign->partner->name }}"></mj-image>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Expansión y MARCA</mj-text>
         </mj-column>
       </mj-section>
     </mj-wrapper>
