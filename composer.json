@@ -9,6 +9,8 @@
     "license": "MIT",
     "require": {
         "php": "^7.3|^8.0",
+        "avaibooksports/omnipay-redsys": "^3.1",
+        "fideloper/proxy": "^4.4",
         "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.2",
         "iben12/laravel-statable": "^1.5",
@@ -16,10 +18,9 @@
         "laravel/sanctum": "^2.15",
         "laravel/tinker": "^2.7",
         "laravel/ui": "^3.4",
-        "sebdesign/laravel-state-machine": "^3.3",
-        "fideloper/proxy": "^4.4",
-        "avaibooksports/omnipay-redsys": "^3.1",
         "league/omnipay": "^3.2",
+        "livewire/livewire": "^2.12",
+        "sebdesign/laravel-state-machine": "^3.3",
         "simplesoftwareio/simple-qrcode": "~4",
         "spatie/icalendar-generator": "^2.1",
         "spatie/laravel-multitenancy": "^2.3.6"
@@ -37,7 +38,10 @@
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
     },
     "extra": {
         "laravel": {

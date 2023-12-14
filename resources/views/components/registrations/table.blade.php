@@ -3,6 +3,33 @@
         <button type="button" class="btn btn-info" data-toggle="modal" data-target="#importModal">
             Importar <i class="lni lni-upload"></i>
         </button>
+        <div class="dropdown d-inline">
+            <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" aria-expanded="false">
+                Estado
+            </button>
+            <div class="dropdown-menu">
+                <button type="button" class="dropdown-item" wire:click="setStatus('')">Todos</button>
+                <button type="button" class="dropdown-item" wire:click="setStatus('new')">Pendiente</button>
+                <button type="button" class="dropdown-item" wire:click="setStatus('paid')">Pagada</button>
+                <button type="button" class="dropdown-item" wire:click="setStatus('denied')">Denegada</button>
+            </div>
+        </div>
+        @if (count($selectedRegistrations))
+            <div class="dropdown d-inline">
+                <button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown"
+                    aria-expanded="false">
+                    Acciones
+                </button>
+                <div class="dropdown-menu">
+                    <button type="button" class="dropdown-item" wire:click="confirmRegistrations">Confirmar
+                        {{ count($selectedRegistrations) }}
+                        solicitudes</button>
+                    <button type="button" class="dropdown-item" wire:click="denieRegistrations">Denegar
+                        {{ count($selectedRegistrations) }}
+                        solicitudes</button>
+                </div>
+            </div>
+        @endif
         @if (!$showProduct && $product->registrations->count() > 0)
             <a href="#0" class="btn btn-danger" data-toggle="modal" data-target="#claim">Reclamar no pagados</a>
             <x-modal :id="'claim'" :title="'Reclamar pendientes de pago'" :footer="''">
@@ -14,22 +41,26 @@
             </x-modal>
         @endif
     </div>
-    <table class="table" {{ $showProduct ? '' : 'data-toggle=table' }} data-search="true" data-show-export="true"
-        data-export-data-type="basic" data-export-types="['csv']" data-locale="es_ES" data-filter-control="true"
-        data-toolbar=".toolbar">
+    <div class="my-4">
+        {{ $registrations->links() }}
+    </div>
+    <table class="table">
         <thead>
             <tr>
+                <th>
+                    <input type="checkbox" class="form-check-input" wire:model="selectedAllRegistrations">
+                </th>
                 @if ($showProduct)
-                    <th data-field="product" data-sortable="true">Producto</th>
+                    <th>Producto</th>
                 @else
-                    <th data-field="status" data-sortable="true" data-filter-control="select">Status</th>
+                    <th>Status</th>
                 @endif
-                <th data-field="paid_at" data-sortable="true">Fecha Insc./Pago</th>
-                <th data-field="amount" data-sortable="true">Precio</th>
-                <th data-field="full_name" data-sortable="true">Nombre</th>
-                <th data-field="company" data-sortable="true">Empresa</th>
-                <th data-field="email" data-sortable="true">Contacto</th>
-                <th data-field="promo" data-sortable="true">Otros</th>
+                <th>Fecha Insc./Pago</th>
+                <th>Precio</th>
+                <th>Nombre</th>
+                <th>Empresa</th>
+                <th>Contacto</th>
+                <th>Otros</th>
                 @if (!$showProduct)
                     <th></th>
                 @endif
@@ -38,6 +69,10 @@
         <tbody>
             @foreach ($registrations as $index => $registration)
                 <tr>
+                    <td>
+                        <input type="checkbox" class="form-check-input" wire:model="selectedRegistration"
+                            value="{{ $registration->id }}">
+                    </td>
                     @if ($showProduct)
                         <td>
                             {{ $registration->product->name }} <span
@@ -52,9 +87,9 @@
                     @endif
                     <td>{{ !empty($registration->checkout->paid_at)
                         ? $registration->checkout->paid_at->format('d-m-Y
-                                                                                                                                                                                              H:i')
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              H:i')
                         : $registration->created_at->format('d-m-Y
-                                                                                                                                                                                              H:i') }}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              H:i') }}
                     </td>
                     <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}</td>
                     <td>{{ $registration->user->full_name }}</td>
@@ -255,6 +290,11 @@
             @endforeach
         </tbody>
     </table>
+
+    <div class="mt-4">
+        {{ $registrations->links() }}
+    </div>
+
     <div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">

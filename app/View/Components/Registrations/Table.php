@@ -5,6 +5,7 @@ namespace App\View\Components\Registrations;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\Component;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class Table extends Component
 {
@@ -17,7 +18,7 @@ class Table extends Component
      *
      * @return void
      */
-    public function __construct(Collection $registrations, Product $product, $showProduct = true)
+    public function __construct(LengthAwarePaginator $registrations, Product $product, $showProduct = true)
     {
         $this->registrations = $registrations;
         $this->product = $product;

@@ -80,19 +80,8 @@ class ProductController extends Controller
     {
         $status = $request->get('status');
 
-        $registrations = Registration::where('product_id', $product->id)
-            ->latest()
-            ->whereHas('checkout', function (Builder $query) {
-                $query->where('amount', '>=', 0);
-            })
-            ->when($status, function (Builder $query) use ($status) {
-                $query->where('status', $status);
-            })
-            ->get();
-
         return view('products.show', [
             'product' => $product,
-            'registrations' => $registrations
         ]);
     }
 

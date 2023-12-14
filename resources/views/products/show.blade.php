@@ -101,12 +101,8 @@
         </div>
         <div class="card bg-white">
             <div class="card-body">
-                <h4 class="card-title">Inscripciones</h4>
-                <x-registrations.table :registrations="$registrations" :product="$product" :show-product="false" />
+                <livewire:registration.table :product="$product" />
             </div>
         </div>
-    </div>
-
-
     </div>
 @endsection
