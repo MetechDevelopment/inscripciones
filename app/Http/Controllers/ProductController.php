@@ -76,12 +76,17 @@ class ProductController extends Controller
      * @param  \App\Models\Product  $product
      * @return \Illuminate\Http\Response
      */
-    public function show(Product $product)
+    public function show(Request $request, Product $product)
     {
+        $status = $request->get('status');
+
         $registrations = Registration::where('product_id', $product->id)
             ->latest()
             ->whereHas('checkout', function (Builder $query) {
                 $query->where('amount', '>=', 0);
+            })
+            ->when($status, function (Builder $query) use ($status) {
+                $query->where('status', $status);
             })
             ->get();
 
