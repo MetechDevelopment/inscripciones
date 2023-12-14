@@ -62,11 +62,13 @@
                 </th>
                 <th>Status</th>
                 <th>Fecha Insc./Pago</th>
-                <th>Precio</th>
+                @if ($product->price > 0)
+                    <th>Precio</th>
+                @endif
                 <th>Nombre</th>
                 <th>Empresa</th>
                 <th>Contacto</th>
-                <th>+</th>
+                <th></th>
                 <th></th>
             </tr>
         </thead>
@@ -76,16 +78,18 @@
                     <td>
                         <input type="checkbox" wire:model="selectedRegistrations" value="{{ $registration->id }}">
                     </td>
-                    <td
-                        class="alert {{ $registration->status === 'accepted' ? 'alert-info' : ($registration->status === 'paid' ? 'alert-success' : ($registration->status === 'denied' ? 'alert-danger' : ($registration->status === 'cancelled' ? 'alert-warning' : ($registration->status === 'pending' ? 'alert-info' : '')))) }}">
-                        {{ __($registration->status) }}
+                    <td>
+                        <x-badge :value="$registration->status" />
                     </td>
                     <td>
                         {{ !empty($registration->checkout->paid_at)
                             ? $registration->checkout->paid_at->translatedFormat('d M Y H:i')
                             : $registration->created_at->translatedFormat('d M Y H:i') }}
                     </td>
-                    <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}</td>
+                    @if ($product->price > 0)
+                        <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}
+                        </td>
+                    @endif
                     <td>{{ $registration->user->full_name }}</td>
                     <td>{{ $registration->user->company }}<br><small>{{ $registration->user->position }}</small></td>
                     <td><small>{{ $registration->user->email }}<br>{{ $registration->user->phone }}</small></td>
