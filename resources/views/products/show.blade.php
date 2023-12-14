@@ -80,11 +80,13 @@
                         <td>Aceptadas</td>
                         <td>
                             {{ $product->registrations_accepted_count }}<br>
-                            <small>Pagadas</small>: {{ $product->registrations_paid_count }}<br>
-                            <small>Sin pagar</small>: {{ $product->registrations_pending_count }} <small
-                                class="text-info">(aceptadas + pendientes de pago)</small>
-                            @if ($product->registrations_paid_count !== $product->registrations_entourage_count)
-                                <br><small>Con acompañates</small>: {{ $product->registrations_entourage_count }}
+                            @if ($product->price > 0)
+                                <small>Pagadas</small>: {{ $product->registrations_paid_count }}<br>
+                                <small>Sin pagar</small>: {{ $product->registrations_pending_count }} <small
+                                    class="text-info">(aceptadas + pendientes de pago)</small>
+                                @if ($product->registrations_paid_count !== $product->registrations_entourage_count)
+                                    <br><small>Con acompañates</small>: {{ $product->registrations_entourage_count }}
+                                @endif
                             @endif
                         </td>
                     </tr>
