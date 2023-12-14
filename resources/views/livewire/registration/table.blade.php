@@ -4,7 +4,7 @@
             <button type="button" class="btn btn-light" data-toggle="modal" data-target="#importModal">
                 Importar <i class="lni lni-upload"></i>
             </button>
-            <button type="button" class="btn btn-light" data-toggle="modal" data-target="#claim">Exportar <i
+            <button type="button" class="btn btn-light" wire:click="exportRegistrations">Exportar <i
                     class="lni lni-download"></i>
             </button>
             <div class="dropdown d-inline">
@@ -78,14 +78,12 @@
                     </td>
                     <td
                         class="alert {{ $registration->status === 'accepted' ? 'alert-info' : ($registration->status === 'paid' ? 'alert-success' : ($registration->status === 'denied' ? 'alert-danger' : ($registration->status === 'cancelled' ? 'alert-warning' : ($registration->status === 'pending' ? 'alert-info' : '')))) }}">
-                        {{-- <i class="ion {{ $registration->status === 'accepted' ? 'ion-thumbsup' : ($registration->status === 'paid' ? 'ion-cash' : ($registration->status === 'denied' ? 'ion-thumbsdown' : ($registration->status === 'cancelled' ? 'ion-close-circled' : ''))) }}" aria-hidden="true"></i> --}}
                         {{ __($registration->status) }}
                     </td>
-                    <td>{{ !empty($registration->checkout->paid_at)
-                        ? $registration->checkout->paid_at->format('d-m-Y
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  H:i')
-                        : $registration->created_at->format('d-m-Y
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  H:i') }}
+                    <td>
+                        {{ !empty($registration->checkout->paid_at)
+                            ? $registration->checkout->paid_at->translatedFormat('d M Y H:i')
+                            : $registration->created_at->translatedFormat('d M Y H:i') }}
                     </td>
                     <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}</td>
                     <td>{{ $registration->user->full_name }}</td>

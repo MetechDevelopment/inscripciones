@@ -2,11 +2,15 @@
 
 namespace App\Http\Livewire\Registration;
 
+use App\Exports\Registrations;
 use App\Models\Product;
 use App\Models\Registration;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Excel;
+use Maatwebsite\Excel\Facades\Excel as MaatwebsiteExcel;
 
 class Table extends Component
 {
@@ -92,6 +96,18 @@ class Table extends Component
 
     public function exportRegistrations()
     {
-        //
+        $registrations = Registration::where('product_id', $this->product->id)
+            ->whereHas('checkout', function (Builder $query) {
+                $query->where('amount', '>=', 0);
+            })
+            ->when($this->status, function (Builder $query) {
+                $query->where('status', $this->status);
+            })
+            ->latest()
+            ->get();
+
+        $export = new Registrations($registrations);
+
+        return MaatwebsiteExcel::download($export, Str::slug($this->product->name) . '.xlsx');
     }
 }
