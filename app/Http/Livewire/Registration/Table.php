@@ -19,6 +19,7 @@ class Table extends Component
     protected $paginationTheme = 'bootstrap';
 
     public string $status = '';
+    public string $search = '';
     public Product $product;
     public array $selectedRegistrations = [];
     public bool $selectedAllRegistrations = false;
@@ -31,6 +32,14 @@ class Table extends Component
             })
             ->when($this->status, function (Builder $query) {
                 $query->where('status', $this->status);
+            })
+            ->when($this->search, function (Builder $query) {
+                $query->whereHas('user', function (Builder $query) {
+                    $query->where('users.name', 'like', "%$this->search%")
+                    ->orWhere('users.email', 'like', "%$this->search%")
+                    ->orWhere('users.company', 'like', "%$this->search%")
+                    ->orWhere('users.position', 'like', "%$this->search%");
+                });
             })
             ->latest()
             ->paginate(50);

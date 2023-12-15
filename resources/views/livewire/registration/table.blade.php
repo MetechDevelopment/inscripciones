@@ -51,7 +51,8 @@
             @endif
         </div>
         <div>
-            {{ $registrations->links() }}
+            {{-- {{ $registrations->links() }} --}}
+            <input type="search" wire:model="search" class="form-control" placeholder="Buscar...">
         </div>
     </div>
     <table class="table">
