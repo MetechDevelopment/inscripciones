@@ -17,6 +17,7 @@
                     <button type="button" class="dropdown-item" wire:click="setStatus('new')">Pendiente</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('paid')">Pagada</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('denied')">Denegada</button>
+                    <button type="button" class="dropdown-item" wire:click="setStatus('verified')">Verificados</button>
                 </div>
             </div>
             @if (count($selectedRegistrations))

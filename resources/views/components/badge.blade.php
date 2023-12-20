@@ -7,6 +7,7 @@
         'denied' => 'danger',
         'cancelled' => 'dark',
         'pending' => 'warning',
+        'verified' => 'primary',
         default => 'light',
     };
 @endphp

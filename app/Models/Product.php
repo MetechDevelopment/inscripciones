@@ -146,6 +146,18 @@ class Product extends Model
     }
 
     /**
+     * Get the registrations accepted count.
+     *
+     * @return string
+     */
+    public function getRegistrationsVerifiedCountAttribute()
+    {
+        return $this->registrations()
+            ->where('registrations.status', 'verified')
+            ->count();
+    }
+
+    /**
      * Get the registrations not paid count.
      *
      * @return string

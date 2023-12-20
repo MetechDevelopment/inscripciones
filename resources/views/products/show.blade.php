@@ -98,6 +98,10 @@
                         <td>Canceladas</td>
                         <td>{{ $product->registrations_cancelled_count }}</td>
                     </tr>
+                    <tr>
+                        <td>Verificadas</td>
+                        <td>{{ $product->registrations_verified_count }}</td>
+                    </tr>
                 </table>
             </div>
         </div>
