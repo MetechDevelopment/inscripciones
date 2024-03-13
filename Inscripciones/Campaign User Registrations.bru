@@ -1,0 +1,26 @@
+meta {
+  name: Campaign User Registrations
+  type: http
+  seq: 16
+}
+
+get {
+  url: https://inscripciones.expansion.com/api/v1/campaigns/13/user
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: 1504|lJBPivaJmJSb6RU10SEYKEy7vJJN2wXlhRBUx4M6
+}
+
+body:json {
+  {
+  	"email": "ruben.silva@metech.es"
+  }
+}

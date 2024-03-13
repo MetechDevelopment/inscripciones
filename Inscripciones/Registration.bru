@@ -1,0 +1,33 @@
+meta {
+  name: Registration
+  type: http
+  seq: 3
+}
+
+post {
+  url: https://inscripciones.marca.com/api/v1/registration
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+}
+
+auth:bearer {
+  token: 1504|lJBPivaJmJSb6RU10SEYKEy7vJJN2wXlhRBUx4M6
+}
+
+body:json {
+  {
+  	"products": [35],
+  	"promo": "",
+  	"user_id": 1,
+  	"entourage": [
+  		"Manolo",
+  		"Cristian",
+  		"Juan"
+  	]
+  }
+}

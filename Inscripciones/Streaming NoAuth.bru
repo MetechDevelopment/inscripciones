@@ -1,0 +1,24 @@
+meta {
+  name: Streaming NoAuth
+  type: http
+  seq: 7
+}
+
+get {
+  url: https://inscripciones.expansion.com.localhost/api/v1/jornadacf/streaming
+  body: formUrlEncoded
+  auth: bearer
+}
+
+query {
+  lang: en
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/x-www-form-urlencoded
+}
+
+auth:bearer {
+  token: eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiYjc3MmM4ZGQyZjAzYjc2MDRjMmJkZjNiZmQyYWFjNmM5ZDkyZTMwMzAwNTQ0M2UzZmYzY2M2MmU0NjBhNGNkMjgzZmFkZWIwNTVjNTNhZmMiLCJpYXQiOiIxNjE5NjAyNzgyLjU4NjExMSIsIm5iZiI6IjE2MTk2MDI3ODIuNTg2MTEzIiwiZXhwIjoiMTY1MTEzODc4Mi41NzU1OTkiLCJzdWIiOiIxIiwic2NvcGVzIjpbXX0.VW__qBWdU8g_WOe_iPmP8ip5FNFDKTaFKq8ZhzFI1iBaJZ1gksbGua9JEFxZnDjNKVCcyLcwhEc3V6yK_uRvIEONgZmL3yLa_nrysxwzhgFHyc_4SVrcg89cScd2o3kWc08YEynH16ucWNT2jLMnq47t0INTz_KLQANYFYYnAjJqAjjFT3ZVsW29pP9SDtWGz3lNC6VCxLsrZOZdIXuAo3CE8Trej64caekVFkAS1ODQp_cBaBX6VGsjsadQSG_xwmSFgCdjeQD0IAEikYV2ID43rGYxibMARwceXFZCeqgwso6089Ef3K7raxLEIY3uoq27o53DNmTxNCpi4JQWJhPZcoXjSnDrOkw6htG0vd8S83MKc6Ka8mNIvVaurGk9D6V_XaiaiaL-SUrZm7P131qnru_7HFivuM6PVMM8o2He98undBsFf9erRzeZ-fqoSTdAUfYZYpFMc1Dd3jiVBSbxLstteOA9FT2YSVpEyOfmlFnBwA7a_j0LoZI0gKja5VcHnD5vXuZFpGPt1kPIjIacrEn3ia-Zb0wNDg1oG43A3-zGCoSich6JRqViSc3Gk2TtyI1DybazDr9vJr7YgD3H8KYokhcPMC3KaSQESIv7x56nfLJeB0qGWGJw-rZ7yomKw-ONy1AMYTDAupEifSeSKaAN-_iqu25Uu8JAC34
+}
