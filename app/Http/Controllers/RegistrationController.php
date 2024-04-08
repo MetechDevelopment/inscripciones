@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\CheckoutCreated as CheckoutCreatedEvent;
+use App\Models\Checkout;
 use App\Models\Product;
 use App\Models\Registration;
 use App\Models\User;
-use App\Models\Checkout;
+use App\Notifications\CheckoutCreated;
+use App\Notifications\RegistrationAsigned as RegistrationAsignedNotification;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use App\Notifications\RegistrationAsigned as RegistrationAsignedNotification;
-use Illuminate\Database\Eloquent\Builder;
-use App\Notifications\CheckoutCreated;
-use App\Events\CheckoutCreated as CheckoutCreatedEvent;
 
 class RegistrationController extends Controller
 {
@@ -25,11 +25,10 @@ class RegistrationController extends Controller
     {
         $registrations = Registration::with('product')
             ->latest()
-            ->take(50)
-            ->get();
+            ->paginate(50);
 
         return view('registrations.index', [
-            'registrations' => $registrations
+            'registrations' => $registrations,
         ]);
     }
 
@@ -46,14 +45,13 @@ class RegistrationController extends Controller
 
         return view('registrations.create', [
             'products' => $products,
-            'users' => $users
+            'users' => $users,
         ]);
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
@@ -76,27 +74,25 @@ class RegistrationController extends Controller
         $registration = Registration::create($request->except('_token'));
 
         return redirect()->route('registrations.show', [
-            'registration' => $registration
+            'registration' => $registration,
         ]);
     }
 
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Registration  $registration
      * @return \Illuminate\Http\Response
      */
     public function show(Registration $registration)
     {
         return view('registrations.show', [
-            'registration' => $registration
+            'registration' => $registration,
         ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\Registration  $registration
      * @return \Illuminate\Http\Response
      */
     public function edit(Registration $registration)
@@ -108,15 +104,13 @@ class RegistrationController extends Controller
         return view('registrations.edit', [
             'registration' => $registration,
             'products' => $products,
-            'users' => $users
+            'users' => $users,
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Registration  $registration
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, Registration $registration)
@@ -139,15 +133,13 @@ class RegistrationController extends Controller
         $registration->update($request->except('_token'));
 
         return redirect()->route('registrations.show', [
-            'registration' => $registration
+            'registration' => $registration,
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Registration  $registration
      * @return \Illuminate\Http\Response
      */
     public function reassign(Request $request, Registration $registration)
@@ -162,7 +154,7 @@ class RegistrationController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user) {
+        if (! $user) {
             $user = User::create([
                 'name' => $request->name,
                 'last_name' => $request->last_name,
@@ -185,8 +177,6 @@ class RegistrationController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Registration  $registration
      * @return \Illuminate\Http\Response
      */
     public function status(Request $request, Registration $registration)
@@ -210,7 +200,6 @@ class RegistrationController extends Controller
      * Resend the last email
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Registration  $registration
      * @return void
      */
     public function resend(Registration $registration)
@@ -223,7 +212,6 @@ class RegistrationController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\Registration  $registration
      * @return \Illuminate\Http\Response
      */
     public function destroy(Registration $registration)
@@ -242,7 +230,6 @@ class RegistrationController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function import(Request $request)
@@ -259,21 +246,20 @@ class RegistrationController extends Controller
         $fileName = $request->file('import')->store('registrations/import');
         $path = Storage::disk('local')->path($fileName);
         $data = array_map(function ($v) {
-            return str_getcsv($v, ";");
+            return str_getcsv($v, ';');
         }, file($path));
-
 
         $data = collect($data);
         foreach ($data as $index => $import) {
             $user = User::firstOrCreate([
-                'email' => $import[2]
+                'email' => $import[2],
             ], [
                 'name' => $import[0],
                 'last_name' => $import[1],
                 'email' => $import[2],
             ]);
 
-            if($user) {
+            if ($user) {
                 $product = Product::findOrFail($request->product_id);
                 $amount = $product->price;
 
@@ -282,11 +268,11 @@ class RegistrationController extends Controller
                         $query->where('products.id', $product->id);
                     })->first();
 
-                if (!$checkout) {
+                if (! $checkout) {
                     $checkout = Checkout::create([
                         'user_id' => $user->id,
                         'amount' => $amount,
-                        'token' => uniqid()
+                        'token' => uniqid(),
                     ]);
 
                     $registration = $user->registrations()->create([
@@ -294,12 +280,12 @@ class RegistrationController extends Controller
                         'checkout_id' => $checkout->id,
                         'promo' => $request->promo,
                         'type' => $import[3],
-                        'metadata' => $request->all()
+                        'metadata' => $request->all(),
                     ]);
 
                     $firstAction = $product->first_action;
 
-                    if($import[3] !== 'asistente') {
+                    if ($import[3] !== 'asistente') {
                         $firstAction = 'pay';
                     }
 
@@ -314,23 +300,23 @@ class RegistrationController extends Controller
                         $checkout->user->notify(new CheckoutCreated($checkout));
                     }
                 } else {
-                    $errors[$index] = implode(array: $import, separator: " ") . ": Registro duplicado";
+                    $errors[$index] = implode(array: $import, separator: ' ').': Registro duplicado';
                 }
             } else {
-                $errors[$index] = implode(array: $import, separator: " ") . ": Datos no válidos";
+                $errors[$index] = implode(array: $import, separator: ' ').': Datos no válidos';
             }
         }
 
-        if (!empty($errors)) {
+        if (! empty($errors)) {
             $errorMessage = '';
 
             foreach ($errors as $error) {
                 $errorMessage .= "$error<br>";
             }
-            return redirect()->back()->with('danger', '<strong>Errores en la importación</strong>:<br />' . $errorMessage);
+
+            return redirect()->back()->with('danger', '<strong>Errores en la importación</strong>:<br />'.$errorMessage);
         } else {
             return redirect()->back()->with('success', '<strong>Registros añadidos correctamente</strong>');
         }
     }
-
 }

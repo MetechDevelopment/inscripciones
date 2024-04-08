@@ -79,9 +79,9 @@
                             <a href="{{ route('campaigns.index') }}"
                                 class="list-group-item list-group-item-action bg-white"><i class="ion ion-ios-analytics"
                                     aria-hidden="true"></i>&emsp;Campañas</a>
-                            <a href="{{ route('registrations.index') }}"
-                                class="list-group-item list-group-item-action bg-white"><i
-                                    class="lni lni-pencil-alt"></i>&emsp;Inscripciones</a>
+                            <!-- <a href="{{ route('registrations.index') }}" -->
+                            <!--     class="list-group-item list-group-item-action bg-white"><i -->
+                            <!--         class="lni lni-pencil-alt"></i>&emsp;Inscripciones</a> -->
                             <a href="{{ route('users.index', ['role' => 'customer']) }}"
                                 class="list-group-item list-group-item-action bg-white"><i
                                     class="lni lni-users"></i>&emsp;Usuarios</a>
