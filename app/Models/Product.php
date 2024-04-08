@@ -2,9 +2,14 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
 class Product extends Model
@@ -27,17 +32,12 @@ class Product extends Model
         'place',
         'start_date',
         'end_date',
-        'campaign_id'
+        'campaign_id',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array
-     */
-    protected $dates = [
-        'start_date',
-        'end_date',
+    protected $casts = [
+        'start_date' => 'datetime:Y-m-d H:i:s',
+        'end_date' => 'datetime:Y-m-d H:i:s',
     ];
 
     /**
@@ -51,7 +51,7 @@ class Product extends Model
         'created_at',
         'updated_at',
         'max_quantity',
-        'first_action'
+        'first_action',
     ];
 
     /**
@@ -68,6 +68,8 @@ class Product extends Model
 
     /**
      * Get the product discounts
+     *
+     * @return MorphMany
      */
     public function discounts()
     {
@@ -76,6 +78,8 @@ class Product extends Model
 
     /**
      * Get the campaign that owns the product.
+     *
+     * @return BelongsTo
      */
     public function campaign()
     {
@@ -84,6 +88,8 @@ class Product extends Model
 
     /**
      * Get the checkouts for the product
+     *
+     * @return HasManyThrough
      */
     public function checkouts()
     {
@@ -92,6 +98,8 @@ class Product extends Model
 
     /**
      * The partners that belong to the product.
+     *
+     * @return HasOneThrough
      */
     public function partner()
     {
@@ -100,6 +108,8 @@ class Product extends Model
 
     /**
      * Get the registrations for the product.
+     *
+     * @return HasMany
      */
     public function registrations()
     {
@@ -219,11 +229,11 @@ class Product extends Model
         $count = 0;
 
         $registrations = $this->registrations()
-          ->where('registrations.status', 'paid')
-          ->get();
+            ->where('registrations.status', 'paid')
+            ->get();
 
         foreach ($registrations as $registration) {
-            if (!empty($registration->metadata['entourage'])) {
+            if (! empty($registration->metadata['entourage'])) {
                 $count += count($registration->metadata['entourage']) + 1;
             } else {
                 $count += 1;

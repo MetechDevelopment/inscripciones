@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -29,7 +28,7 @@ class User extends Authenticatable
         'position',
         'role',
         'advertising',
-        'data'
+        'data',
     ];
 
     /**
@@ -44,7 +43,7 @@ class User extends Authenticatable
         'created_at',
         'updated_at',
         'advertising',
-        'role'
+        'role',
     ];
 
     /**
@@ -55,7 +54,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'data' => 'array',
-        'advertising' => 'boolean'
+        'advertising' => 'boolean',
     ];
 
     /**
@@ -107,13 +106,12 @@ class User extends Authenticatable
      */
     public function getFullNameUppercaseAttribute()
     {
-        return "{$this->name} " . strtoupper($this->last_name);
+        return "{$this->name} ".strtoupper($this->last_name);
     }
-
 
     public function redirectIfNotPasswordSet()
     {
-        if (!$this->password) {
+        if (! $this->password) {
         }
     }
 }

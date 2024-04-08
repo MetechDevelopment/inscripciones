@@ -6,8 +6,6 @@ use App\Models\Campaign;
 use App\Models\Partner;
 use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Builder;
-use App\Models\Registration;
 
 class ProductController extends Controller
 {
@@ -25,7 +23,7 @@ class ProductController extends Controller
             ->get();
 
         return view('products.index', [
-            'products' => $products
+            'products' => $products,
         ]);
     }
 
@@ -37,14 +35,13 @@ class ProductController extends Controller
     public function create()
     {
         return view('products.create', [
-            'campaigns' => Campaign::orderBy('name')->get()
+            'campaigns' => Campaign::orderBy('name')->get(),
         ]);
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
@@ -60,20 +57,19 @@ class ProductController extends Controller
             'place' => 'nullable|string|max:255',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
-            'campaign_id' => ['required', 'exists:campaigns,id']
+            'campaign_id' => ['required', 'exists:campaigns,id'],
         ]);
 
         $product = Product::create($request->except('_token'));
 
         return redirect()->route('products.show', [
-            'product' => $product
+            'product' => $product,
         ]);
     }
 
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Product  $product
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Product $product)
@@ -88,22 +84,19 @@ class ProductController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\Product  $product
      * @return \Illuminate\Http\Response
      */
     public function edit(Product $product)
     {
         return view('products.edit', [
             'product' => $product,
-            'campaigns' => Campaign::orderBy('name')->get()
+            'campaigns' => Campaign::orderBy('name')->get(),
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Product  $product
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, Product $product)
@@ -119,7 +112,7 @@ class ProductController extends Controller
             'place' => 'nullable|string|max:255',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
-            'campaign_id' => ['required', 'exists:campaigns,id']
+            'campaign_id' => ['required', 'exists:campaigns,id'],
         ]);
 
         $product->update($request->except('_token'));
@@ -132,7 +125,6 @@ class ProductController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\Product  $product
      * @return \Illuminate\Http\Response
      */
     public function destroy(Product $product)
