@@ -8,17 +8,14 @@ use App\Models\Invoice;
 use App\Rules\Cif;
 use App\Rules\Nie;
 use App\Rules\Nif;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
+use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    /**
-     * Display the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Request $request, Checkout $checkout)
+    public function show(Request $request, Checkout $checkout): View
     {
         if (! $checkout->user->password) {
             return redirect()->route('preusers.show', [
@@ -47,22 +44,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Checkout $checkout)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Checkout $checkout)
+    public function update(Request $request, Checkout $checkout): RedirectResponse
     {
         if ($request->has('address_id')) {
             $request->validate([
@@ -117,12 +99,7 @@ class CheckoutController extends Controller
         return redirect(route('checkouts.payment', ['checkout' => $checkout]));
     }
 
-    /**
-     * Payment for the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function payment(Checkout $checkout)
+    public function payment(Checkout $checkout): View
     {
         if (empty($checkout->products)) {
             abort(404);
@@ -143,7 +120,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function purchase(Checkout $checkout)
+    public function purchase(Checkout $checkout): void
     {
         $checkout->method = 'card';
         $checkout->save();
