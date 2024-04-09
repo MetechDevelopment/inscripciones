@@ -46,7 +46,7 @@ return [
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS'),
                 'name' => env('MAIL_FROM_NAME'),
-            ]
+            ],
         ],
         'smtp_eventos' => [
             'transport' => 'smtp',
@@ -60,7 +60,7 @@ return [
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS'),
                 'name' => env('MAIL_FROM_NAME'),
-            ]
+            ],
         ],
         'smtp_green' => [
             'transport' => 'smtp',
@@ -74,7 +74,7 @@ return [
             'from' => [
                 'address' => env('MAIL_GREEN_FROM_ADDRESS'),
                 'name' => env('MAIL_GREEN_FROM_NAME'),
-            ]
+            ],
         ],
         'smtp_telva' => [
             'transport' => 'smtp',
@@ -88,7 +88,7 @@ return [
             'from' => [
                 'address' => env('MAIL_TELVA_FROM_ADDRESS'),
                 'name' => env('MAIL_TELVA_FROM_NAME'),
-            ]
+            ],
         ],
 
         'smtp_foro' => [
@@ -103,7 +103,7 @@ return [
             'from' => [
                 'address' => env('MAIL_FORO_FROM_ADDRESS'),
                 'name' => env('MAIL_FORO_FROM_NAME'),
-            ]
+            ],
         ],
 
         'smtp_prjur' => [
@@ -118,7 +118,7 @@ return [
             'from' => [
                 'address' => env('MAIL_PRJUR_FROM_ADDRESS'),
                 'name' => env('MAIL_PRJUR_FROM_NAME'),
-            ]
+            ],
         ],
 
         'smtp_prfnd' => [
@@ -133,7 +133,7 @@ return [
             'from' => [
                 'address' => env('MAIL_PRFND_FROM_ADDRESS'),
                 'name' => env('MAIL_PRFND_FROM_NAME'),
-            ]
+            ],
         ],
 
         'smtp_cf' => [
@@ -148,7 +148,7 @@ return [
             'from' => [
                 'address' => env('MAIL_CF_FROM_ADDRESS'),
                 'name' => env('MAIL_CF_FROM_NAME'),
-            ]
+            ],
         ],
 
         'smtp_marca' => [
@@ -163,7 +163,7 @@ return [
             'from' => [
                 'address' => env('MAIL_MARCA_FROM_ADDRESS'),
                 'name' => env('MAIL_MARCA_FROM_NAME'),
-            ]
+            ],
         ],
 
         'smtp_elmundo' => [
@@ -178,7 +178,7 @@ return [
             'from' => [
                 'address' => env('MAIL_ELMUNDO_FROM_ADDRESS'),
                 'name' => env('MAIL_ELMUNDO_FROM_NAME'),
-            ]
+            ],
         ],
 
         'smtp_gmp' => [
@@ -193,7 +193,7 @@ return [
             'from' => [
                 'address' => env('MAIL_GMP_FROM_ADDRESS'),
                 'name' => env('MAIL_GMP_FROM_NAME'),
-            ]
+            ],
         ],
 
         'smtp_tedae' => [
@@ -208,7 +208,7 @@ return [
             'from' => [
                 'address' => env('MAIL_TEDAE_FROM_ADDRESS'),
                 'name' => env('MAIL_TEDAE_FROM_NAME'),
-            ]
+            ],
         ],
 
         'ses' => [

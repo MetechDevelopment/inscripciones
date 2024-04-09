@@ -10,7 +10,7 @@
             <div class="dropdown d-inline">
                 <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown"
                     aria-expanded="false">
-                    Estado
+                    Filtrar
                 </button>
                 <div class="dropdown-menu">
                     <button type="button" class="dropdown-item" wire:click="setStatus('')">Todos</button>
@@ -89,7 +89,7 @@
                             : $registration->created_at->translatedFormat('d M Y H:i') }}
                     </td>
                     @if ($product->price > 0)
-                        <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}
+                        <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount / $registration->checkout->registrations->count() . '€' : '' }}
                         </td>
                     @endif
                     <td>{{ $registration->user->full_name }}</td>

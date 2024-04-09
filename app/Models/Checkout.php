@@ -4,22 +4,21 @@ namespace App\Models;
 
 use App\Notifications\CheckoutAccepted as CheckoutAcceptedNotification;
 use App\Notifications\CheckoutCancelled as CheckoutCancelledNotification;
-use App\Notifications\CheckoutDenied as CheckoutDeniedNotification;
-use App\Notifications\CheckoutPending as CheckoutPendingNotification;
-use App\Notifications\CheckoutPaid as CheckoutPaidNotification;
 use App\Notifications\CheckoutCreated as CheckoutCreatedNotification;
-use Exception;
+use App\Notifications\CheckoutDenied as CheckoutDeniedNotification;
+use App\Notifications\CheckoutPaid as CheckoutPaidNotification;
+use App\Notifications\CheckoutPending as CheckoutPendingNotification;
+use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Omnipay\Omnipay;
-use Iben\Statable\Statable;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
 class Checkout extends Model
 {
     use HasFactory;
-    use UsesTenantConnection;
     use Statable;
+    use UsesTenantConnection;
 
     public const PREMIOSMESA_ID = 16;
 
@@ -37,7 +36,7 @@ class Checkout extends Model
         'method',
         'status',
         'quantity',
-        'tpv'
+        'tpv',
     ];
 
     /**
@@ -129,40 +128,6 @@ class Checkout extends Model
         return $checkout;
     }
 
-    // public function generatePaymentForm()
-    // {
-    //     try {
-    //         $company = $this->campaign->partner;
-
-    //         $redsys = new Tpv();
-    //         $redsys->setAmount($this->amount);
-    //         $redsys->setOrder(sprintf('%012d', $this->id));
-    //         $redsys->setMerchantcode($company->merchant_code); //Reemplazar por el código que proporciona el banco
-    //         $redsys->setCurrency('978');
-    //         $redsys->setTransactiontype('0');
-    //         $redsys->setTerminal('1');
-    //         $redsys->setMethod('C'); //Solo pago con tarjeta, no mostramos iupay
-    //         $redsys->setNotification(route('tpv.notify', ['checkout' => $this])); //Url de notificacion
-    //         $redsys->setUrlOk(route('tpv.success', ['checkout' => $this])); //Url OK
-    //         $redsys->setUrlKo(route('tpv.error', ['checkout' => $this])); //Url KO
-    //         $redsys->setVersion('HMAC_SHA256_V1');
-    //         $redsys->setTradeName($company->name);
-    //         $redsys->setTitular($this->user->full_name);
-    //         $redsys->setProductDescription("Evento {$company->name} " . now()->year);
-    //         $redsys->setEnvironment(config('app.env') === 'local' ? 'test' : 'live'); //Entorno test
-    //         $redsys->setAttributesSubmit('submit', 'submit', 'Pagar con tarjeta', '', 'btn btn-primary btn-block btn-lg');
-
-    //         $signature = $redsys->generateMerchantSignature($company->merchant_key);
-    //         $redsys->setMerchantSignature($signature);
-
-    //         $this->processing();
-
-    //         return $redsys->createForm();
-    //     } catch (TpvException $e) {
-    //         throw new Exception($e->getMessage());
-    //     }
-    // }
-
     public function gateway()
     {
         $company = $this->campaign->partner;
@@ -180,7 +145,7 @@ class Checkout extends Model
             'notifyUrl' => route('tpv.notify', ['checkout' => $this]),
             'returnUrl' => route('tpv.return', ['checkout' => $this]),
             'consumerLanguage' => 'es',
-            'description' => "Evento {$company->name} " . now()->year,
+            'description' => "Evento {$company->name} ".now()->year,
             'testMode' => config('app.env') === 'local' ? true : false,
         ])->send();
     }
@@ -202,7 +167,7 @@ class Checkout extends Model
             'notifyUrl' => route('tpv.notify', ['checkout' => $this]),
             'returnUrl' => route('tpv.return', ['checkout' => $this]),
             'consumerLanguage' => 'es',
-            'description' => "Evento {$company->name} " . now()->year,
+            'description' => "Evento {$company->name} ".now()->year,
             'testMode' => config('app.env') === 'local' ? true : false,
         ])->send();
     }
@@ -316,7 +281,7 @@ class Checkout extends Model
         return [
             'names' => $names,
             'counts' => $counts,
-            'prices' => $prices
+            'prices' => $prices,
         ];
     }
 

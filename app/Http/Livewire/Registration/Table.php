@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Facades\Excel as MaatwebsiteExcel;
 
 class Table extends Component
@@ -19,9 +18,13 @@ class Table extends Component
     protected $paginationTheme = 'bootstrap';
 
     public string $status = '';
+
     public string $search = '';
+
     public Product $product;
+
     public array $selectedRegistrations = [];
+
     public bool $selectedAllRegistrations = false;
 
     public function render()
@@ -36,9 +39,9 @@ class Table extends Component
             ->when($this->search, function (Builder $query) {
                 $query->whereHas('user', function (Builder $query) {
                     $query->where('users.name', 'like', "%$this->search%")
-                    ->orWhere('users.email', 'like', "%$this->search%")
-                    ->orWhere('users.company', 'like', "%$this->search%")
-                    ->orWhere('users.position', 'like', "%$this->search%");
+                        ->orWhere('users.email', 'like', "%$this->search%")
+                        ->orWhere('users.company', 'like', "%$this->search%")
+                        ->orWhere('users.position', 'like', "%$this->search%");
                 });
             })
             ->latest()
@@ -71,30 +74,33 @@ class Table extends Component
         }
     }
 
-    public function acceptRegistrations()
+    public function acceptRegistrations(): void
     {
         $registrations = Registration::findMany($this->selectedRegistrations);
 
         foreach ($registrations as $registration) {
-            if($registration->status !== 'paid') {
-                if($this->product->price > 0) {
-                    $registration->checkout->apply('accept');
+            $checkout = $registration->checkout;
+            if ($registration->status !== 'paid') {
+                if ($this->product->price > 0 && $checkout->canApply('accept')) {
+                    $checkout->apply('accept');
                 } else {
-                    $registration->checkout->apply('pay');
+                    if ($checkout->canApply('pay')) {
+                        $checkout->apply('pay');
+                    }
                 }
-                $registration->checkout->save();
+                $checkout->save();
             }
         }
 
         $this->selectedRegistrations = [];
     }
 
-    public function denyRegistrations()
+    public function denyRegistrations(): void
     {
         $registrations = Registration::findMany($this->selectedRegistrations);
 
         foreach ($registrations as $registration) {
-            if($registration->status === 'new') {
+            if ($registration->status === 'new') {
                 $registration->checkout->apply('deny');
                 $registration->checkout->save();
             }
@@ -117,6 +123,6 @@ class Table extends Component
 
         $export = new Registrations($registrations);
 
-        return MaatwebsiteExcel::download($export, Str::slug($this->product->name) . '.xlsx');
+        return MaatwebsiteExcel::download($export, Str::slug($this->product->name).'.xlsx');
     }
 }
