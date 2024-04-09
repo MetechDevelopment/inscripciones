@@ -14,7 +14,7 @@ class ModifyInvoiceTable extends Migration
     public function up()
     {
         Schema::table('invoices', function (Blueprint $table) {
-            $table->boolean('to_bill')->default(1);
+            $table->boolean('to_bill')->default(0);
         });
     }
 

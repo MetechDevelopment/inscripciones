@@ -1,22 +1,22 @@
 <?php
 
-use App\Http\Controllers\CheckoutController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CalendarController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\RegistrationController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\PartnerController;
-use App\Http\Controllers\TpvController;
-use App\Http\Controllers\PreUserController;
-use App\Http\Controllers\InvoiceController;
-use App\Http\Controllers\PageController;
+use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DealController;
 use App\Http\Controllers\EmailController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\PartnerController;
+use App\Http\Controllers\PreUserController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\TicketController;
-use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\TpvController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -72,6 +72,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('registrations/reassign/{registration}', [RegistrationController::class, 'reassign'])->name('registrations.reassign');
     Route::get('registrations/resend/{registration}', [RegistrationController::class, 'resend'])->name('registrations.resend-email');
     Route::get('registrations/resend/invoice/{invoice}', [InvoiceController::class, 'resend'])->name('invoices.resend');
+    Route::post('registrations/force/invoice/{invoice}', [InvoiceController::class, 'forceToBill'])->name('registrations.force-bill');
     Route::post('registrations/import', [RegistrationController::class, 'import'])->name('registrations.import');
     Route::resource('users', UserController::class);
     Route::resource('partners', PartnerController::class);

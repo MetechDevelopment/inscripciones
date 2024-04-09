@@ -269,6 +269,16 @@
                                                     pago</button>
                                             </form>
                                         </div>
+                                        <div class="col-sm">
+                                            <form
+                                                action="{{ route('registrations.force-bill', ['invoice' => $registration->checkout->invoice]) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Seguro que quieres facturar esta compra?');">
+                                                @csrf
+                                                <button type="submit" class="btn btn-warning btn-block">Facturar
+                                                    compra</button>
+                                            </form>
+                                        </div>
                                     @endif
                                     <div class="col-sm">
                                         <form

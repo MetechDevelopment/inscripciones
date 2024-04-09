@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Address;
 use App\Models\Checkout;
 use App\Models\Invoice;
+use App\Rules\Cif;
 use App\Rules\Nie;
 use App\Rules\Nif;
-use App\Rules\Cif;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
@@ -16,16 +16,15 @@ class CheckoutController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Checkout  $checkout
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Checkout $checkout)
     {
-        if (!$checkout->user->password) {
+        if (! $checkout->user->password) {
             return redirect()->route('preusers.show', [
                 'user' => $checkout->user,
                 'checkout' => $checkout,
-                'redirect' => url()->full()
+                'redirect' => url()->full(),
             ]);
         }
 
@@ -51,7 +50,6 @@ class CheckoutController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\Checkout  $checkout
      * @return \Illuminate\Http\Response
      */
     public function edit(Checkout $checkout)
@@ -62,15 +60,13 @@ class CheckoutController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Checkout  $checkout
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, Checkout $checkout)
     {
         if ($request->has('address_id')) {
             $request->validate([
-                'address_id' => ['required', 'exists:addresses,id']
+                'address_id' => ['required', 'exists:addresses,id'],
             ]);
 
             $address = Address::find($request->address_id);
@@ -106,18 +102,14 @@ class CheckoutController extends Controller
                 'ofcont' => 'nullable|string',
                 'gestor' => 'nullable|string',
                 'untram' => 'nullable|string',
-                'to_bill' => ['nullable', 'boolean'],
             ]);
 
             $address = $checkout->user->addresses()->create($request->all());
         }
 
-        $toBill = $request->has('to_bill') && $request->to_bill == 0 ? false : true;
-
         $invoice = Invoice::updateOrCreate(['checkout_id' => $checkout->id], [
             'address_id' => $address->id,
-            'to_bill' => $toBill,
-            'checkout_id' => $checkout->id
+            'checkout_id' => $checkout->id,
         ]);
 
         $checkout->invoice()->save($invoice);
@@ -128,7 +120,6 @@ class CheckoutController extends Controller
     /**
      * Payment for the specified resource.
      *
-     * @param  \App\Models\Checkout  $checkout
      * @return \Illuminate\Http\Response
      */
     public function payment(Checkout $checkout)

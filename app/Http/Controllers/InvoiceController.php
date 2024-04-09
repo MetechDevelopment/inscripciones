@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Notifications\InvoiceCreated as InvoiceCreatedNotification;
 use App\Models\Campaign;
 use App\Models\Invoice;
+use App\Notifications\InvoiceCreated as InvoiceCreatedNotification;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class InvoiceController extends Controller
 {
     public const PARTNERS_UE = [1, 2, 3, 4, 5];
+
     /**
      * Display a listing of the resource.
      *
@@ -26,7 +28,6 @@ class InvoiceController extends Controller
             ->where('to_bill', true)
             ->whereHas('checkout', function ($q) use ($campaignId) {
                 $q->where('amount', '>', 0);
-                $q->where('status', 'paid');
                 if ($campaignId) {
                     $q->where(function ($q) use ($campaignId) {
                         $q->whereHas('products', function ($q) use ($campaignId) {
@@ -78,7 +79,6 @@ class InvoiceController extends Controller
             ->whereNull('number')
             ->where('to_bill', true)
             ->whereHas('checkout', function ($q) {
-                $q->where('status', 'paid');
                 $q->whereHas('products', function ($q) {
                     $q->whereHas('campaign', function ($q) {
                         $q->whereIn('partner_id', self::PARTNERS_UE);
@@ -89,8 +89,8 @@ class InvoiceController extends Controller
 
         if ($invoices) {
             $counter = 1;
-            $fileName = 'bills-' . date('YmdHM', time()) . '.txt';
-            Storage::put('invoices/' . $fileName, "\xEF\xBB\xBF");
+            $fileName = 'bills-'.date('YmdHM', time()).'.txt';
+            Storage::put('invoices/'.$fileName, "\xEF\xBB\xBF");
 
             foreach ($invoices as $invoice) {
                 $checkout = $invoice->checkout;
@@ -129,11 +129,11 @@ class InvoiceController extends Controller
                 }
 
                 if ($taxType == 'CIF') {
-                    $clientCode = '@' . $taxId;
+                    $clientCode = '@'.$taxId;
                 } elseif ($taxType == 'Pasaporte' || $taxType == 'Extranjero') {
-                    $clientCode = 'CEX9' . str_pad($checkout->user->id, 6, '0', STR_PAD_LEFT);
+                    $clientCode = 'CEX9'.str_pad($checkout->user->id, 6, '0', STR_PAD_LEFT);
                 } else {
-                    $clientCode = '0' . $taxId;
+                    $clientCode = '0'.$taxId;
                 }
 
                 if ($checkout->method === 'transfer') {
@@ -217,7 +217,7 @@ class InvoiceController extends Controller
                         '999999',
                         'C10',
                         $taxId,
-                        strtoupper($address->country . $taxId),
+                        strtoupper($address->country.$taxId),
                         ' ',
                         ' ',
                         ' ',
@@ -255,7 +255,7 @@ class InvoiceController extends Controller
                         $address->untram ? $address->untram : ' ',
                     ];
 
-                    file_put_contents(storage_path() . '/app/invoices/' . $fileName, implode("\t", $input) . PHP_EOL, FILE_APPEND);
+                    file_put_contents(storage_path().'/app/invoices/'.$fileName, implode("\t", $input).PHP_EOL, FILE_APPEND);
                 }
 
                 if ($deals && $checkout->amount > 0) {
@@ -312,7 +312,7 @@ class InvoiceController extends Controller
                             '999999',
                             'C10',
                             $taxId,
-                            strtoupper($address->country . $taxId),
+                            strtoupper($address->country.$taxId),
                             ' ',
                             ' ',
                             ' ',
@@ -350,14 +350,14 @@ class InvoiceController extends Controller
                             $address->untram ? $address->untram : ' ',
                         ];
 
-                        file_put_contents(storage_path() . '/app/invoices/' . $fileName, implode("\t", $input) . PHP_EOL, FILE_APPEND);
+                        file_put_contents(storage_path().'/app/invoices/'.$fileName, implode("\t", $input).PHP_EOL, FILE_APPEND);
                     }
                 }
 
                 $invoice->billed_at = Carbon::now();
                 $invoice->save();
 
-                ++$counter;
+                $counter++;
             }
 
             $headers = [
@@ -365,7 +365,7 @@ class InvoiceController extends Controller
                 'Content-Type' => 'text/plain',
             ];
 
-            return Storage::download('invoices/' . $fileName, null, $headers);
+            return Storage::download('invoices/'.$fileName, null, $headers);
         }
     }
 
@@ -383,9 +383,8 @@ class InvoiceController extends Controller
         $fileName = $request->file('import')->store('invoices/import');
         $path = Storage::disk('local')->path($fileName);
         $data = array_map(function ($v) {
-            return str_getcsv($v, ";");
+            return str_getcsv($v, ';');
         }, file($path));
-
 
         foreach ($data as $index => $import) {
             if ((isset($import[1]) && $import[1] == 'Factura') || $index === 0) {
@@ -396,7 +395,7 @@ class InvoiceController extends Controller
                 ->first();
 
             if ($invoice) {
-                if (!$invoice->number && $import[1]) {
+                if (! $invoice->number && $import[1]) {
                     $invoice->number = $import[1];
                     $invoice->billed_at = date('Y-m-d H:i:s', strtotime($import[2]));
 
@@ -409,27 +408,31 @@ class InvoiceController extends Controller
             }
         }
 
-        if (!empty($errors)) {
+        if (! empty($errors)) {
             $errorMessage = '';
 
             foreach ($errors as $error) {
-                $errorMessage .= 'Compra ' . $error[0] . ' con precio ' . $error[3] . '<br />';
+                $errorMessage .= 'Compra '.$error[0].' con precio '.$error[3].'<br />';
             }
-            return redirect()->back()->with('danger', '<strong>Errores en el archivo</strong>:<br />' . $errorMessage);
+
+            return redirect()->back()->with('danger', '<strong>Errores en el archivo</strong>:<br />'.$errorMessage);
         } else {
             return redirect()->back()->with('success', '<strong>Facturas añadidas correctamente</strong>');
         }
     }
 
-    /**
-     * Resend the last email
-     *
-     * @param  \App\Models\Invoice  $invoice
-     * @return void
-     */
-    public function resend(Invoice $invoice)
+    public function resend(Invoice $invoice): RedirectResponse
     {
         $invoice->checkout->user->notify(new InvoiceCreatedNotification($invoice));
+
+        return redirect()->back();
+    }
+
+    public function forceToBill(Invoice $invoice): RedirectResponse
+    {
+        $invoice->update([
+            'to_bill' => true,
+        ]);
 
         return redirect()->back();
     }
