@@ -12,7 +12,9 @@ class PayCheckoutAction
     public static function before(Checkout $checkout, TransitionEvent $event)
     {
         $checkout->update(['paid_at' => Carbon::now()]);
-        $checkout->invoice->update(['to_bill' => true]);
+        if ($checkout->amount > 0 && $checkout->invoice) {
+            $checkout->invoice->update(['to_bill' => true]);
+        }
         $checkout->registrationsStatus($event->getTransition());
     }
 
