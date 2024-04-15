@@ -3,31 +3,21 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Resources\CampaignCollection;
 use App\Models\Campaign;
 use App\Models\User;
-use App\Http\Resources\CampaignCollection;
+use Illuminate\Http\Request;
 
 class CampaignController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(): CampaignCollection
     {
         $campaigns = Campaign::active()->get();
 
         return new CampaignCollection($campaigns);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function user(Request $request, Campaign $campaign)
+    public function user(Request $request, Campaign $campaign): array
     {
         $email = $request->email;
         $user = User::where('email', $email)->firstOrFail();
