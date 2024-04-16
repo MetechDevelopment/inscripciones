@@ -34,27 +34,29 @@ class TpvController extends Controller
         if ($request->method && $request->method === 'transfer') {
             $checkout->apply('hang');
         } else {
-            $response = $checkout->gatewayResponse();
+            if ($checkout->status === 'processing' || $checkout->status === 'disabled') {
+                $response = $checkout->gatewayResponse();
 
-            if ($response->isSuccessful()) {
-                if ($checkout->status === 'processing') {
-                    $checkout->apply('pay');
-                }
-            } else {
-                if ($checkout->status === 'disabled') {
-                    $checkout = Checkout::where('user_id', $checkout->user_id)
-                    ->where('status', '!=', 'disabled')
-                    ->where('token', $checkout->token)
-                    ->first();
+                if ($response->isSuccessful()) {
+                    if ($checkout->status === 'processing') {
+                        $checkout->apply('pay');
+                    }
                 } else {
-                    $checkout = $checkout->regenerateId();
-                }
+                    if ($checkout->status === 'disabled') {
+                        $checkout = Checkout::where('user_id', $checkout->user_id)
+                            ->where('status', '!=', 'disabled')
+                            ->where('token', $checkout->token)
+                            ->first();
+                    } else {
+                        $checkout = $checkout->regenerateId();
+                    }
 
-                $template = 'payments.error';
+                    $template = 'payments.error';
+                }
             }
         }
 
-        if (!$checkout) {
+        if (! $checkout) {
             $checkout = $checkout->regenerateId();
         }
 
