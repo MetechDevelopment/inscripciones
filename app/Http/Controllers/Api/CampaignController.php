@@ -7,6 +7,7 @@ use App\Http\Resources\CampaignCollection;
 use App\Models\Campaign;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class CampaignController extends Controller
 {
@@ -17,7 +18,7 @@ class CampaignController extends Controller
         return new CampaignCollection($campaigns);
     }
 
-    public function user(Request $request, Campaign $campaign): array
+    public function user(Request $request, Campaign $campaign): Collection
     {
         $email = $request->email;
         $user = User::where('email', $email)->firstOrFail();
