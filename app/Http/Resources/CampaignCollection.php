@@ -6,7 +6,7 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class CampaignCollection extends ResourceCollection
 {
-    public function toArray($request): array
+    public function toArray($request): ResourceCollection
     {
         $campaigns = $this->collection->map(function ($item, $key) {
             return collect($item)->except(['partner_id', 'conditions', 'legal'])->toArray();
