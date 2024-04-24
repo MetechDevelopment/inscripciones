@@ -91,8 +91,8 @@
                 @if ($checkout->products[0]->mode === 'online')
                     <a href="{{ $checkout->campaign->url }}" target="_blank" style="text-decoration: none">
                         <svg version="1.1" id="text-OL" xmlns="http://www.w3.org/2000/svg"
-                            xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-                            viewBox="0 0 125 125" style="enable-background:new 0 0 125 125;" xml:space="preserve">
+                            xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 125 125"
+                            style="enable-background:new 0 0 125 125;" xml:space="preserve">
                             <style type="text/css">
                                 .st0 {
                                     opacity: 0;
@@ -116,15 +116,14 @@
                             </g>
                             <g>
                                 <defs>
-                                    <path id="SVGID_1_"
-                                        d="M81,88.8c0.4,0.5,0.4,1.3-0.1,1.7c-0.2,0.2-0.5,0.3-0.8,0.3H44.9c-0.7,0-1.2-0.5-1.2-1.2
-			c0-0.3,0.1-0.6,0.3-0.8l17.5-20.1c0.5-0.6,1.3-0.6,1.9-0.1c0,0,0.1,0.1,0.1,0.1L81,88.8z M76.9,77.7l-2.8-3.3h10.5
-			c0.9,0.1,1.7-0.1,2.5-0.4c0.5-0.3,1-0.7,1.2-1.2c0.4-0.8,0.5-1.7,0.4-2.5V45.8c0.1-0.9-0.1-1.7-0.4-2.5c-0.3-0.5-0.7-1-1.2-1.2
-			c-0.8-0.4-1.7-0.5-2.5-0.4h-44c-0.9-0.1-1.7,0.1-2.5,0.4c-0.5,0.3-1,0.7-1.2,1.2c-0.4,0.8-0.5,1.7-0.4,2.5v24.4
-			c-0.1,0.9,0.1,1.7,0.4,2.5c0.3,0.5,0.7,1,1.2,1.2c0.8,0.4,1.7,0.5,2.5,0.4h10.5l-2.8,3.3h-6.7c-3,0-4-0.3-5-0.9
-			c-1.1-0.6-1.9-1.4-2.5-2.5c-0.6-1.1-0.9-2.1-0.9-5V46.7c0-3,0.3-4,0.9-5.1c0.6-1.1,1.4-1.9,2.5-2.5c1.1-0.6,2.1-0.9,5-0.9h42.2
-			c3,0,4,0.3,5.1,0.9c1.1,0.6,1.9,1.4,2.5,2.5c0.6,1.1,0.9,2.1,0.9,5.1v22.5c0,3-0.3,4-0.9,5c-0.6,1.1-1.4,1.9-2.5,2.5
-			c-1.1,0.6-2.1,0.9-5.1,0.9L76.9,77.7z" />
+                                    <path id="SVGID_1_" d="M81,88.8c0.4,0.5,0.4,1.3-0.1,1.7c-0.2,0.2-0.5,0.3-0.8,0.3H44.9c-0.7,0-1.2-0.5-1.2-1.2
+   c0-0.3,0.1-0.6,0.3-0.8l17.5-20.1c0.5-0.6,1.3-0.6,1.9-0.1c0,0,0.1,0.1,0.1,0.1L81,88.8z M76.9,77.7l-2.8-3.3h10.5
+   c0.9,0.1,1.7-0.1,2.5-0.4c0.5-0.3,1-0.7,1.2-1.2c0.4-0.8,0.5-1.7,0.4-2.5V45.8c0.1-0.9-0.1-1.7-0.4-2.5c-0.3-0.5-0.7-1-1.2-1.2
+   c-0.8-0.4-1.7-0.5-2.5-0.4h-44c-0.9-0.1-1.7,0.1-2.5,0.4c-0.5,0.3-1,0.7-1.2,1.2c-0.4,0.8-0.5,1.7-0.4,2.5v24.4
+   c-0.1,0.9,0.1,1.7,0.4,2.5c0.3,0.5,0.7,1,1.2,1.2c0.8,0.4,1.7,0.5,2.5,0.4h10.5l-2.8,3.3h-6.7c-3,0-4-0.3-5-0.9
+   c-1.1-0.6-1.9-1.4-2.5-2.5c-0.6-1.1-0.9-2.1-0.9-5V46.7c0-3,0.3-4,0.9-5.1c0.6-1.1,1.4-1.9,2.5-2.5c1.1-0.6,2.1-0.9,5-0.9h42.2
+   c3,0,4,0.3,5.1,0.9c1.1,0.6,1.9,1.4,2.5,2.5c0.6,1.1,0.9,2.1,0.9,5.1v22.5c0,3-0.3,4-0.9,5c-0.6,1.1-1.4,1.9-2.5,2.5
+   c-1.1,0.6-2.1,0.9-5.1,0.9L76.9,77.7z" />
                                 </defs>
                                 <clipPath id="SVGID_2_">
                                     <use xlink:href="#SVGID_1_" style="overflow:visible;" />
@@ -132,8 +131,7 @@
                                 <g class="st2">
                                     <g>
                                         <defs>
-                                            <rect id="SVGID_3_" x="10.1" y="10.5" width="104.9"
-                                                height="104.9" />
+                                            <rect id="SVGID_3_" x="10.1" y="10.5" width="104.9" height="104.9" />
                                         </defs>
                                         <clipPath id="SVGID_4_">
                                             <use xlink:href="#SVGID_3_" style="overflow:visible;" />
@@ -168,10 +166,12 @@
     <div class="clearfix"></div>
     <div class="products">
         <h2>Te has inscrito a las siguientes actividades:</h2>
-        @foreach ($checkout->products as $product)
-            <span>{{ $product->start_date->format('H:i') }}h</span>
-            {{ $product->name }}
-            <hr />
+        @foreach ($checkout->registrations as $registration)
+            @if ($regitration->status === 'paid')
+                <span>{{ $registration->product->start_date->format('H:i') }}h</span>
+                {{ $registration->product->name }}
+                <hr />
+            @endif
         @endforeach
     </div>
     <p style="text-align:center;margin-top:2em"><small>Más información: <a
