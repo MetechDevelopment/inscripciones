@@ -1,6 +1,7 @@
 Estimad@ {{ $registration->user->full_name }}
 
-Sentimos comunicarte que el aforo está completo y no es posible realizar tu inscripción.
+Sentimos comunicarte que el aforo está completo y no es posible realizar tu inscripción a:
+{{ $registration->product->name }}
 
 Si finalmente quedara alguna plaza libre, nos pondremos en contacto.
 

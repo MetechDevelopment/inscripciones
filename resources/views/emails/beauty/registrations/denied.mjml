@@ -23,7 +23,8 @@
             <strong>{{ $registration->user->full_name }}</strong>
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Sentimos comunicarte que el aforo está completo y
-            <strong>no es posible realizar tu inscripción</strong>.
+            <strong>no es posible realizar tu inscripción</strong> a:<br>
+            <strong>{{ $registration->product->name }}</strong>.
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Si finalmente quedara alguna plaza libre, nos pondremos
             en contacto.</mj-text>
