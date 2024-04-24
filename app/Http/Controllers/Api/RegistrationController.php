@@ -2,24 +2,23 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Notifications\CheckoutCreated;
 use App\Events\CheckoutCreated as CheckoutCreatedEvent;
-use App\Models\Product;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\RegistrationCollection;
+use App\Models\Campaign;
 use App\Models\Checkout;
+use App\Models\Product;
 use App\Models\Registration;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Notifications\CheckoutCreated;
 use App\Rules\MaxRegistrations;
-use App\Http\Controllers\Controller;
-use App\Models\Campaign;
-use App\Http\Resources\RegistrationCollection;
+use Illuminate\Http\Request;
 
 class RegistrationController extends Controller
 {
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Product  $product
      * @return \Illuminate\Http\Response
      */
     public function show(Product $product)
@@ -32,13 +31,12 @@ class RegistrationController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Campaign  $campaign
      * @return \Illuminate\Http\Response
      */
     public function campaign(Request $request, Campaign $campaign)
     {
         $request->validate([
-            'mode' => 'required|in:online,presencial'
+            'mode' => 'required|in:online,presencial',
         ]);
 
         $registrations = Registration::with('user', 'product')
@@ -46,7 +44,7 @@ class RegistrationController extends Controller
             ->where(function ($q) use ($campaign, $request) {
                 $q->whereHas('product', function ($q) use ($campaign, $request) {
                     return $q->where('campaign_id', $campaign->id)
-                    ->where('mode', $request->mode);
+                        ->where('mode', $request->mode);
                 });
             })
             ->groupBy('registrations.user_id')
@@ -58,7 +56,6 @@ class RegistrationController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
@@ -71,7 +68,7 @@ class RegistrationController extends Controller
                 'exists:products,id',
                 new MaxRegistrations($request),
             ],
-            'promo' => 'nullable|string'
+            'promo' => 'nullable|string',
         ]);
 
         $response = [];
@@ -81,7 +78,7 @@ class RegistrationController extends Controller
         $checkout = Checkout::create([
             'user_id' => $request->user_id,
             'amount' => $request->promo ? 0.00 : $amount,
-            'token' => uniqid()
+            'token' => uniqid(),
         ]);
 
         foreach ($request->products as $productId) {
@@ -94,10 +91,10 @@ class RegistrationController extends Controller
                 'product_id' => $productId,
                 'checkout_id' => $checkout->id,
                 'promo' => $request->promo,
-                'metadata' => $request->all()
+                'metadata' => $request->all(),
             ]);
 
-            if (!$firstAction) {
+            if (! $firstAction) {
                 $firstAction = $registration->product->first_action;
             }
 
@@ -105,7 +102,7 @@ class RegistrationController extends Controller
         }
 
         $checkout->update([
-            'amount' => $amount
+            'amount' => $amount,
         ]);
 
         $checkout->applyAutomaticDiscount();
@@ -115,6 +112,16 @@ class RegistrationController extends Controller
         if ($firstAction) {
             $checkout->apply($firstAction);
             $checkout->save();
+
+            foreach ($request->products as $productId) {
+                $registration = $checkout->registrations()->where('product_id', $productId)->first();
+
+                if (! $registration->product->first_action) {
+                    $registration->status = 'new';
+                    $registration->save();
+                }
+            }
+
         } else {
             CheckoutCreatedEvent::dispatch($checkout);
 
