@@ -190,7 +190,7 @@ class RegistrationController extends Controller
 
         $action = $request->action;
 
-        if ($action !== 'deny' || $registration->checkout->status !== 'paid') {
+        if ($action === 'deny' || $registration->checkout->status !== 'paid') {
             $registration->checkout->apply($action);
             $registration->checkout->save();
         }
