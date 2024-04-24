@@ -200,6 +200,8 @@ class RegistrationController extends Controller
         if ($registration->checkout->canApply($action)) {
             $registration->checkout->apply($action);
             $registration->checkout->save();
+        } else {
+            $registration->$action();
         }
 
         return redirect()->back();
