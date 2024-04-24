@@ -39,9 +39,11 @@ class RegistrationDenied extends Mailable
         $fromAddress = $this->registration->campaign->from_address;
         $fromName = $this->registration->campaign->from_name;
 
-        return $this->subject('Aforo completo')
-            ->from($fromAddress, $fromName)
-            ->view('emails.'.$folder.'.registrations.denied')
-            ->text('emails.'.$folder.'.registrations.denied_plain');
+        if (view()->exists('emails.'.$folder.'.registrations.denied')) {
+            return $this->subject('Aforo completo')
+                ->from($fromAddress, $fromName)
+                ->view('emails.'.$folder.'.registrations.denied')
+                ->text('emails.'.$folder.'.registrations.denied_plain');
+        }
     }
 }

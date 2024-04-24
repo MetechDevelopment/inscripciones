@@ -43,7 +43,7 @@ return [
                 'to' => 'processing',
             ],
             'pay' => [
-                'from' => ['processing', 'pending', 'new', 'denied'],
+                'from' => ['processing', 'pending', 'new', 'denied', 'paid'],
                 'to' => 'paid',
             ],
             'hang' => [
