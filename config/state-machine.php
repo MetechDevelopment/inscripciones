@@ -25,7 +25,7 @@ return [
             'denied',
             'cancelled',
             'disabled',
-            'verified'
+            'verified',
         ],
 
         // list of all possible transitions
@@ -137,8 +137,8 @@ return [
                     'args' => ['object', 'event'],
                 ],
                 'history' => [
-                    'do' => 'StateHistoryManager@storeHistory'
-                ]
+                    'do' => 'StateHistoryManager@storeHistory',
+                ],
             ],
         ],
     ],

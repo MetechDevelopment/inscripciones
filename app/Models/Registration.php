@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-use App\Events\RegistrationPaid;
+use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Exception;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
 class Registration extends Model
@@ -27,7 +26,7 @@ class Registration extends Model
         'status',
         'promo',
         'asigned',
-        'type'
+        'type',
     ];
 
     /**
@@ -51,7 +50,7 @@ class Registration extends Model
         'asigned',
         'checkout_id',
         'promo',
-        'campaign_id'
+        'campaign_id',
     ];
 
     /**

@@ -9,6 +9,7 @@ use App\Models\Registration;
 use App\Models\User;
 use App\Notifications\CheckoutCreated;
 use App\Notifications\RegistrationAsigned as RegistrationAsignedNotification;
+use App\Notifications\RegistrationDenied;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -190,9 +191,13 @@ class RegistrationController extends Controller
 
         $action = $request->action;
 
-        $registration->$action();
+        if ($action === 'deny') {
+            if ($registration->checkout->status === 'paid') {
+                $registration->user->notify(new RegistrationDenied($registration));
+            }
+        }
 
-        if ($action === 'deny' || $registration->checkout->status !== 'paid') {
+        if ($registration->checkout->canApply($action)) {
             $registration->checkout->apply($action);
             $registration->checkout->save();
         }
