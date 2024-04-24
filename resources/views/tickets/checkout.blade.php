@@ -167,7 +167,7 @@
     <div class="products">
         <h2>Te has inscrito a las siguientes actividades:</h2>
         @foreach ($checkout->registrations as $registration)
-            @if ($regitration->status === 'paid')
+            @if ($registration->status === 'paid')
                 <span>{{ $registration->product->start_date->format('H:i') }}h</span>
                 {{ $registration->product->name }}
                 <hr />
