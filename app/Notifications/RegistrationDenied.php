@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Mail\RegistrationDenied as RegistrationPaidMailable;
+use App\Mail\RegistrationDenied as RegistrationMailable;
 use App\Models\Registration;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -44,21 +44,8 @@ class RegistrationDenied extends Notification implements ShouldQueue, TenantAwar
      */
     public function toMail($notifiable)
     {
-        return (new RegistrationPaidMailable($this->registration))
+        return (new RegistrationMailable($this->registration))
             ->mailer($this->registration->campaign->mailer)
             ->to($this->registration->user);
-    }
-
-    /**
-     * Get the array representation of the notification.
-     *
-     * @param  mixed  $notifiable
-     * @return array
-     */
-    public function toArray($notifiable)
-    {
-        return [
-            //
-        ];
     }
 }

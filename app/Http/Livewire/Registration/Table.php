@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Registration;
 use App\Exports\Registrations;
 use App\Models\Product;
 use App\Models\Registration;
+use App\Notifications\RegistrationDenied;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -100,7 +101,10 @@ class Table extends Component
         $registrations = Registration::findMany($this->selectedRegistrations);
 
         foreach ($registrations as $registration) {
-            if ($registration->status === 'new') {
+            $registration->deny();
+            $registration->user->notify(new RegistrationDenied($registration));
+
+            if ($registration->checkout->amount > 0) {
                 if ($registration->checkout->canApply('deny')) {
                     $registration->checkout->apply('deny');
                     $registration->checkout->save();
