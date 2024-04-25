@@ -9,7 +9,7 @@
             </button>
             <div class="dropdown-menu">
                 <button type="button" class="dropdown-item" wire:click="setStatus('')">Todos</button>
-                <button type="button" class="dropdown-item" wire:click="setStatus('new')">Pendiente</button>
+                <button type="button" class="dropdown-item" wire:click="setStatus('new')">Nuevos</button>
                 <button type="button" class="dropdown-item" wire:click="setStatus('paid')">Pagada</button>
                 <button type="button" class="dropdown-item" wire:click="setStatus('denied')">Denegada</button>
             </div>
@@ -24,7 +24,7 @@
                     <button type="button" class="dropdown-item" wire:click="confirmRegistrations">Confirmar
                         {{ count($selectedRegistrations) }}
                         solicitudes</button>
-                    <button type="button" class="dropdown-item" wire:click="denieRegistrations">Denegar
+                    <button type="button" class="dropdown-item" wire:click="denyRegistrations">Denegar
                         {{ count($selectedRegistrations) }}
                         solicitudes</button>
                 </div>
@@ -87,9 +87,9 @@
                     @endif
                     <td>{{ !empty($registration->checkout->paid_at)
                         ? $registration->checkout->paid_at->format('d-m-Y
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              H:i')
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          H:i')
                         : $registration->created_at->format('d-m-Y
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              H:i') }}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          H:i') }}
                     </td>
                     <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}</td>
                     <td>{{ $registration->user->full_name }}</td>

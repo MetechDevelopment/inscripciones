@@ -14,10 +14,10 @@
                 </button>
                 <div class="dropdown-menu">
                     <button type="button" class="dropdown-item" wire:click="setStatus('')">Todos</button>
-                    <button type="button" class="dropdown-item" wire:click="setStatus('new')">Pendiente</button>
-                    <button type="button" class="dropdown-item" wire:click="setStatus('paid')">Pagada</button>
-                    <button type="button" class="dropdown-item" wire:click="setStatus('denied')">Denegada</button>
-                    <button type="button" class="dropdown-item" wire:click="setStatus('verified')">Verificados</button>
+                    <button type="button" class="dropdown-item" wire:click="setStatus('new')">Nuevas</button>
+                    <button type="button" class="dropdown-item" wire:click="setStatus('paid')">Pagadas</button>
+                    <button type="button" class="dropdown-item" wire:click="setStatus('denied')">Denegadas</button>
+                    <button type="button" class="dropdown-item" wire:click="setStatus('verified')">Verificadas</button>
                 </div>
             </div>
             @if (count($selectedRegistrations))
@@ -31,7 +31,7 @@
                             onclick="return confirm('Seguro que quieres aceptar los {{ count($selectedRegistrations) }} registros seleccionados?');">
                             Confirmar {{ count($selectedRegistrations) }} solicitudes
                         </button>
-                        <button type="button" class="dropdown-item" wire:click="denieRegistrations"
+                        <button type="button" class="dropdown-item" wire:click="denyRegistrations"
                             onclick="return confirm('Seguro que quieres denegar los {{ count($selectedRegistrations) }} registros seleccionados?');">
                             Denegar {{ count($selectedRegistrations) }} solicitudes
                         </button>
