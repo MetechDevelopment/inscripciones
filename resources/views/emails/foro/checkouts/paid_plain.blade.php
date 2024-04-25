@@ -5,7 +5,6 @@ Le damos la bienvenida al {{ $checkout->campaign->name }}.
 A través del siguiente enlace podrá acceder a toda la información relativa al evento:
 https://foro.expansion.com
 
-• Cómo llegar.
 • Programa y ponentes.
 • Listado de asistentes.
 • Zona de preguntas en directo.
