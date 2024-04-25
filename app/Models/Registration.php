@@ -128,7 +128,9 @@ class Registration extends Model
 
     public function pay()
     {
-        $this->changeStatus('paid');
+        if ($this->status !== 'denied') {
+            $this->changeStatus('paid');
+        }
 
         return $this;
     }
