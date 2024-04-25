@@ -101,8 +101,10 @@ class Table extends Component
 
         foreach ($registrations as $registration) {
             if ($registration->status === 'new') {
-                $registration->checkout->apply('deny');
-                $registration->checkout->save();
+                if ($registration->checkout->canApply('deny')) {
+                    $registration->checkout->apply('deny');
+                    $registration->checkout->save();
+                }
             }
         }
 
