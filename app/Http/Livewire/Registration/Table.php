@@ -101,14 +101,14 @@ class Table extends Component
         $registrations = Registration::findMany($this->selectedRegistrations);
 
         foreach ($registrations as $registration) {
-            $registration->deny();
-            $registration->user->notify(new RegistrationDenied($registration));
-
             if ($registration->checkout->amount > 0) {
                 if ($registration->checkout->canApply('deny')) {
                     $registration->checkout->apply('deny');
                     $registration->checkout->save();
                 }
+            } else {
+                $registration->deny();
+                $registration->user->notify(new RegistrationDenied($registration));
             }
         }
 

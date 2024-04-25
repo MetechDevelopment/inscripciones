@@ -191,17 +191,15 @@ class RegistrationController extends Controller
 
         $action = $request->action;
 
-        if ($action === 'deny') {
-            if ($registration->checkout->status === 'paid') {
-                $registration->user->notify(new RegistrationDenied($registration));
-            }
-        }
-
-        if ($registration->checkout->canApply($action)) {
+        if ($registration->checkout->canApply($action) && ($action !== 'deny' || $registration->checkout->amount > 0)) {
             $registration->checkout->apply($action);
             $registration->checkout->save();
         } else {
             $registration->$action();
+        }
+
+        if ($action === 'deny') {
+            $registration->user->notify(new RegistrationDenied($registration));
         }
 
         return redirect()->back();
