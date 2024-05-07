@@ -252,6 +252,9 @@ class Checkout extends Model
             case 'pending':
                 $notification = new CheckoutPendingNotification($this);
                 break;
+            case 'processing':
+                $notification = new CheckoutPendingNotification($this);
+                break;
             case 'denied':
                 $notification = new CheckoutDeniedNotification($this);
                 break;
