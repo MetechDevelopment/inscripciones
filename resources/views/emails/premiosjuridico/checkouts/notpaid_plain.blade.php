@@ -15,4 +15,4 @@ Atentamente,
 
 Expansión
 
-Más información: premiosjuridico@expansion.com
+Más información: premios.juridico@expansion.com
