@@ -46,8 +46,8 @@
                     <p class="text-danger"><strong>Recuerda completar las invitaciones antes de usar esta
                             función.</strong>
                     </p>
-                    <p><a href="{{ route('emails.claim', ['product' => $registrations[0]->product]) }}"
-                            class="btn btn-success">Enviar reclamacion de pago</a></p>
+                    <p><a href="{{ route('emails.claim', ['product' => $product]) }}" class="btn btn-success">Enviar
+                            reclamacion de pago</a></p>
                 </x-modal>
             @endif
         </div>
