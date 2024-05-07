@@ -34,7 +34,7 @@
             posible dentro de las próximas 48 horas.<br />
             Por favor, envíenos el justificante de la transferencia
             a
-            <a href="mailto:premios.juridico@expansion.com">premios.juridico@expansion.com</a>. @endif
+            <a href="mailto:premiosjuridico@expansion.com">premiosjuridico@expansion.com</a>. @endif
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Atentamente,</mj-text>
           <mj-image width="200px" align="left" src="{{ asset('storage/' . $invoice->checkout->campaign->partner->image) }}" href="{{ $invoice->checkout->campaign->partner->name }}"></mj-image>
@@ -48,7 +48,7 @@
       <mj-column>
         <mj-text font-size="14px" color="#4a5a6a" align="center">© Unidad Editorial {{ now()->year }}</mj-text>
         <mj-text font-size="14px" color="#4a5a6a" align="center">Para cualquier consulta contacte con
-          <a href="mailto:premios.juridico@expansion.com" style="color: blue">premios.juridico@expansion.com</a>
+          <a href="mailto:premiosjuridico@expansion.com" style="color: blue">premiosjuridico@expansion.com</a>
         </mj-text>
       </mj-column>
     </mj-section>
