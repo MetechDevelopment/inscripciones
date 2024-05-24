@@ -4,16 +4,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RegistrationResource;
-use Illuminate\Http\Request;
-use App\Models\Registration;
 use App\Models\Checkout;
+use App\Models\Registration;
+use Illuminate\Http\Request;
 
 class VerificationController extends Controller
 {
     /**
      * Display the specified resource.
      *
-     * @param  $uniqueId
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, string $uniqueId)
@@ -54,7 +53,7 @@ class VerificationController extends Controller
                     ->firstOrFail();
             }
         } catch (\Throwable $th) {
-            abort(403, 'Registro no existente: '. $th->getMessage());
+            abort(403, 'Registro no existente: '.$th->getMessage());
         }
 
         try {
@@ -68,7 +67,7 @@ class VerificationController extends Controller
             $registration->save();
         }
 
-        if (!$checkout) {
+        if (! $checkout) {
             $checkout = $registration->checkout;
         }
 

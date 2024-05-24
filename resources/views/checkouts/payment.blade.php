@@ -20,7 +20,7 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($checkout->products->groupBy('id') as $product)
-                                        @if (!empty($product[0]->name))
+                                        @if (!empty($product[0]) && $product[0]->name && $product[0]->mode)
                                             <tr>
                                                 <td>{{ $product->count() }}</td>
                                                 <td>{{ $product[0]->name }} <span

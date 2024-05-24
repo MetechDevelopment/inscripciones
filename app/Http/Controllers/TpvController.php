@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 class TpvController extends Controller
 {
-    public function notify(Request $request, Checkout $checkout)
+    public function notify(Checkout $checkout)
     {
         $response = $checkout->gatewayResponse();
 
