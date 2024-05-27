@@ -1,6 +1,6 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-Te damos la bienvenida a la {{ $checkout->campaign->name }}.
+Te damos la bienvenida aal encuentro {{ $checkout->campaign->name }}.
 
 @if(empty($checkout->mode()['online']))
 Aquí tienes tus entradas:
