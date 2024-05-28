@@ -404,7 +404,7 @@ class InvoiceController extends Controller
                     $invoice->checkout->user->notify(new InvoiceCreatedNotification($invoice));
                 }
             } else {
-                $errors[$index]['id'] = $import[0];
+                $errors[$index] = $import;
             }
         }
 
