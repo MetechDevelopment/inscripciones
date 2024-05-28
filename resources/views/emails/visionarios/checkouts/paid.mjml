@@ -22,33 +22,30 @@
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Estimad@
             <strong>{{ $checkout->user->full_name }}</strong>
           </mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><strong>Te damos la bienvenida al encuentro {{
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><strong>Le damos la bienvenida al encuentro {{
                             $checkout->campaign->name }}</strong>.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">
-            @if(empty($checkout->mode()['online'])) Aquí tienes tus
+            @if(empty($checkout->mode()['online'])) Aquí tiene sus
             entradas:
             <a href="{{ route('tickets.show.checkout', ['checkout'
                         => $checkout, 'token' => $checkout->token]) }}">{{ route('tickets.show.checkout', ['checkout' =>
                             $checkout, 'token' => $checkout->token]) }}</a>
             @endif
           </mj-text>
+
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">
-            @if(empty($checkout->mode()['online'])) Te esperamos el próximo 20 de noviembre a las 16:00 horas en el Real Teatro de Retiro, ubicado en la plaza de Daoiz y Velarde, nº4 de Madrid. @endif
+            @if(!empty($checkout->mode()['online'])) Texto para los online
+            @endif
           </mj-text>
+
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">A través del siguiente enlace podrás ver toda la
             información relativa al evento:</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><a href="https://visionarios.diariomedico.com">https://visionarios.diariomedico.com</a></mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">
-            @if(!empty($checkout->mode()['online'])) Si no recuerdas
-            tu contraseña de acceso, puedes recuperarla en el
-            siguiente enlace:
-            <a href="https://inscripciones.unidadeditorial.es/password/reset">https://inscripciones.unidadeditorial.es/password/reset</a>
-            @endif
-          </mj-text>
+
           <mj-button href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}" background-color="#f45e43" color="white">
             Incluir en mi calendario
           </mj-button>
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Esperamos que disfrutes del evento,</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Esperamos que disfrute del evento,</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><strong>Diario Médico - Correo Farmacéutico</strong></mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><small>Más información:
               <a href="mailto:visionarios@diariomedico.com">visionarios@diariomedico.com</a></small></mj-text>
