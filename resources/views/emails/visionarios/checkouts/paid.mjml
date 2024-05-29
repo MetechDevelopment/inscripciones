@@ -48,7 +48,7 @@
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Esperamos que disfrute del evento,</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><strong>Diario Médico - Correo Farmacéutico</strong></mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><small>Más información:
-              <a href="mailto:visionarios@diariomedico.com">visionarios@diariomedico.com</a></small></mj-text>
+              <a href="mailto:inscripcioneseventos@unidadeditorial.es">inscripcioneseventos@unidadeditorial.es</a></small></mj-text>
         </mj-column>
       </mj-section>
     </mj-wrapper>
@@ -59,7 +59,7 @@
       <mj-column>
         <mj-text font-size="14px" color="#4a5a6a" align="center">© Unidad Editorial {{ now()->year }}</mj-text>
         <mj-text font-size="14px" color="#4a5a6a" align="center">Para cualquier consulta contacta con
-          <a href="mailto:visionarios@diariomedico.com" style="color: blue">visionarios@diariomedico.com</a>
+          <a href="mailto:inscripcioneseventos@unidadeditorial.es" style="color: blue">inscripcioneseventos@unidadeditorial.es</a>
         </mj-text>
       </mj-column>
     </mj-section>

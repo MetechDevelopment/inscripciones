@@ -10,4 +10,4 @@ Atentamente,
 
 Diario Médico - Correo Farmacútico
 
-Más información: visionarios@diariomedico.com
+Más información: inscripcioneseventos@unidadeditorial.es

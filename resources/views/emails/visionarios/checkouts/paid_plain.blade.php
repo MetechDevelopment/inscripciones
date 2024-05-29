@@ -19,4 +19,4 @@ Esperamos que disfrutes del evento,
 
 Diario Médico - Correo Farmacéutico
 
-Más información: visionarios@diariomedico.com
+Más información: inscripcioneseventos@unidadeditorial.es
