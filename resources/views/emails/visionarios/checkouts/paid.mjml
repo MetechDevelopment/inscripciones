@@ -34,7 +34,9 @@
           </mj-text>
 
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">
-            @if(!empty($checkout->mode()['online'])) Texto para los online
+            @if(!empty($checkout->mode()['online']))
+            En el siguiente enlace podrá seguir la jornada online:<br>
+            <a href="https://youtube.com/live/sb9EXHcGfG8?feature=share">https://youtube.com/live/sb9EXHcGfG8?feature=share</a>
             @endif
           </mj-text>
 

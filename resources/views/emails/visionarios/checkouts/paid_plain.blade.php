@@ -7,7 +7,9 @@ Aquí tiene sus entradas:
 {{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 @endif
 
-@if(!empty($checkout->mode()['online'])) Texto para online
+@if(!empty($checkout->mode()['online']))
+En el siguiente enlace podrá seguir la jornada online:<br>
+<a href="https://youtube.com/live/sb9EXHcGfG8?feature=share">https://youtube.com/live/sb9EXHcGfG8?feature=share</a>
 @endif
 
 A través del siguiente enlace podrás ver toda la información relativa al evento:
