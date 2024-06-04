@@ -5,9 +5,14 @@ meta {
 }
 
 get {
-  url: https://inscripciones.expansion.com.localhost/api/v1/products?campaign_id=2&mode=presencial
+  url: https://inscripciones.grupogmp.com/api/v1/products?campaign_id=2&mode=presencial
   body: none
   auth: bearer
+}
+
+query {
+  campaign_id: 2
+  mode: presencial
 }
 
 headers {
