@@ -18,6 +18,7 @@
                     <button type="button" class="dropdown-item" wire:click="setStatus('pending')">Pendientes</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('paid')">Pagadas</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('denied')">Denegadas</button>
+                    <button type="button" class="dropdown-item" wire:click="setStatus('cancelled')">Canceladas</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('verified')">Verificadas</button>
                 </div>
             </div>
