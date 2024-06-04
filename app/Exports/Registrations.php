@@ -22,12 +22,13 @@ class Registrations implements FromArray, WithHeadings
         foreach ($this->registrations as $registration) {
             $export[] = [
                 'status' => $registration->status,
-                'fecha' => !empty($registration->checkout->paid_at) ? $registration->checkout->paid_at->translatedFormat('d M Y H:i') : $registration->created_at->translatedFormat('d M Y H:i'),
+                'fecha' => ! empty($registration->checkout->paid_at) ? $registration->checkout->paid_at->translatedFormat('d M Y H:i') : $registration->created_at->translatedFormat('d M Y H:i'),
                 'nombre' => $registration->user->full_name,
                 'empresa' => $registration->user->company,
                 'cargo' => $registration->user->position,
                 'email' => $registration->user->email,
                 'tlf' => $registration->user->phone,
+                'type' => $registration->type,
             ];
         }
 
@@ -36,6 +37,6 @@ class Registrations implements FromArray, WithHeadings
 
     public function headings(): array
     {
-        return ["status", "fecha", "nombre", "empresa", "cargo", "email", "tlf"];
+        return ['status', 'fecha', 'nombre', 'empresa', 'cargo', 'email', 'tlf'];
     }
 }
