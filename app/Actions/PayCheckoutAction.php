@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\Checkout;
 use App\Notifications\CheckoutPaid as CheckoutPaidNotification;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 use Sebdesign\SM\Event\TransitionEvent;
 
 class PayCheckoutAction
@@ -20,6 +21,8 @@ class PayCheckoutAction
 
     public static function after(Checkout $checkout, TransitionEvent $event)
     {
-        $checkout->user->notify(new CheckoutPaidNotification($checkout));
+        if (! Str::contains($checkout->user->email, '@ue.es')) {
+            $checkout->user->notify(new CheckoutPaidNotification($checkout));
+        }
     }
 }
