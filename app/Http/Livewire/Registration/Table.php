@@ -20,6 +20,8 @@ class Table extends Component
 
     public string $status = '';
 
+    public string $type = '';
+
     public string $search = '';
 
     public Product $product;
@@ -33,6 +35,9 @@ class Table extends Component
         $registrations = Registration::where('product_id', $this->product->id)
             ->whereHas('checkout', function (Builder $query) {
                 $query->where('amount', '>=', 0);
+            })
+            ->when($this->type, function (Builder $query) {
+                $query->where('type', $this->type);
             })
             ->when($this->status, function (Builder $query) {
                 $query->where('status', $this->status);
@@ -48,12 +53,27 @@ class Table extends Component
             ->latest()
             ->paginate(50);
 
-        return view('livewire.registration.table', compact('registrations'));
+        $types = Registration::select('checkout_id', 'type', 'product_id')
+            ->where('product_id', $this->product->id)
+            ->whereHas('checkout', function (Builder $query) {
+                $query->where('amount', '>=', 0);
+            })
+            ->groupBy('type')
+            ->pluck('type')
+            ->unique()
+            ->toArray();
+
+        return view('livewire.registration.table', compact('registrations', 'types'));
     }
 
     public function setStatus($value)
     {
         $this->status = $value;
+    }
+
+    public function setType($value)
+    {
+        $this->type = $value;
     }
 
     public function updatedSelectedAllRegistrations()

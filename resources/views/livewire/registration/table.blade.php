@@ -10,7 +10,7 @@
             <div class="dropdown d-inline">
                 <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown"
                     aria-expanded="false">
-                    Filtrar
+                    Filtrar por estado
                 </button>
                 <div class="dropdown-menu">
                     <button type="button" class="dropdown-item" wire:click="setStatus('')">Todos</button>
@@ -20,6 +20,19 @@
                     <button type="button" class="dropdown-item" wire:click="setStatus('denied')">Denegadas</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('cancelled')">Canceladas</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('verified')">Verificadas</button>
+                </div>
+            </div>
+            <div class="dropdown d-inline">
+                <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown"
+                    aria-expanded="false">
+                    Filtrar por tipo
+                </button>
+                <div class="dropdown-menu">
+                    <button type="button" class="dropdown-item" wire:click="setType('')">Todos</button>
+                    @foreach ($types as $type)
+                        <button type="button" class="dropdown-item"
+                            wire:click="setType('{{ $type }}')">{{ $type }}</button>
+                    @endforeach
                 </div>
             </div>
             @if (count($selectedRegistrations))
