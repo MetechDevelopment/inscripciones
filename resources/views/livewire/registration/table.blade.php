@@ -329,7 +329,18 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <p>Archivo csv con nombre, apellidos, email y tipo (asistente, invitado, ponente)</p>
+                    <p>
+                        Archivo csv con los siguientes campos: name, last_name, email y type
+                        (posibles valores: asistente, invitado, vip o
+                        ponente).<br>
+                        Admite mas columnas, que se almacenarán como metadatos.</p>
+                    <p>
+                        <strong>Ejemplo</strong><br>
+                        <code>
+                            name, last_name, email, type, mesa<br>
+                            Juan, Pérez, email@ue.es, asistente, 1
+                        </code>
+                    </p>
                     <form id="importForm" method="POST" action="{{ route('registrations.import') }}"
                         enctype="multipart/form-data">
                         @csrf

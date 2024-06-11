@@ -254,29 +254,26 @@ class RegistrationController extends Controller
         $errors = [];
         $fileName = $request->file('import')->store('registrations/import');
         $path = Storage::disk('local')->path($fileName);
-        $data = array_map(function ($v) {
-            return str_getcsv($v, ';');
+
+        $delimiter = $this->detectDelimiter($path);
+
+        $data = array_map(function ($v) use ($delimiter) {
+            return str_getcsv($v, $delimiter);
         }, file($path));
 
-        $dataCollection = collect($data);
-        $headers = $dataCollection->shift();
+        $headers = array_shift($data);
 
         if (! in_array('name', $headers) || ! in_array('last_name', $headers) || ! in_array('email', $headers) || ! in_array('type', $headers)) {
             $errors[] = 'El archivo debe contener las columnas: name, last_name, email y type';
         }
 
         if (empty($errors)) {
-            foreach ($data as $index => $row) {
-                foreach ($row as $key => $value) {
-                    $data[$index][$headers[$key]] = $value;
-                    unset($data[$index][$key]);
-                }
-            }
-
-            $data = collect($data);
-            $data->shift();
-
             foreach ($data as $index => $import) {
+                foreach ($import as $key => $value) {
+                    $import[$headers[$key]] = $value;
+                    unset($import[$key]);
+                }
+
                 $user = User::firstOrCreate([
                     'email' => $import['email'],
                 ], [
@@ -348,5 +345,19 @@ class RegistrationController extends Controller
         } else {
             return redirect()->back()->with('success', '<strong>Registros añadidos correctamente</strong>');
         }
+    }
+
+    private function detectDelimiter($csvFile)
+    {
+        $delimiters = [';' => 0, ',' => 0, "\t" => 0, '|' => 0];
+
+        $handle = fopen($csvFile, 'r');
+        $firstLine = fgets($handle);
+        fclose($handle);
+        foreach ($delimiters as $delimiter => &$count) {
+            $count = count(str_getcsv($firstLine, $delimiter));
+        }
+
+        return array_search(max($delimiters), $delimiters);
     }
 }
