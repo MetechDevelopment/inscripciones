@@ -258,61 +258,82 @@ class RegistrationController extends Controller
             return str_getcsv($v, ';');
         }, file($path));
 
-        $data = collect($data);
-        foreach ($data as $index => $import) {
-            $user = User::firstOrCreate([
-                'email' => $import[2],
-            ], [
-                'name' => $import[0],
-                'last_name' => $import[1],
-                'email' => $import[2],
-            ]);
+        $dataCollection = collect($data);
+        $headers = $dataCollection->shift();
 
-            if ($user) {
-                $product = Product::findOrFail($request->product_id);
-                $amount = $product->price;
+        if (! in_array('name', $headers) || ! in_array('last_name', $headers) || ! in_array('email', $headers) || ! in_array('type', $headers)) {
+            $errors[] = 'El archivo debe contener las columnas: name, last_name, email y type';
+        }
 
-                $checkout = Checkout::where('user_id', $user->id)
-                    ->whereHas('products', function (Builder $query) use ($product) {
-                        $query->where('products.id', $product->id);
-                    })->first();
+        if (empty($errors)) {
+            foreach ($data as $index => $row) {
+                foreach ($row as $key => $value) {
+                    $data[$index][$headers[$key]] = $value;
+                    unset($data[$index][$key]);
+                }
+            }
 
-                if (! $checkout) {
-                    $checkout = Checkout::create([
-                        'user_id' => $user->id,
-                        'amount' => $amount,
-                        'token' => uniqid(),
-                    ]);
+            $data = collect($data);
+            $data->shift();
 
-                    $registration = $user->registrations()->create([
-                        'product_id' => $product->id,
-                        'checkout_id' => $checkout->id,
-                        'promo' => $request->promo,
-                        'type' => $import[3],
-                        'metadata' => $request->all(),
-                    ]);
+            foreach ($data as $index => $import) {
+                $user = User::firstOrCreate([
+                    'email' => $import['email'],
+                ], [
+                    'name' => $import['name'],
+                    'last_name' => $import['last_name'],
+                    'email' => $import['email'],
+                ]);
 
-                    $firstAction = $product->first_action;
+                $filteredData = [...$import];
+                unset($filteredData['name'], $filteredData['last_name'], $filteredData['email'], $filteredData['type']);
 
-                    if ($import[3] !== 'asistente') {
-                        $firstAction = 'pay';
-                    }
+                if ($user) {
+                    $product = Product::findOrFail($request->product_id);
+                    $amount = $product->price;
 
-                    $checkout = $checkout->fresh();
+                    $checkout = Checkout::where('user_id', $user->id)
+                        ->whereHas('products', function (Builder $query) use ($product) {
+                            $query->where('products.id', $product->id);
+                        })->first();
 
-                    if ($firstAction) {
-                        $checkout->apply($firstAction);
-                        $checkout->save();
+                    if (! $checkout) {
+                        $checkout = Checkout::create([
+                            'user_id' => $user->id,
+                            'amount' => $amount,
+                            'token' => uniqid(),
+                        ]);
+
+                        $user->registrations()->create([
+                            'product_id' => $product->id,
+                            'checkout_id' => $checkout->id,
+                            'promo' => $request->promo,
+                            'type' => $import['type'],
+                            'metadata' => $filteredData,
+                        ]);
+
+                        $firstAction = $product->first_action;
+
+                        if ($import['type'] !== 'asistente') {
+                            $firstAction = 'pay';
+                        }
+
+                        $checkout = $checkout->fresh();
+
+                        if ($firstAction) {
+                            $checkout->apply($firstAction);
+                            $checkout->save();
+                        } else {
+                            CheckoutCreatedEvent::dispatch($checkout);
+
+                            $checkout->user->notify(new CheckoutCreated($checkout));
+                        }
                     } else {
-                        CheckoutCreatedEvent::dispatch($checkout);
-
-                        $checkout->user->notify(new CheckoutCreated($checkout));
+                        $errors[$index] = implode(array: $import, separator: ' ').': Registro duplicado';
                     }
                 } else {
-                    $errors[$index] = implode(array: $import, separator: ' ').': Registro duplicado';
+                    $errors[$index] = implode(array: $import, separator: ' ').': Datos no válidos';
                 }
-            } else {
-                $errors[$index] = implode(array: $import, separator: ' ').': Datos no válidos';
             }
         }
 
