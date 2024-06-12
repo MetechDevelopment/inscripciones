@@ -20,6 +20,10 @@ class Registrations implements FromArray, WithHeadings
         $export = [];
 
         foreach ($this->registrations as $registration) {
+            if (! empty($registration->metadata['metadata'])) {
+                $metadata = json_decode($registration->metadata['metadata'], true);
+            }
+
             $export[] = [
                 'status' => $registration->status,
                 'fecha' => ! empty($registration->checkout->paid_at) ? $registration->checkout->paid_at->translatedFormat('d M Y H:i') : $registration->created_at->translatedFormat('d M Y H:i'),
@@ -29,6 +33,7 @@ class Registrations implements FromArray, WithHeadings
                 'email' => $registration->user->email,
                 'tlf' => $registration->user->phone,
                 'type' => $registration->type,
+                ...$metadata,
             ];
         }
 
