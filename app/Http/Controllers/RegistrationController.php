@@ -294,36 +294,46 @@ class RegistrationController extends Controller
                             $query->where('products.id', $product->id);
                         })->first();
 
-                    if (! $checkout) {
-                        $checkout = Checkout::create([
-                            'user_id' => $user->id,
-                            'amount' => $amount,
-                            'token' => uniqid(),
-                        ]);
+                    if (! $checkout || ($product->max_quantity > 1 || $product->max_quantity === 0)) {
+                        $registrationsCount = 0;
 
-                        $user->registrations()->create([
-                            'product_id' => $product->id,
-                            'checkout_id' => $checkout->id,
-                            'promo' => $request->promo,
-                            'type' => $import['type'],
-                            'metadata' => $filteredData,
-                        ]);
-
-                        $firstAction = $product->first_action;
-
-                        if ($import['type'] !== 'asistente') {
-                            $firstAction = 'pay';
+                        if (! $checkout) {
+                            $checkout = Checkout::create([
+                                'user_id' => $user->id,
+                                'amount' => $amount,
+                                'token' => uniqid(),
+                            ]);
+                        } else {
+                            $registrationsCount = $checkout->registrations()->count();
                         }
 
-                        $checkout = $checkout->fresh();
+                        if ($product->max_quantity > $registrationsCount) {
+                            $user->registrations()->create([
+                                'product_id' => $product->id,
+                                'checkout_id' => $checkout->id,
+                                'promo' => $request->promo,
+                                'type' => $import['type'],
+                                'metadata' => $filteredData,
+                            ]);
 
-                        if ($firstAction) {
-                            $checkout->apply($firstAction);
-                            $checkout->save();
+                            $firstAction = $product->first_action;
+
+                            if ($import['type'] !== 'asistente') {
+                                $firstAction = 'pay';
+                            }
+
+                            $checkout = $checkout->fresh();
+
+                            if ($firstAction) {
+                                $checkout->apply($firstAction);
+                                $checkout->save();
+                            } else {
+                                CheckoutCreatedEvent::dispatch($checkout);
+
+                                $checkout->user->notify(new CheckoutCreated($checkout));
+                            }
                         } else {
-                            CheckoutCreatedEvent::dispatch($checkout);
-
-                            $checkout->user->notify(new CheckoutCreated($checkout));
+                            $errors[$index] = implode(array: $import, separator: ' ').': Registro duplicado';
                         }
                     } else {
                         $errors[$index] = implode(array: $import, separator: ' ').': Registro duplicado';
