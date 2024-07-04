@@ -21,7 +21,7 @@ class Registrations implements FromArray, WithHeadings
 
         foreach ($this->registrations as $registration) {
             if (! empty($registration->metadata['metadata'])) {
-                $metadata = json_decode($registration->metadata['metadata'], true);
+                $metadata = $registration->metadata['metadata'];
                 unset($metadata['name'], $metadata['email'], $metadata['phone'], $metadata['company'], $metadata['position'], $metadata['last_name']);
             } else {
                 $metadata = [];
@@ -48,7 +48,7 @@ class Registrations implements FromArray, WithHeadings
         $moreHeaders = [];
         foreach ($this->registrations as $registration) {
             if (! empty($registration->metadata['metadata'])) {
-                $metadata = json_decode($registration->metadata['metadata'], true);
+                $metadata = $registration->metadata['metadata'];
                 unset($metadata['name'], $metadata['email'], $metadata['phone'], $metadata['company'], $metadata['position'], $metadata['last_name']);
 
                 $moreHeaders = array_merge($moreHeaders, array_keys($metadata));
