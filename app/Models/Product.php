@@ -33,6 +33,8 @@ class Product extends Model
         'start_date',
         'end_date',
         'campaign_id',
+        'first_action',
+        'max_quantity',
     ];
 
     protected $casts = [

@@ -4,103 +4,150 @@
     <div class="container-fluid">
         <h2>Nuevo Producto</h2>
         <div class="card bg-white">
-          <div class="card-body">
-          <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data">
-            @csrf
-            <div class="form-row mb-4">
-            <div class="col-1">
-                <label for="name">Id.</label>
-                    <input type="text" id="product_id" name="product_id" required
-                        class="text-right form-control form-control-lg {{ $errors->has('product_id') ? 'is-invalid' : '' }}"
-                        value="{{ old('product_id') }}">
-                </div>
-                <div class="col-11">
-            
-                <label for="name">Nombre</label>
-                <input type="text" id="name" name="name" autofocus required class="form-control form-control-lg {{ $errors->has('name') ? 'is-invalid' : '' }}" value="{{ old('name') }}">
-                @if ($errors->has('name'))
-                    <div class="invalid-feedback">{{ $errors->first('name') }}</div>
-                @endif
-            </div>
-            </div>
-            <div class="form-group">
-                <label for="url">Url</label>
-                <small id="urlHelp" class="form-text text-muted">Url de la web del producto</small>
-                <input type="text" id="url" name="url" required class="form-control form-control-lg {{ $errors->has('url') ? 'is-invalid' : '' }}" value="{{ old('url') }}" placeholder="ej: https://foro.expansion.com" aria-describedby="urlHelp">
-                @if ($errors->has('url'))
-                    <div class="invalid-feedback">{{ $errors->first('url') }}</div>
-                @endif
-            </div>
-            <div class="form-row">
-                <div class="col">
-                    <label for="description">Descripción</label>
-                    <textarea id="description" name="description" cols="30" rows="10" class="form-control form-control-lg {{ $errors->has('description') ? 'is-invalid' : '' }}">{{ old('description') }}</textarea>
-                    @if ($errors->has('description'))
-                        <div class="invalid-feedback">{{ $errors->first('description') }}</div>
-                    @endif
-                </div>
-            </div>
-            <div class="form-row my-4">
-                <div class="col">
-                    <label for="campaign_id">Campaña</label><br>
-                    <select class="form-control form-control-lg" id="campaign_id"
-                        name="campaign_id">
-                        @foreach($campaigns as $campaign)
-                            <option value={{ $campaign->id }}>
-                                {{ $campaign->name }}</option>
-                        @endforeach
-                    </select>
-                    @if($errors->has('campaign_id'))
-                        <div class="invalid-feedback">{{ $errors->first('campaign_id') }}
+            <div class="card-body">
+                <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="form-row mb-4">
+                        <div class="col-1">
+                            <label for="name">Id.</label>
+                            <input type="text" id="product_id" name="product_id" required
+                                class="text-right form-control form-control-lg {{ $errors->has('product_id') ? 'is-invalid' : '' }}"
+                                value="{{ old('product_id') }}">
                         </div>
-                    @endif
-                </div>
-                <div class="col">
-                    <label for="price">Precio</label>
-                    <input type="text" placeholder="Decimal separado por punto, ej: 200.50" name="price" class="text-right form-control form-control-lg {{ $errors->has('price') ? 'is-invalid' : '' }}" value="{{ old('price') }}">
-                    <span class="input-group-addon">&ensp;€</span>
-                    @if ($errors->has('price'))
-                        <div class="invalid-feedback">{{ $errors->first('price') }}</div>
-                    @endif
-                </div>
-                <div class="col">
-                    <label for="mode">Modalidad</label>
-                    <select id="mode" name="mode" required class="form-control-lg  custom-select {{ $errors->has('mode') ? 'is-invalid' : '' }}">
-                        <option value="presencial" {{ old('mode') === 'presencial' ? 'selected' : '' }}>Presencial</option>
-                        <option value="online" {{ old('mode') === 'online' ? 'selected' : '' }}>Online</option>
-                    </select>
-                    @if ($errors->has('mode'))
-                        <div class="invalid-feedback">{{ $errors->first('mode') }}</div>
-                    @endif
-                </div>
+                        <div class="col-11">
 
+                            <label for="name">Nombre</label>
+                            <input type="text" id="name" name="name" autofocus required
+                                class="form-control form-control-lg {{ $errors->has('name') ? 'is-invalid' : '' }}"
+                                value="{{ old('name') }}">
+                            @if ($errors->has('name'))
+                                <div class="invalid-feedback">{{ $errors->first('name') }}</div>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="url">Url</label>
+                        <small id="urlHelp" class="form-text text-muted">Url de la web del producto</small>
+                        <input type="text" id="url" name="url" required
+                            class="form-control form-control-lg {{ $errors->has('url') ? 'is-invalid' : '' }}"
+                            value="{{ old('url') }}" placeholder="ej: https://foro.expansion.com"
+                            aria-describedby="urlHelp">
+                        @if ($errors->has('url'))
+                            <div class="invalid-feedback">{{ $errors->first('url') }}</div>
+                        @endif
+                    </div>
+                    <div class="form-row">
+                        <div class="col">
+                            <label for="description">Descripción</label>
+                            <textarea id="description" name="description" cols="30" rows="10"
+                                class="form-control form-control-lg {{ $errors->has('description') ? 'is-invalid' : '' }}">{{ old('description') }}</textarea>
+                            @if ($errors->has('description'))
+                                <div class="invalid-feedback">{{ $errors->first('description') }}</div>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="form-row my-4">
+                        <div class="col">
+                            <label for="campaign_id">Campaña</label><br>
+                            <select class="form-control form-control-lg" id="campaign_id" name="campaign_id">
+                                @foreach ($campaigns as $campaign)
+                                    <option value={{ $campaign->id }}>
+                                        {{ $campaign->name }}</option>
+                                @endforeach
+                            </select>
+                            @if ($errors->has('campaign_id'))
+                                <div class="invalid-feedback">{{ $errors->first('campaign_id') }}
+                                </div>
+                            @endif
+                        </div>
+                        <div class="col">
+                            <label for="price">Precio</label>
+                            <input type="text" placeholder="Decimal separado por punto, ej: 200.50" name="price"
+                                class="text-right form-control form-control-lg {{ $errors->has('price') ? 'is-invalid' : '' }}"
+                                value="{{ old('price') }}">
+                            <span class="input-group-addon">&ensp;€</span>
+                            @if ($errors->has('price'))
+                                <div class="invalid-feedback">{{ $errors->first('price') }}</div>
+                            @endif
+                        </div>
+                        <div class="col">
+                            <label for="mode">Modalidad</label>
+                            <select id="mode" name="mode" required
+                                class="form-control-lg  custom-select {{ $errors->has('mode') ? 'is-invalid' : '' }}">
+                                <option value="presencial" {{ old('mode') === 'presencial' ? 'selected' : '' }}>Presencial
+                                </option>
+                                <option value="online" {{ old('mode') === 'online' ? 'selected' : '' }}>Online</option>
+                            </select>
+                            @if ($errors->has('mode'))
+                                <div class="invalid-feedback">{{ $errors->first('mode') }}</div>
+                            @endif
+                        </div>
+
+                    </div>
+                    <div class="form-group">
+                        <label for="place">Lugar de celebración</label>
+                        <input type="text" name="place" id="place"
+                            class="form-control form-control-lg {{ $errors->has('place') ? 'is-invalid' : '' }}"
+                            value="{{ old('place') }}">
+                        @if ($errors->has('place'))
+                            <div class="invalid-feedback">{{ $errors->first('place') }}</div>
+                        @endif
+                    </div>
+                    <div class="form-row mb-4">
+                        <div class="col">
+                            <label for="start_date">Fecha de inicio</label>
+                            <input type="text" name="start_date" id="start_date" required
+                                class="form-control form-control-lg datetime {{ $errors->has('start_date') ? 'is-invalid' : '' }}"
+                                placeholder="Formato aaaa-mm-dd hh:mm" value="{{ old('start_date') }}">
+                            @if ($errors->has('start_date'))
+                                <div class="invalid-feedback">{{ $errors->first('start_date') }}</div>
+                            @endif
+                        </div>
+                        <div class="col">
+                            <label for="end_date">Fecha de fin</label>
+                            <input type="text" id="end_date" name="end_date" required
+                                class="form-control form-control-lg datetime {{ $errors->has('end_date') ? 'is-invalid' : '' }}"
+                                placeholder="Formato aaaa-mm-dd hh:mm" value="{{ old('end_date') }}">
+                            @if ($errors->has('end_date'))
+                                <div class="invalid-feedback">{{ $errors->first('end_date') }}</div>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="form-row mb-4">
+                        <div class="col">
+                            <label for="first_action">Acción inicial</label>
+                            <select id="first_action" name="first_action" required aria-describedby="firstActionHelp"
+                                class="form-control-lg  custom-select {{ $errors->has('first_action') ? 'is-invalid' : '' }}">
+                                <option value="" selected>ninguna</option>
+                                <option value="accept" {{ old('first_action') === 'accept' ? 'selected' : '' }}>accept
+                                </option>
+                                <option value="pay" {{ old('first_action') === 'pay' ? 'selected' : '' }}>pay</option>
+                            </select>
+                            <div id="firstActionHelp" class="form-text">
+                                Si no indicamos nada, hay que aceptar las inscripciones manualmente desde la admin.<br>
+                                accept: Acepta automáticamente la inscripción.<br>
+                                pay: Acepta automáticamente la inscripción y marca el registro como pagado.
+                            </div>
+                            @if ($errors->has('first_action'))
+                                <div class="invalid-feedback">{{ $errors->first('first_action') }}</div>
+                            @endif
+                        </div>
+                        <div class="col">
+                            <label for="max_quantity">Cantidad máxima</label>
+                            <input type="number" id="max_quantity" name="max_quantity" required
+                                class="form-control form-control-lg datetime {{ $errors->has('max_quantity') ? 'is-invalid' : '' }}"
+                                placeholder="Formato aaaa-mm-dd hh:mm" value="{{ old('max_quantity', 0) }}"
+                                aria-describedby="maxQuantityHelp">
+                            <div id="maxQuantityHelp" class="form-text">Cantidad máxima posible de inscripciones por
+                                usuario, 0 significa sin límite.</div>
+                            @if ($errors->has('max_quantity'))
+                                <div class="invalid-feedback">{{ $errors->first('max_quantity') }}</div>
+                            @endif
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary text-white pull-right">Guardar</button>
+                </form>
             </div>
-            <div class="form-group">
-                <label for="place">Lugar de celebración</label>
-                <input type="text" name="place" id="place" class="form-control form-control-lg {{ $errors->has('place') ? 'is-invalid' : '' }}" value="{{ old('place') }}">
-                @if ($errors->has('place'))
-                    <div class="invalid-feedback">{{ $errors->first('place') }}</div>
-                @endif
-            </div>
-            <div class="form-row mb-4">
-                <div class="col">
-                    <label for="start_date">Fecha de inicio</label>
-                    <input type="text" name="start_date" id="start_date" required class="form-control form-control-lg datetime {{ $errors->has('start_date') ? 'is-invalid' : '' }}" placeholder="Formato aaaa-mm-dd hh:mm" value="{{ old('start_date') }}">
-                    @if ($errors->has('start_date'))
-                        <div class="invalid-feedback">{{ $errors->first('start_date') }}</div>
-                    @endif
-                </div>
-                <div class="col">
-                    <label for="end_date">Fecha de fin</label>
-                    <input type="text" id="end_date" name="end_date" required class="form-control form-control-lg datetime {{ $errors->has('end_date') ? 'is-invalid' : '' }}" placeholder="Formato aaaa-mm-dd hh:mm" value="{{ old('end_date') }}">
-                    @if ($errors->has('end_date'))
-                        <div class="invalid-feedback">{{ $errors->first('end_date') }}</div>
-                    @endif
-                </div>
-            </div>
-            <button type="submit" class="btn btn-primary text-white pull-right">Guardar</button>
-        </form>
-          </div>
         </div>
 
     </div>
@@ -108,7 +155,7 @@
 
 @section('scripts')
     <script>
-        window.onload = function (e) {
+        window.onload = function(e) {
             document.querySelectorAll('.datetime').forEach(function(el) {
                 new Cleave(el, {
                     delimiters: ['-', '-', ' ', ':'],
@@ -116,11 +163,11 @@
                 });
             });
             $('#image').change(
-            function (e) {
-                var fileName = e.target.files[0].name;
-                $('.custom-file-label').html(fileName);
-            }
-        )
+                function(e) {
+                    var fileName = e.target.files[0].name;
+                    $('.custom-file-label').html(fileName);
+                }
+            )
         }
     </script>
 @endsection

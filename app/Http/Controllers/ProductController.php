@@ -58,6 +58,8 @@ class ProductController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
             'campaign_id' => ['required', 'exists:campaigns,id'],
+            'first_action' => ['nullable', 'in:accept,pay'],
+            'max_quantity' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $product = Product::create($request->except('_token'));
