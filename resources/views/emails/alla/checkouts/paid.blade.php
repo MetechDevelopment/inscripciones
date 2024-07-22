@@ -161,7 +161,7 @@
                               </tr>
                               <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:13px;line-height:1;text-align:left;color:#d62e58d62e58;">Aquí tiene sus entradas:</div>
+                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:13px;line-height:1;text-align:left;color:#4E2E7C4E2E7C;">Aquí tiene sus entradas:</div>
                                 </td>
                               </tr>
                               <tr>
@@ -169,8 +169,8 @@
                                   <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%;">
                                     <tbody>
                                       <tr>
-                                        <td align="center" bgcolor="#d62e58" role="presentation" style="border:none;border-radius:3px;cursor:auto;mso-padding-alt:20px 30px;background:#d62e58;" valign="middle"><a href="{{ route('tickets.show.registrations', ['checkout'
-                        => $checkout, 'token' => $checkout->token]) }}" style="display:inline-block;background:#d62e58;color:#ffffff;font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:16px;font-weight:normal;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:20px 30px;mso-padding-alt:0px;border-radius:3px;" target="_blank">Descargar entrada</a></td>
+                                        <td align="center" bgcolor="#4E2E7C" role="presentation" style="border:none;border-radius:3px;cursor:auto;mso-padding-alt:20px 30px;background:#4E2E7C;" valign="middle"><a href="{{ route('tickets.show.registrations', ['checkout'
+                        => $checkout, 'token' => $checkout->token]) }}" style="display:inline-block;background:#4E2E7C;color:#ffffff;font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:16px;font-weight:normal;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:20px 30px;mso-padding-alt:0px;border-radius:3px;" target="_blank">Descargar entrada</a></td>
                                       </tr>
                                     </tbody>
                                   </table>
@@ -191,7 +191,7 @@
                                   <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%;">
                                     <tbody>
                                       <tr>
-                                        <td align="center" bgcolor="#ffffff" role="presentation" style="border:1px solid #d62e58;border-radius:3px;cursor:auto;mso-padding-alt:10px 25px;background:#ffffff;" valign="middle"><a href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}" style="display:inline-block;background:#ffffff;color:#d62e58;font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:13px;font-weight:normal;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:10px 25px;mso-padding-alt:0px;border-radius:3px;" target="_blank">Incluir en mi calendario</a></td>
+                                        <td align="center" bgcolor="#ffffff" role="presentation" style="border:1px solid #4E2E7C;border-radius:3px;cursor:auto;mso-padding-alt:10px 25px;background:#ffffff;" valign="middle"><a href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}" style="display:inline-block;background:#ffffff;color:#4E2E7C;font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:13px;font-weight:normal;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:10px 25px;mso-padding-alt:0px;border-radius:3px;" target="_blank">Incluir en mi calendario</a></td>
                                       </tr>
                                     </tbody>
                                   </table>
