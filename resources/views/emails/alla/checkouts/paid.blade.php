@@ -151,12 +151,12 @@
                             <tbody>
                               <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#2a3a4a;">Estimad@ <strong>{{ $checkout->user->full_name }}</strong></div>
+                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#4E2E7C;">Estimad@ <strong>{{ $checkout->user->full_name }}</strong></div>
                                 </td>
                               </tr>
                               <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#2a3a4a;"><strong>Le damos la bienvenida a {{ $checkout->campaign->name }}</strong>.</div>
+                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#4E2E7C;"><strong>Le damos la bienvenida a {{ $checkout->campaign->name }}</strong>.</div>
                                 </td>
                               </tr>
                               <tr>
@@ -178,12 +178,12 @@
                               </tr>
                               <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#2a3a4a;">A través del siguiente enlace podrá acceder a toda la información relativa al evento:</div>
+                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#4E2E7C;">A través del siguiente enlace podrá acceder a toda la información relativa al evento:</div>
                                 </td>
                               </tr>
                               <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:16px;line-height:22px;text-align:left;color:#2a3a4a;"><a href="https://empresasquevanmasalla.expansion.com/">empresasquevanmasalla.expansion.com</a></div>
+                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:16px;line-height:22px;text-align:left;color:#4E2E7C;"><a href="https://empresasquevanmasalla.expansion.com/">empresasquevanmasalla.expansion.com</a></div>
                                 </td>
                               </tr>
                               <tr>
@@ -199,12 +199,12 @@
                               </tr>
                               <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#2a3a4a;">Atentamente,</div>
+                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#4E2E7C;">Atentamente,</div>
                                 </td>
                               </tr>
                               <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#2a3a4a;">Expansión</div>
+                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#4E2E7C;">Expansión</div>
                                 </td>
                               </tr>
                             </tbody>
