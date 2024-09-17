@@ -36,6 +36,7 @@ class Registrations implements FromArray, WithHeadings
                 'email' => $registration->user->email,
                 'tlf' => $registration->user->phone,
                 'type' => $registration->type,
+                'advertising' => $registration->user->advertising,
                 ...$metadata,
             ];
         }
@@ -57,7 +58,7 @@ class Registrations implements FromArray, WithHeadings
 
         $moreHeaders = array_unique($moreHeaders);
 
-        $headers = ['status', 'fecha', 'nombre', 'empresa', 'cargo', 'email', 'tlf', 'type'];
+        $headers = ['status', 'fecha', 'nombre', 'empresa', 'cargo', 'email', 'tlf', 'type', 'publicidad'];
 
         return array_unique(array_merge($headers, $moreHeaders));
     }
