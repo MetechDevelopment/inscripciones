@@ -36,7 +36,7 @@ class Registrations implements FromArray, WithHeadings
                 'email' => $registration->user->email,
                 'tlf' => $registration->user->phone,
                 'type' => $registration->type,
-                'advertising' => $registration->user->advertising,
+                'advertising' => $registration->user->advertising ? 'si' : 'no',
                 ...$metadata,
             ];
         }
