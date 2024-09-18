@@ -159,8 +159,8 @@
                     >
                         Para más información:
                         <a
-                            href="mailto:inscripciones.elmundo@unidadeditorial.es"
-                            >inscripciones.elmundo@unidadeditorial.es</a
+                            href="mailto:attcliente@unidadeditorial.es"
+                            >attcliente@unidadeditorial.es</a
                         >
                         <br />
                         Imprescindible confirmación por parte de la organización
@@ -176,9 +176,9 @@
                 <mj-text font-size="14px" color="#4a5a6a" align="center"
                     >Para cualquier consulta contacta con
                     <a
-                        href="mailto:inscripciones.elmundo@unidadeditorial.es"
+                        href="mailto:attcliente@unidadeditorial.es"
                         style="color: blue"
-                        >inscripciones.elmundo@unidadeditorial.es</a
+                        >attcliente@unidadeditorial.es</a
                     ></mj-text
                 >
             </mj-column>

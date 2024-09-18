@@ -20,4 +20,4 @@ Esperamos que disfrutes del evento,
 
 El Mundo y Yo Dona
 
-Más información: inscripciones.elmundo@unidadeditorial.es
+Más información: attcliente@unidadeditorial.es
