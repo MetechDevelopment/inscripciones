@@ -15,6 +15,7 @@
                 <div class="dropdown-menu">
                     <button type="button" class="dropdown-item" wire:click="setStatus('')">Todos</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('new')">Nuevas</button>
+                    <button type="button" class="dropdown-item" wire:click="setStatus('accepted')">Aceptadas</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('pending')">Pendientes</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('paid')">Pagadas</button>
                     <button type="button" class="dropdown-item" wire:click="setStatus('denied')">Denegadas</button>
