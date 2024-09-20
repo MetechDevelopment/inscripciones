@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Notifications\CheckoutClaim;
 
 class EmailController extends Controller
 {
@@ -11,17 +12,21 @@ class EmailController extends Controller
         $checkouts = $product->checkouts()
             ->where(function ($q) {
                 $q->where('checkouts.status', 'accepted');
-                $q->orWhere('checkouts.status', 'pending');
+                /*->orWhere('checkouts.status', 'pending')*/
+                /*->orWhere('checkouts.status', 'processing');*/
             })
             ->distinct()
             ->get();
 
         foreach ($checkouts as $checkout) {
-            $checkout->resendLastEmail();
+            /*$checkout->resendLastEmail();*/
+            $notification = new CheckoutClaim($checkout);
+
+            $checkout->user->notify($notification);
         }
 
         return redirect()->route('products.show', [
-            'product' => $product
+            'product' => $product,
         ]);
     }
 }
