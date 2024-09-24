@@ -338,8 +338,8 @@
                     <p>
                         <strong>Ejemplo</strong><br>
                         <code>
-                            name, last_name, email, type, mesa<br>
-                            Juan, Pérez, email@ue.es, asistente, 1
+                            name,last_name,email,type,mesa<br>
+                            Juan,Pérez,email@ue.es,asistente,1
                         </code>
                     </p>
                     <form id="importForm" method="POST" action="{{ route('registrations.import') }}"
