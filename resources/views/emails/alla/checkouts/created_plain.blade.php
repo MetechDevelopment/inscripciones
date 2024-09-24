@@ -2,8 +2,7 @@ Estimad@ {{ $checkout->user->full_name }}
 
 Su solicitud para asistir a {{ $checkout->campaign->name }} ha sido registrada correctamente.
 
-Dado que el aforo del encuentro es limitado, a la mayor brevedad posible le informaremos si ha sido posible, o no,
-tramitar su asistencia.
+Gracias por registrarse. En breve nos pondremos en contacto con usted para confirmar su plaza y ofrecerle más detalles.
 
 Atentamente,
 Expansión
