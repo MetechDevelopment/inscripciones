@@ -22,7 +22,7 @@
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         ><strong
-                            >¡Bienvenido a la nueva edición de MARCA SPORT WEEKEND 2023. Te confirmamos que tu reserva a “{{ $checkout->products[0]->name }}” se ha realizado con éxito. @if(!empty($checkout->registrations[0]->metadata['entourage']))La reserva incluye tu plaza más tu/s acompañante/s: {{ implode(", ", $checkout->registrations[0]->metadata['entourage']) }}.@endif</mj-text
+                            >¡Bienvenido a la nueva edición de MARCA SPORT WEEKEND 2024. Te confirmamos que tu reserva a “{{ $checkout->products[0]->name }}” se ha realizado con éxito. @if(!empty($checkout->registrations[0]->metadata['entourage']))La reserva incluye tu plaza más tu/s acompañante/s: {{ implode(", ", $checkout->registrations[0]->metadata['entourage']) }}.@endif</mj-text
                     >
                     <mj-text
                         line-height="22px"
