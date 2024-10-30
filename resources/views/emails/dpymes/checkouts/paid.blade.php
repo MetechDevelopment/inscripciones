@@ -183,7 +183,7 @@
                               </tr>
                               <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:16px;line-height:22px;text-align:left;color:#4E2E7C;"><a href="https://empresasquevanmasalla.expansion.com/">empresasquevanmasalla.expansion.com</a></div>
+                                  <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:16px;line-height:22px;text-align:left;color:#4E2E7C;"><a href="https://desafiospymes.expansion.com/">desafiospymes.expansion.com</a></div>
                                 </td>
                               </tr>
                               <tr>
