@@ -51,6 +51,8 @@
                             >{{ route('tickets.show.checkout', ['checkout' =>
                             $checkout, 'token' => $checkout->token]) }}</a
                         >
+
+                        Te esperamos el próximo 19 de noviembre a las 16:00 horas en el Real Teatro de Retiro, ubicado en la plaza de Daoiz y Velarde, nº4 de Madrid.
                         @endif
                     </mj-text>
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
