@@ -5,9 +5,13 @@ meta {
 }
 
 get {
-  url: http://payments.grupogmp.com/api/v1/products/1
+  url: https://inscripciones.expansion.com.test/api/v1/products/104?filter[metadata]=user_id,12145
   body: none
   auth: bearer
+}
+
+params:query {
+  filter[metadata]: user_id,12145
 }
 
 auth:bearer {

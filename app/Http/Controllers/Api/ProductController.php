@@ -32,6 +32,7 @@ class ProductController extends Controller
         if ($request->has('filter')) {
             $registrations = Registration::query()
                 ->where('product_id', $product->id)
+                ->where('status', 'paid')
                 ->where(function ($q) use ($request) {
                     foreach ($request->filter as $key => $value) {
                         if ($key === 'metadata' && strpos($value, ',') !== false) {
