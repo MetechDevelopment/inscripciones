@@ -5,8 +5,6 @@ Te damos la bienvenida a la {{ $checkout->campaign->name }}.
 @if(empty($checkout->mode()['online']))
 Aquí tienes tus entradas:
 {{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
-
-Te esperamos el próximo 20 de noviembre a las 16:00 horas en el Real Teatro de Retiro, ubicado en la plaza de Daoiz y Velarde, nº4 de Madrid.
 @endif
 
 A través del siguiente enlace podrás ver toda la información relativa al evento:
