@@ -2,23 +2,18 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\Product;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Models\Registration;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Registration  $registration
-     * @return \Illuminate\Http\Response
-     */
     public function index(Request $request)
     {
         $request->validate([
             'campaign_id' => 'nullable|exists:campaigns,id',
-            'mode' => 'nullable|in:online,presencial'
+            'mode' => 'nullable|in:online,presencial',
         ]);
 
         return Product::where(function ($q) use ($request) {
@@ -29,20 +24,35 @@ class ProductController extends Controller
                 $q->where('campaign_id', $request->campaign_id);
             }
         })
-        ->get();
+            ->get();
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Registration  $registration
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Product $product)
+    public function show(Request $request, Product $product)
     {
+        if ($request->has('filter')) {
+            $registrations = Registration::query()
+                ->where('product_id', $product->id)
+                ->where(function ($q) use ($request) {
+                    foreach ($request->filter as $key => $value) {
+                        if ($key === 'metadata' && strpos($value, ',') !== false) {
+                            $value = explode(',', $value);
+
+                            if (is_array($value) && count($value) === 2) {
+                                $q->where("$key->{$value[0]}", $value[1]);
+                            }
+                        } else {
+                            $q->where($key, $value);
+                        }
+                    }
+                })
+                ->count();
+        } else {
+            $registrations = $product->registrations_paid_count;
+        }
+
         return [
             'product' => $product,
-            'registrations' => $product->registrations_paid_count
+            'registrations' => $registrations,
         ];
     }
 }
