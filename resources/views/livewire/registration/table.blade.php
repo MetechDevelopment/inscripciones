@@ -108,7 +108,16 @@
                         <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount / $registration->checkout->registrations->count() . '€' : '' }}
                         </td>
                     @endif
-                    <td>{{ $registration->user->full_name }}</td>
+                    <td>
+                        @if ($registration->user->status === 'canapero')
+                            <button type="button" class="btn btn-danger" data-toggle="tooltip" data-placement="top"
+                                title="Canapero">
+                                {{ $registration->user->full_name }}
+                            </button>
+                        @else
+                            {{ $registration->user->full_name }}
+                        @endif
+                    </td>
                     <td>{{ $registration->user->company }}<br><small>{{ $registration->user->position }}</small></td>
                     <td><small>{{ $registration->user->email }}<br>{{ $registration->user->phone }}</small></td>
                     <td>
@@ -149,6 +158,15 @@
                                         </button>
                                     </div>
                                 @endif
+                                <div class="col-sm">
+                                    <form action="{{ route('users.canapero', ['user' => $registration->user_id]) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Seguro que quieres marcar a este usuario como canapero?');">
+                                        @csrf
+                                        <button type="submit" class="btn btn-danger btn-block">Marcar como
+                                            canapero</button>
+                                    </form>
+                                </div>
                             </div>
                             <div class="row">
                                 <div class="col">
@@ -227,26 +245,25 @@
                                     </div>
                                 </div>
                             </div>
-                            <hr>
                             <div class="row">
-                                @if ($registration->status !== 'paid' && $registration->status !== 'accepted' && $registration->status !== 'pending')
-                                    <div class="col-sm">
-                                        <form
-                                            action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Seguro que quieres aceptar la inscripción?');">
-                                            @if ($product->price > 0)
-                                                <input type="hidden" name="action" value="accept">
-                                            @else
-                                                <input type="hidden" name="action" value="pay">
-                                            @endif
-                                            @csrf
-                                            <button type="submit" class="btn btn-success btn-block">Confirmar
-                                                solicitud</button>
-                                        </form>
-                                    </div>
-                                @endif
-                                @if ($registration->status === 'new' || $registration->status === 'accepted')
+                                {{-- @if ($registration->status !== 'paid' && $registration->status !== 'accepted' && $registration->status !== 'pending') --}}
+                                {{--     <div class="col-sm"> --}}
+                                {{--         <form --}}
+                                {{--             action="{{ route('registrations.update-status', ['registration' => $registration]) }}" --}}
+                                {{--             method="POST" --}}
+                                {{--             onsubmit="return confirm('Seguro que quieres aceptar la inscripción?');"> --}}
+                                {{--             @if ($product->price > 0) --}}
+                                {{--                 <input type="hidden" name="action" value="accept"> --}}
+                                {{--             @else --}}
+                                {{--                 <input type="hidden" name="action" value="pay"> --}}
+                                {{--             @endif --}}
+                                {{--             @csrf --}}
+                                {{--             <button type="submit" class="btn btn-success btn-block">Confirmar --}}
+                                {{--                 solicitud</button> --}}
+                                {{--         </form> --}}
+                                {{--     </div> --}}
+                                {{-- @endif --}}
+                                @if ($registration->checkout->amount > 0 && ($registration->status === 'new' || $registration->status === 'accepted'))
                                     <div class="col-sm">
                                         <form
                                             action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
@@ -259,20 +276,24 @@
                                         </form>
                                     </div>
                                 @endif
-                                @if ($registration->status === 'new')
-                                    <div class="col-sm">
-                                        <form
-                                            action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Seguro que quieres denegar la inscripción?');">
-                                            <input type="hidden" name="action" value="deny">
-                                            @csrf
-                                            <button type="submit" class="btn btn-danger btn-block">Denegar
-                                                solicitud</button>
-                                        </form>
-                                    </div>
-                                @endif
-                                @if ($registration->status === 'paid' || $registration->status === 'pending' || $registration->status === 'accepted')
+                                {{-- @if ($registration->status === 'new') --}}
+                                {{--     <div class="col-sm"> --}}
+                                {{--         <form --}}
+                                {{--             action="{{ route('registrations.update-status', ['registration' => $registration]) }}" --}}
+                                {{--             method="POST" --}}
+                                {{--             onsubmit="return confirm('Seguro que quieres denegar la inscripción?');"> --}}
+                                {{--             <input type="hidden" name="action" value="deny"> --}}
+                                {{--             @csrf --}}
+                                {{--             <button type="submit" class="btn btn-danger btn-block">Denegar --}}
+                                {{--                 solicitud</button> --}}
+                                {{--         </form> --}}
+                                {{--     </div> --}}
+                                {{-- @endif --}}
+                                @if (
+                                    $registration->checkout->amount > 0 &&
+                                        ($registration->status === 'paid' ||
+                                            $registration->status === 'pending' ||
+                                            $registration->status === 'accepted'))
                                     @if ($registration->status === 'pending')
                                         <div class="col-sm">
                                             <form

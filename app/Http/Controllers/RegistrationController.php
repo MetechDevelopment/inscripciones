@@ -17,11 +17,6 @@ use Illuminate\Validation\Rule;
 
 class RegistrationController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $registrations = Registration::with('product')
@@ -33,11 +28,6 @@ class RegistrationController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         $products = Product::active()->get();
@@ -50,11 +40,6 @@ class RegistrationController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -79,11 +64,6 @@ class RegistrationController extends Controller
         ]);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function show(Registration $registration)
     {
         return view('registrations.show', [
@@ -91,11 +71,6 @@ class RegistrationController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Registration $registration)
     {
         $products = Product::active()->get();
@@ -109,11 +84,6 @@ class RegistrationController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, Registration $registration)
     {
         $request->validate([
@@ -138,11 +108,6 @@ class RegistrationController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function reassign(Request $request, Registration $registration)
     {
         $request->validate([
@@ -175,11 +140,6 @@ class RegistrationController extends Controller
         return redirect()->back();
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function status(Request $request, Registration $registration)
     {
         $request->validate([
@@ -205,12 +165,6 @@ class RegistrationController extends Controller
         return redirect()->back();
     }
 
-    /**
-     * Resend the last email
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return void
-     */
     public function resend(Registration $registration)
     {
         $registration->checkout->resendLastEmail();
@@ -218,11 +172,6 @@ class RegistrationController extends Controller
         return redirect()->back();
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Registration $registration)
     {
         $checkout = $registration->checkout()->where('status', '!=', 'disabled')->first();
@@ -236,11 +185,6 @@ class RegistrationController extends Controller
         return redirect()->route('registrations.index');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function import(Request $request)
     {
         $request->validate([
