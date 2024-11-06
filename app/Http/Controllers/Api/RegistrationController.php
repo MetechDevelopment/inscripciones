@@ -91,6 +91,7 @@ class RegistrationController extends Controller
                 'product_id' => $productId,
                 'checkout_id' => $checkout->id,
                 'promo' => $request->promo,
+                'type' => $request->type ?? 'asistente',
                 'metadata' => $request->all(),
             ]);
 
