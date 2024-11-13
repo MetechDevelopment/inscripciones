@@ -2,6 +2,8 @@ Estimad@ {{ $checkout->user->full_name }}
 
 Le damos la bienvenida a {{ $checkout->campaign->name }}.
 
+Le esperamos en la entrada de la Galería de las Colecciones Reales a las 18:30 horas. El parking público más cercano es “Plaza de Oriente”.
+
 Aquí tienes sus entradas:</mj-text>
 {{ route('tickets.show.registrations', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 

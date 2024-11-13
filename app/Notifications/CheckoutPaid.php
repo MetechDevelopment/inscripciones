@@ -2,12 +2,11 @@
 
 namespace App\Notifications;
 
+use App\Mail\CheckoutPaid as CheckoutPaidMailable;
 use App\Models\Checkout;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use App\Mail\CheckoutPaid as CheckoutPaidMailable;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
 class CheckoutPaid extends Notification implements ShouldQueue, TenantAware
@@ -46,8 +45,8 @@ class CheckoutPaid extends Notification implements ShouldQueue, TenantAware
     public function toMail($notifiable)
     {
         return (new CheckoutPaidMailable($this->checkout))
-        ->mailer($this->checkout->campaign->mailer)
-        ->to($this->checkout->user);
+            ->mailer($this->checkout->campaign->mailer)
+            ->to($this->checkout->user);
     }
 
     /**
