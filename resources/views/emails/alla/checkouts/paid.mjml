@@ -17,9 +17,9 @@
           <mj-text line-height="22px" font-size="14px" color="#4E2E7C"><strong>Le damos la bienvenida a {{
                             $checkout->campaign->name }}</strong>.</mj-text>
 
-          <mj-text>Le esperamos en la entrada de la Galería de las Colecciones Reales a las 18:30 horas. El parking público más cercano es “Plaza de Oriente”.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#4E2E7C">Le esperamos en la entrada de la Galería de las Colecciones Reales a las 18:30 horas. El parking público más cercano es “Plaza de Oriente”.</mj-text>
 
-          <mj-text>Aquí tiene sus entradas:</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#4E2E7C">Aquí tiene sus entradas:</mj-text>
 
           <mj-button align="center" background-color="#4E2E7C" color="#fff" font-size="16px" inner-padding="20px 30px" padding="0" vertical-align="middle" href="{{ route('tickets.show.registrations', ['checkout'
                         => $checkout, 'token' => $checkout->token]) }}">Descargar entrada</mj-button>
