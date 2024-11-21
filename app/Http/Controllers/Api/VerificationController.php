@@ -62,10 +62,8 @@ class VerificationController extends Controller
             abort(403, $th->getMessage());
         }
 
-        if ($request->product_id) {
-            $registration->status = 'verified';
-            $registration->save();
-        }
+        $registration->status = 'verified';
+        $registration->save();
 
         if (! $checkout) {
             $checkout = $registration->checkout;
