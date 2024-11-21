@@ -92,7 +92,7 @@ class RegistrationController extends Controller
                 'checkout_id' => $checkout->id,
                 'promo' => $request->promo,
                 'type' => $request->type ?? 'asistente',
-                'metadata' => $request->all(),
+                'metadata' => $request->metadata ?? [],
             ]);
 
             if (! $firstAction) {

@@ -22,56 +22,94 @@ class VerificationController extends Controller
             'campaign_id' => 'required_without:product_id|exists:campaigns,id',
         ]);
 
-        try {
-            $checkout = Checkout::where('token', $uniqueId)
-                ->first();
+        $checkout = Checkout::where('token', $uniqueId)
+            ->first();
 
-            if ($checkout) {
-                $registration = $checkout->registrations()
-                    ->with(['user', 'product'])
-                    ->where(function ($q) use ($request) {
-                        if ($request->campaign_id) {
-                            $q->whereHas('product', function ($q) use ($request) {
-                                return $q->where('campaign_id', $request->campaign_id);
-                            });
-                        } else {
-                            $q->where('product_id', $request->product_id);
-                        }
-                    })
-                    ->firstOrFail();
-            } else {
-                $registration = Registration::with(['user', 'product'])->where('unique_id', $uniqueId)
-                    ->where(function ($q) use ($request) {
-                        if ($request->campaign_id) {
-                            $q->whereHas('product', function ($q) use ($request) {
-                                return $q->where('campaign_id', $request->campaign_id);
-                            });
-                        } else {
-                            $q->where('product_id', $request->product_id);
-                        }
-                    })
-                    ->firstOrFail();
-            }
+        try {
+            $registration = $this->getFirstRegistration($request, $uniqueId, $checkout);
         } catch (\Throwable $th) {
             abort(403, 'Registro no existente: '.$th->getMessage());
         }
 
+        if (! $checkout) {
+            $checkout = $registration->checkout;
+        }
+
+        if ($request->campaign_id) {
+            $this->verifyCheckoutRegistrations($checkout);
+        } else {
+            $this->verifyProductRegistration($registration);
+        }
+
+        $this->verifyCheckout($checkout);
+
+        return new RegistrationResource($registration);
+    }
+
+    private function getFirstRegistration(Request $request, string $uniqueId, ?Checkout $checkout = null)
+    {
+        if ($checkout) {
+            return $checkout->registrations()
+                ->with(['user', 'checkout'])
+                ->where(function ($q) use ($request) {
+                    if ($request->campaign_id) {
+                        $q->whereHas('product', function ($q) use ($request) {
+                            return $q->where('campaign_id', $request->campaign_id);
+                        });
+                    } else {
+                        $q->where('product_id', $request->product_id);
+                    }
+                })
+                ->firstOrFail();
+        } else {
+            return Registration::with(['user', 'checkout'])
+                ->where('unique_id', $uniqueId)
+                ->where(function ($q) use ($request) {
+                    if ($request->campaign_id) {
+                        $q->whereHas('product', function ($q) use ($request) {
+                            return $q->where('campaign_id', $request->campaign_id);
+                        });
+                    } else {
+                        $q->where('product_id', $request->product_id);
+                    }
+                })
+                ->firstOrFail();
+        }
+    }
+
+    private function verifyProductRegistration(Registration $registration)
+    {
         try {
-            $registration->guardAgainstAlreadyVerifiedRegistration($request);
+            $registration->guardAgainstAlreadyVerifiedRegistration();
         } catch (\Throwable $th) {
             abort(403, $th->getMessage());
         }
 
         $registration->status = 'verified';
         $registration->save();
+    }
 
-        if (! $checkout) {
-            $checkout = $registration->checkout;
+    private function verifyCheckoutRegistrations(Checkout $checkout)
+    {
+        try {
+            $checkout->guardAgainstAlreadyVerified();
+        } catch (\Throwable $th) {
+            abort(403, $th->getMessage());
         }
 
+        $registrations = $checkout->registrations
+            ->where('status', 'paid');
+
+        foreach ($registrations as $registration) {
+            $registration->status = 'verified';
+            $registration->save();
+        }
+
+    }
+
+    private function verifyCheckout(Checkout $checkout)
+    {
         $checkout->status = 'verified';
         $checkout->save();
-
-        return new RegistrationResource($registration);
     }
 }

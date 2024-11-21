@@ -8,6 +8,7 @@ use App\Notifications\CheckoutCreated as CheckoutCreatedNotification;
 use App\Notifications\CheckoutDenied as CheckoutDeniedNotification;
 use App\Notifications\CheckoutPaid as CheckoutPaidNotification;
 use App\Notifications\CheckoutPending as CheckoutPendingNotification;
+use Exception;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -295,5 +296,12 @@ class Checkout extends Model
         }
 
         return $this->products->where('id', $id)->count();
+    }
+
+    public function guardAgainstAlreadyVerified()
+    {
+        if ($this->status === 'verified') {
+            throw new Exception('Acceso realizado anteriormente');
+        }
     }
 }
