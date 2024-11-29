@@ -17,8 +17,8 @@
     $color = match ($checkout->registrations[0]->type) {
         'vip' => 'text-violet-500',
         'invitado' => 'text-red-500',
-        'asociado' => 'text-red-500',
-        'expositor' => 'text-blue-500',
+        'asociado' => 'text-blue-500',
+        'expositor' => 'text-red-500',
         'ponente' => 'text-green-500',
         'premiado' => 'text-amber-400',
         default => 'text-black',
