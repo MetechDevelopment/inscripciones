@@ -8,7 +8,7 @@ A continuación, encontrarás los detalles de tu registro:
 {{ $checkout->registrations()->first()->type !== 'asistente' ? '- Tipo de entrada: VIP': '' }}
 
 No olvide llevar su acreditación electrónica para poder acceder al recinto.
-{{ route('tickets.show.registrations', ['checkout' => $checkout, 'token' => $checkout->token]) }}
+{{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 
 Te mantendremos informado/a sobre las novedades y próximos pasos.
 Mientras tanto, si tienes alguna pregunta, no dude en contactarnos en congresopci@expomark.es

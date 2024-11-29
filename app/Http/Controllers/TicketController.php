@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Notifications\RegistrationAsigned as RegistrationAsignedNotification;
 use App\Models\Checkout;
 use App\Models\Registration;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Notifications\RegistrationAsigned as RegistrationAsignedNotification;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class TicketController extends Controller
@@ -21,7 +21,6 @@ class TicketController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Checkout  $checkout
      * @return \Illuminate\Http\Response
      */
     public function showCheckout(Checkout $checkout, $token)
@@ -35,14 +34,13 @@ class TicketController extends Controller
         return view('tickets.checkout', [
             'checkout' => $checkout,
             'brand' => $this->getBrand($checkout),
-            'user' => $user
+            'user' => $user,
         ]);
     }
 
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Checkout  $checkout
      * @return \Illuminate\Http\Response
      */
     public function showRegistrations(Checkout $checkout, $token)
@@ -57,14 +55,13 @@ class TicketController extends Controller
             'checkout' => $checkout,
             'registrations' => $checkout->registrations,
             'brand' => $this->getBrand($checkout),
-            'user' => $user
+            'user' => $user,
         ]);
     }
 
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Registration  $registration
      * @return \Illuminate\Http\Response
      */
     public function show(Registration $registration, $id)
@@ -73,7 +70,7 @@ class TicketController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        if (!$registration->asigned) {
+        if (! $registration->asigned) {
             return redirect()->route('tickets.assign', ['registration' => $registration, 'id' => $registration->unique_id]);
         }
 
@@ -87,8 +84,7 @@ class TicketController extends Controller
      * Show assign form.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Registration  $registration
-     * @param  string $id
+     * @param  string  $id
      * @return \Illuminate\Http\Response
      */
     public function assign(Registration $registration, $id)
@@ -98,16 +94,14 @@ class TicketController extends Controller
         }
 
         return view('tickets.assign', [
-            'registration' => $registration
+            'registration' => $registration,
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Registration  $registration
-     * @param  string $id
+     * @param  string  $id
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, Registration $registration, $id)
@@ -118,7 +112,7 @@ class TicketController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user) {
+        if (! $user) {
             $unique = 'unique:users';
         } else {
             $unique = null;
@@ -129,10 +123,10 @@ class TicketController extends Controller
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', $unique],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'advertising' => ['nullable', 'boolean']
+            'advertising' => ['nullable', 'boolean'],
         ]);
 
-        if (!$user) {
+        if (! $user) {
             $user = User::create([
                 'name' => $request->name,
                 'last_name' => $request->last_name,
@@ -161,7 +155,7 @@ class TicketController extends Controller
 
         return redirect()->route('tickets.show', [
             'registration' => $registration,
-            'id' => $registration->unique_id
+            'id' => $registration->unique_id,
         ]);
     }
 

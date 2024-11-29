@@ -1,48 +1,146 @@
 <mjml>
+  <mj-head>
+    <mj-title
+      >III Congreso Nacional de Protección Contra Incedios 2025</mj-title
+    >
+    <mj-preview
+      >III Congreso Nacional de Protección Contra Incedios 2025</mj-preview
+    >
+    <mj-attributes>
+      <mj-all font-family="Arial, Helvetica, sans-serif"></mj-all>
+      <mj-text
+        color="#282828"
+        font-size="15px"
+        align="left"
+        letter-spacing=".3px"
+        line-height="20px"
+        font-family="Arial, Helvetica, sans-serif"
+      ></mj-text>
+    </mj-attributes>
+    <mj-style>
+      @media all and (max-width: 640px) {
+        .padding-20 div{
+          padding-top: 20px !important;
+        }
+      }
+    </mj-style>
+  </mj-head>
   <mj-body background-color="#f9f9f9">
-    <mj-wrapper background-color="#fff" padding="0">
-      <mj-raw>
-        <!-- Image Header -->
-      </mj-raw>
-      <mj-section padding="0">
-        <mj-column>
-          <mj-image src="{{ asset('storage/' . $checkout->campaign->image) }}" alt="{{ $checkout->campaign->name }}"></mj-image>
-        </mj-column>
-      </mj-section>
-      <mj-section padding="0 0 30px">
-        <mj-column width="500px">
-          <mj-text line-height="22px" font-size="14px" color="#4E2E7C">Estimad@
-            <strong>{{ $checkout->user->full_name }}</strong>
-          </mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#4E2E7C"><strong>Le damos la bienvenida a {{
-                            $checkout->campaign->name }}</strong>.</mj-text>
 
-          <mj-text>Aquí tiene sus entradas:</mj-text>
+    <mj-section background-color="#eaeaea" padding="0">
+      <mj-column width="100%">
+        <mj-image
+          src="https://emailing.metech.es/2024/10/aerme/img/header-aerme.png"
+          width="600px"
+          alt="III Congreso Nacional de Protección Contra Incedios 2025"
+          padding="0"
+        />
+      </mj-column>
+    </mj-section>
 
-          <mj-button align="center" background-color="#4E2E7C" color="#fff" font-size="16px" inner-padding="20px 30px" padding="0" vertical-align="middle" href="{{ route('tickets.show.registrations', ['checkout'
-                        => $checkout, 'token' => $checkout->token]) }}">Descargar entrada</mj-button>
-
-          <mj-text line-height="22px" font-size="14px" color="#4E2E7C">A través del siguiente enlace podrá acceder a toda la
-            información relativa al evento:</mj-text>
-
-          <mj-text line-height="22px" font-size="16px" color="#4E2E7C"><a href="https://empresasquevanmasalla.expansion.com/">empresasquevanmasalla.expansion.com</a></mj-text>
-          <mj-button href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}" border="1px solid #4E2E7C" background-color="#fff" color="#4E2E7C" align="left">
-            Incluir en mi calendario
-          </mj-button>
-          <mj-text line-height="22px" font-size="14px" color="#4E2E7C">Atentamente,</mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#4E2E7C">Expansión</mj-text>
-        </mj-column>
-      </mj-section>
-    </mj-wrapper>
-    <mj-raw>
-      <!-- Footer text -->
-    </mj-raw>
-    <mj-section>
-      <mj-column>
-        <mj-text font-size="14px" color="#4a5a6a" align="center">© Unidad Editorial {{ now()->year }}</mj-text>
-        <mj-text font-size="14px" color="#4a5a6a" align="center">Para cualquier consulta contacte con
-          <a href="mailto:inscripcioneseventos@unidadeditorial.es" style="color: blue">inscripcioneseventos@unidadeditorial.es</a>
+    <mj-section background-color="#fff">
+      <mj-column width="100%">
+        <mj-text>Estimado/a {{ $checkout->user->full_name }}:</mj-text>
+        <mj-text>
+          ¡Gracias por inscribirte en el <strong>III Congreso Técnico Nacional de Protección Contra Incendios</strong>!
         </mj-text>
+        <mj-text>
+          Nos complace confirmar tu registro para el evento, que <strong>se celebrará los días 26 y 27 de febrero de 2025 en el Pabellón de Convenciones de la Casa de Campo</strong>.
+        </mj-text>
+        <mj-text>
+          A continuación, encontrarás los detalles de tu registro:
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#eaeaea">
+      <mj-column width="100%">
+        <mj-text>Nombre: {{ $checkout->user->full_name }}</mj-text>
+        <mj-text padding-top="0" padding-bottom="0">Empresa: {{ $checkout->user->company }}</mj-text>
+        <mj-text>{{ $checkout->registrations()->first()->type !== 'asistente' ? 'Tipo de entrada: VIP': '' }}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#fff">
+      <mj-column width="100%">
+        <mj-text>
+          <strong>No olvide llevar su acreditación electrónica para poder acceder al recinto</strong>.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#fff" padding-top="0">
+      <mj-column width="100%">
+        <mj-button
+          align="center"
+          background-color="#3c5b96"
+          color="#fff"
+          font-size="16px"
+          font-weight="bold"
+          inner-padding="20px 30px"
+          vertical-align="middle"
+          href="{{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}"
+          >DESCARGAR ACREDITACIÓN
+        </mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#fff" padding-top="0">
+      <mj-column width="100%">
+        <mj-text>
+          Te mantendremos informado/a sobre las novedades y próximos pasos.
+          Mientras tanto, si tienes alguna pregunta, no dude en contactarnos en
+          <a href="mailto:congresopci@expomark.es" style="text-decoration: none; color: blue;">congresopci@expomark.es</a>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#fff">
+      <mj-column width="100%">
+        <mj-button
+          align="center"
+          background-color="#3c5b96"
+          color="#fff"
+          font-size="16px"
+          font-weight="bold"
+          inner-padding="20px 30px"
+          vertical-align="middle"
+          href="https://emailing.metech.es/2024/10/aerme/doc/save-the-date.ics"
+          >INCLUIR EN MI CALENDARIO
+        </mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#fff" padding-top="0">
+      <mj-column width="100%">
+        <mj-text> Estamos deseando contar con tu presencia. </mj-text>
+        <mj-text> Atentamente, </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#fff" padding-top="0">
+      <mj-column width="30%">
+        <mj-image
+          src="https://emailing.metech.es/2024/10/aerme/img/logo-congreso.png"
+          width="200px"
+          alt="III Congreso Nacional de Protección Contra Incedios 2025"
+          padding="0"
+        />
+      </mj-column>
+      <mj-column width="50%">
+        <mj-text padding-bottom="0" padding-top="5px" font-weight="bold" css-class="padding-20">Secretaría Técnica del Congreso</mj-text>
+        <mj-text padding-top="0"><a href="mailto:congresopci@expomark.es" style="text-decoration: none; color: blue;">congresopci@expomark.es</a></mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#fff">
+      <mj-column width="100%">
+        <mj-image
+          src="https://emailing.metech.es/2024/10/aerme/img/aerme-footer.png"
+          width="600px"
+          alt="III Congreso Nacional de Protección Contra Incedios 2025"
+          padding="0"
+        />
       </mj-column>
     </mj-section>
   </mj-body>

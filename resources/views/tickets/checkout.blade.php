@@ -1,182 +1,127 @@
 <!DOCTYPE html>
-<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
-<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
-<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
-<!--[if gt IE 8]>      <html class="no-js"> <!--<![endif]-->
-<html>
+<html lang="es">
 
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entradas de {{ $checkout->user->full_name }}</title>
-    <meta name="description" content="Descripción del encuentro para el que es la entrada">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    @if ((isset($checkout) && $checkout->campaign->partner->slug === 'telva') || $domain === 'telva')
-        <style>
-            :root {
-                --primary: #000;
-            }
-        </style>
-    @elseif((isset($checkout) && $checkout->campaign->partner->slug === 'diariomedico') || $domain === 'diariomedico')
-        <style>
-            :root {
-                --primary: #1172B8;
-            }
-        </style>
-    @elseif((isset($checkout) && $checkout->campaign->partner->slug === 'marca') || $domain === 'marca')
-        <style>
-            :root {
-                --primary: #c00;
-            }
-        </style>
-    @elseif((isset($checkout) && $checkout->campaign->partner->slug === 'expansion') || $domain === 'expansion')
-        <style>
-            :root {
-                --primary: #386AB0;
-            }
-        </style>
-    @else
-        <style>
-            :root {
-                --primary: #2FC7DD;
-            }
-        </style>
-    @endif
-    <link rel="stylesheet" href="/css/ticket.css?v3">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .qr svg {
+            width: 100%;
+        }
+    </style>
 </head>
 
-<body>
-    <!--[if lt IE 7]>
-      <p class="browsehappy">You are using an <strong>outdated</strong> browser. Please <a href="#">upgrade your browser</a> to improve your experience.</p>
-    <![endif]-->
+@php
+    $color = match ($checkout->registrations[0]->type) {
+        'vip' => 'text-violet-500',
+        'invitado' => 'text-red-500',
+        'asociado' => 'text-red-500',
+        'expositor' => 'text-blue-500',
+        'ponente' => 'text-green-500',
+        'premiado' => 'text-amber-400',
+        default => 'text-black',
+    };
+    $bgcolor = str_replace('text-', 'bg-', $color);
+@endphp
 
-    <div class="cardWrap">
-        <div class="card cardLeft">
-            <div class="title">
-                <h1>{{ $checkout->campaign->name }}</h1>
-            </div>
-            {{-- <div class="title">
-                <h1 style="color: #525252; width:100%; border-bottom: 2px solid black; padding-bottom: .5em; margin-bottom: 1em;">Sesion general</h1>
-            </div> --}}
-            <div class="name">
-                <h2>{{ $checkout->user->full_name }}</h2>
-                <span>Nombre</span>
-            </div>
-            <div class="place" style="float: none">
-                @if ($checkout->products[0]->mode === 'presencial')
-                    <h2>{{ $checkout->products[0]->place }}</h2>
-                    <span>Lugar</span>
-                @else
-                    <h2> <a href="{{ $checkout->campaign->url }}" target="_blank">{{ $checkout->campaign->url }}</a>
-                    </h2>
-                    <span>URL</span>
-                @endif
-            </div>
-            <div class="time">
-                <h2>{{ $checkout->products[0]->start_date->formatLocalized('%d %B') }}</h2>
-                <span>Día</span>
-            </div>
-            <div class="time">
-                <h2>{{ $checkout->products[0]->start_date->format('H:i') }}h</h2>
-                <span>Hora</span>
-            </div>
-            @if ($checkout->products[0]->mode === 'online')
-                <div class="online-tag">
-                    <h3>Edición Online<h3>
+<body class="bg-white">
+    <div class="flex flex-col items-center md:justify-center min-h-screen">
+        <div class="max-w-md w-full h-full mx-auto z-10 rounded-3xl">
+            <div class="flex flex-col relative rounded-3xl m-2 {{ $bgcolor }} pt-8">
+                <div class="bg-gray-100 px-4 pb-4 pt-2 rounded-b-3xl">
+                    <div class="flex-none sm:flex">
+                        <div class="flex-auto justify-evenly">
+                            {{-- <div class="flex items-center"> --}}
+                            {{--     <div class="flex items-center my-1"> --}}
+                            {{--         <span class="mr-3 w-8 h-8"> --}}
+                            {{--             <img src="https://image.winudf.com/v2/image1/Y29tLmJldHMuYWlyaW5kaWEudWlfaWNvbl8xNTU0NTM4MzcxXzA0Mw/icon.png?w=&amp;fakeurl=1" --}}
+                            {{--                 class="h-8 p-1"> --}}
+                            {{--         </span> --}}
+                            {{--         <h2 class="font-medium">Expansión</h2> --}}
+                            {{--     </div> --}}
+                            {{-- </div> --}}
+                            <div class="flex flex-col justify-center text-sm mt-2">
+                                @if ($checkout->products[0]->mode === 'presencial')
+                                    <div class="w-48 mx-auto text-center qr">
+                                        {{ SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(200)->backgroundColor(243, 244, 246)->generate($checkout->token) }}
+                                        <p class="mt-2">{{ $checkout->token }}</p>
+                                    </div>
+                                @else
+                                    <h3 class="font-bold text-2xl text-center">
+                                        Edición Online
+                                    </h3>
+                                @endif
+                            </div>
+                            <div class="border-b border-gray-300 border-dashed border-b-2 mb-5 pt-5">
+                                <div class="absolute rounded-full w-5 h-5 bg-white -mt-2 -left-2"></div>
+                                <div class="absolute rounded-full w-5 h-5 bg-white -mt-2 -right-2"></div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="p-5">
+                                    <h3 class="font-bold {{ $color }} text-2xl text-center">
+                                        {{ $checkout->campaign->name }}
+                                    </h3>
+                                </div>
+                            </div>
+                            <div class="border-b border-gray-300 border-dashed border-b-2 mb-5 pt-5">
+                                <div class="absolute rounded-full w-5 h-5 bg-white -mt-2 -left-2"></div>
+                                <div class="absolute rounded-full w-5 h-5 bg-white -mt-2 -right-2"></div>
+                            </div>
+                            <div class="p-5 text-sm">
+                                <div class="flex flex-col mb-5">
+                                    <span class="text-sm text-gray-500">Asistente</span>
+                                    <div class="font-semibold">{{ $checkout->user->full_name }}</div>
+                                </div>
+                                <div class="flex flex-col mb-5">
+                                    @if ($checkout->products[0]->mode === 'presencial')
+                                        <span class="text-sm text-gray-500">Lugar</span>
+                                        <div class="font-semibold">{{ $checkout->products[0]->place }}</div>
+                                    @else
+                                        <span class="text-sm text-gray-500">URL</span>
+                                        <div class="font-semibold">
+                                            <a href="{{ $checkout->campaign->url }}"
+                                                target="_blank">{{ $checkout->campaign->url }}</a>
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="flex justify-between">
+                                    <div class="flex flex-col">
+                                        <span class="text-sm text-gray-500">Fecha</span>
+                                        <div class="font-semibold">
+                                            {{ $checkout->products[0]->start_date->formatLocalized('%d %B') }}</div>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-sm text-gray-500">Hora</span>
+                                        <div class="font-semibold">
+                                            {{ $checkout->products[0]->start_date->format('H:i') }}h</div>
+                                    </div>
+                                </div>
+                            </div>
+                            @if ($checkout->registrations->count() > 1)
+                                <div class="border-b border-gray-300 border-dashed border-b-2 mb-5 pt-5">
+                                    <div class="absolute rounded-full w-5 h-5 bg-white -mt-2 -left-2"></div>
+                                    <div class="absolute rounded-full w-5 h-5 bg-white -mt-2 -right-2"></div>
+                                </div>
+                                <div class="flex flex-col px-5 pt-3 text-sm">
+                                    <span class="text-sm text-gray-500">Te has inscrito a las siguientes
+                                        actividades:</span><br />
+                                    @foreach ($checkout->registrations as $registration)
+                                        @if ($registration->status === 'paid')
+                                            <div class="flex gap-4">
+                                                <span
+                                                    class="text-red-500 w-10 text-right">{{ $registration->product->start_date->format('H:i') }}h</span>
+                                                <div class="font-semibold">{{ $registration->product->name }}</div>
+                                            </div>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </div>
                 </div>
-            @endif
-        </div>
-        <div class="card cardRight">
-            <div class="qr-container">
-                @if ($checkout->products[0]->mode === 'online')
-                    <a href="{{ $checkout->campaign->url }}" target="_blank" style="text-decoration: none">
-                        <svg version="1.1" id="text-OL" xmlns="http://www.w3.org/2000/svg"
-                            xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 125 125"
-                            style="enable-background:new 0 0 125 125;" xml:space="preserve">
-                            <style type="text/css">
-                                .st0 {
-                                    opacity: 0;
-                                }
-
-                                .st1 {
-                                    fill: #FAFAFA;
-                                }
-
-                                .st2 {
-                                    clip-path: url(#SVGID_2_);
-                                }
-
-                                .st3 {
-                                    clip-path: url(#SVGID_4_);
-                                }
-                            </style>
-                            <title>AirPlay_Video_Black</title>
-                            <g class="st0">
-                                <rect class="st1" width="125" height="125" />
-                            </g>
-                            <g>
-                                <defs>
-                                    <path id="SVGID_1_" d="M81,88.8c0.4,0.5,0.4,1.3-0.1,1.7c-0.2,0.2-0.5,0.3-0.8,0.3H44.9c-0.7,0-1.2-0.5-1.2-1.2
-   c0-0.3,0.1-0.6,0.3-0.8l17.5-20.1c0.5-0.6,1.3-0.6,1.9-0.1c0,0,0.1,0.1,0.1,0.1L81,88.8z M76.9,77.7l-2.8-3.3h10.5
-   c0.9,0.1,1.7-0.1,2.5-0.4c0.5-0.3,1-0.7,1.2-1.2c0.4-0.8,0.5-1.7,0.4-2.5V45.8c0.1-0.9-0.1-1.7-0.4-2.5c-0.3-0.5-0.7-1-1.2-1.2
-   c-0.8-0.4-1.7-0.5-2.5-0.4h-44c-0.9-0.1-1.7,0.1-2.5,0.4c-0.5,0.3-1,0.7-1.2,1.2c-0.4,0.8-0.5,1.7-0.4,2.5v24.4
-   c-0.1,0.9,0.1,1.7,0.4,2.5c0.3,0.5,0.7,1,1.2,1.2c0.8,0.4,1.7,0.5,2.5,0.4h10.5l-2.8,3.3h-6.7c-3,0-4-0.3-5-0.9
-   c-1.1-0.6-1.9-1.4-2.5-2.5c-0.6-1.1-0.9-2.1-0.9-5V46.7c0-3,0.3-4,0.9-5.1c0.6-1.1,1.4-1.9,2.5-2.5c1.1-0.6,2.1-0.9,5-0.9h42.2
-   c3,0,4,0.3,5.1,0.9c1.1,0.6,1.9,1.4,2.5,2.5c0.6,1.1,0.9,2.1,0.9,5.1v22.5c0,3-0.3,4-0.9,5c-0.6,1.1-1.4,1.9-2.5,2.5
-   c-1.1,0.6-2.1,0.9-5.1,0.9L76.9,77.7z" />
-                                </defs>
-                                <clipPath id="SVGID_2_">
-                                    <use xlink:href="#SVGID_1_" style="overflow:visible;" />
-                                </clipPath>
-                                <g class="st2">
-                                    <g>
-                                        <defs>
-                                            <rect id="SVGID_3_" x="10.1" y="10.5" width="104.9" height="104.9" />
-                                        </defs>
-                                        <clipPath id="SVGID_4_">
-                                            <use xlink:href="#SVGID_3_" style="overflow:visible;" />
-                                        </clipPath>
-                                        <g class="st3">
-                                            <rect x="24.8" y="30.1" width="75.4" height="68.8" />
-                                        </g>
-                                    </g>
-                                </g>
-                            </g>
-                        </svg>
-                        {{ $checkout->token }}</a>
-                @else
-                    {{ SimpleSoftwareIO\QrCode\Facades\QrCode::color(...$brand['color'])->format('svg')->generate($checkout->token) }}
-                    <p>{{ $checkout->token }}</p>
-                @endif
             </div>
         </div>
-        <div class="clearfix"></div>
     </div>
-    <ul class="no-print">
-        <li>
-            <a href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}"><svg
-                    style="height:30px;max-height:30px" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
-                    </path>
-                </svg></a>
-        </li>
-    </ul>
-    <div class="clearfix"></div>
-    <div class="products">
-        <h2>Te has inscrito a las siguientes actividades:</h2>
-        @foreach ($checkout->registrations as $registration)
-            @if ($registration->status === 'paid')
-                <span>{{ $registration->product->start_date->format('H:i') }}h</span>
-                {{ $registration->product->name }}
-                <hr />
-            @endif
-        @endforeach
-    </div>
-    <p style="text-align:center;margin-top:2em"><small>Más información: <a
-                href="mailto:{{ $checkout->campaign->from_address }}">{{ $checkout->campaign->from_address }}</a></small>
-    </p>
 </body>
-
-</html>
