@@ -111,7 +111,9 @@
                     <td>
                         @if ($registration->user->status === 'canapero')
                             <button type="button" class="btn btn-danger" data-toggle="tooltip" data-placement="top"
-                                title="Canapero">
+                                title="Canapero"
+                                onclick="confirm('Vas a quitarle el status de canapero al usuario, ¿estás seguro?') || event.stopImmediatePropagation()"
+                                wire:click="removeCanapero({{ $registration->user->id }})">
                                 {{ $registration->user->full_name }}
                             </button>
                         @else

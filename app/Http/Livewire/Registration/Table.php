@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Registration;
 use App\Exports\Registrations;
 use App\Models\Product;
 use App\Models\Registration;
+use App\Models\User;
 use App\Notifications\RegistrationDenied;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -150,5 +151,13 @@ class Table extends Component
         $export = new Registrations($registrations);
 
         return MaatwebsiteExcel::download($export, Str::slug($this->product->name).'.xlsx');
+    }
+
+    public function removeCanapero(int $id): void
+    {
+        $user = User::findOrFail($id);
+
+        $user->status = '';
+        $user->save();
     }
 }
