@@ -35,10 +35,12 @@ class VerificationController extends Controller
             $checkout = $registration->checkout;
         }
 
+        $guardAgainstAlreadyVerified = $request->has('allow-duplicates') ? false : true;
+
         if ($request->campaign_id) {
-            $this->verifyCheckoutRegistrations($checkout);
+            $this->verifyCheckoutRegistrations($checkout, $guardAgainstAlreadyVerified);
         } else {
-            $this->verifyProductRegistration($registration);
+            $this->verifyProductRegistration($registration, $guardAgainstAlreadyVerified);
         }
 
         $this->verifyCheckout($checkout);
@@ -77,24 +79,28 @@ class VerificationController extends Controller
         }
     }
 
-    private function verifyProductRegistration(Registration $registration)
+    private function verifyProductRegistration(Registration $registration, bool $guard = true)
     {
-        try {
-            $registration->guardAgainstAlreadyVerifiedRegistration();
-        } catch (\Throwable $th) {
-            abort(403, $th->getMessage());
+        if ($guard) {
+            try {
+                $registration->guardAgainstAlreadyVerifiedRegistration();
+            } catch (\Throwable $th) {
+                abort(403, $th->getMessage());
+            }
         }
 
         $registration->status = 'verified';
         $registration->save();
     }
 
-    private function verifyCheckoutRegistrations(Checkout $checkout)
+    private function verifyCheckoutRegistrations(Checkout $checkout, bool $guard = true)
     {
-        try {
-            $checkout->guardAgainstAlreadyVerified();
-        } catch (\Throwable $th) {
-            abort(403, $th->getMessage());
+        if ($guard) {
+            try {
+                $checkout->guardAgainstAlreadyVerified();
+            } catch (\Throwable $th) {
+                abort(403, $th->getMessage());
+            }
         }
 
         $registrations = $checkout->registrations
