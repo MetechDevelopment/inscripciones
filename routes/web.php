@@ -15,6 +15,7 @@ use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TpvController;
 use App\Http\Controllers\User\StatusController;
+use App\Http\Controllers\User\TokenController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -76,6 +77,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('registrations/force/invoice/{invoice}', [InvoiceController::class, 'forceToBill'])->name('registrations.force-bill');
     Route::post('registrations/import', [RegistrationController::class, 'import'])->name('registrations.import');
     Route::post('users/canapero/{user}', [StatusController::class, 'update'])->name('users.canapero');
+    Route::post('tokens/{user}', [TokenController::class, 'store'])->name('tokens.store');
+    Route::delete('tokens/{user}/{id}', [TokenController::class, 'destroy'])->name('tokens.destroy');
     Route::resource('users', UserController::class);
     Route::resource('partners', PartnerController::class);
     Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
