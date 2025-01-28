@@ -50,13 +50,21 @@
                                 <div class="invalid-feedback">{{ $errors->first('email') }}</div>
                             @endif
                         </div>
-                        <div class="col-5">
+                        <div class="col-4">
                             <label for="phone">Teléfono</label>
                             <input type="text" id="phone" name="phone"
                                 class="form-control form-control-lg {{ $errors->has('phone') ? 'is-invalid' : '' }}"
                                 value="{{ $user->phone }}">
                             @if ($errors->has('phone'))
                                 <div class="invalid-feedback">{{ $errors->first('phone') }}</div>
+                            @endif
+                        </div>
+                        <div class="col-3">
+                            <label for="password">Contraseña</label>
+                            <input type="password" id="password" name="password"
+                                class="form-control form-control-lg {{ $errors->has('password') ? 'is-invalid' : '' }}">
+                            @if ($errors->has('password'))
+                                <div class="invalid-feedback">{{ $errors->first('password') }}</div>
                             @endif
                         </div>
                     </div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -15,7 +16,7 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $request->validate([
-            'role' => 'required|in:customer,admin'
+            'role' => 'required|in:customer,admin',
         ]);
 
         $users = User::where('role', $request->role)
@@ -23,7 +24,7 @@ class UserController extends Controller
 
         return view('users.index', [
             'users' => $users,
-            'role' => $request->role
+            'role' => $request->role,
         ]);
     }
 
@@ -40,7 +41,6 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
@@ -68,7 +68,7 @@ class UserController extends Controller
             'company' => $request->company,
             'position' => $request->position,
             'role' => $request->role,
-            'data' => $request->data
+            'data' => $request->data,
         ]);
 
         return redirect()->route('users.show', ['user' => $user]);
@@ -85,7 +85,7 @@ class UserController extends Controller
         $user->load('registrations');
 
         return view('users.show', [
-            'user' => $user
+            'user' => $user,
         ]);
     }
 
@@ -98,14 +98,13 @@ class UserController extends Controller
     public function edit(User $user)
     {
         return view('users.edit', [
-            'user' => $user
+            'user' => $user,
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
@@ -119,11 +118,12 @@ class UserController extends Controller
                 'string',
                 'email',
                 'max:255',
-                'unique:users'
+                Rule::unique('users')->ignore($user->id),
             ],
             'role' => ['required', 'in:admin,customer'],
             'tax_id' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:255'],
+            'password' => ['nullable', 'string', 'max:255'],
             'company' => ['nullable', 'string', 'max:255'],
             'position' => ['nullable', 'string', 'max:255'],
             'data' => ['nullable', 'array'],
@@ -137,7 +137,13 @@ class UserController extends Controller
             'phone' => $request->phone,
             'company' => $request->company,
             'position' => $request->position,
+            'role' => $request->role,
         ]);
+
+        if ($request->password) {
+            $user->password = bcrypt($request->password);
+            $user->save();
+        }
 
         if ($request->data) {
             $user->data = array_unique(array_merge($user->data, $request->data), SORT_REGULAR);

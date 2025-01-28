@@ -137,7 +137,7 @@
                                 <!-- Authentication Links -->
                                 @auth
                                     <li class="nav-item">
-                                        <a class="nav-link" href="#" role="button" v-pre>
+                                        <a class="nav-link" href="{{ route('users.edit', Auth::id()) }}" v-pre>
                                             {{ Auth::user()->name }} {{ Auth::user()->last_name }}
                                         </a>
                                     </li>

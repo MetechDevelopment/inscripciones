@@ -44,7 +44,6 @@ class User extends Authenticatable
         'created_at',
         'updated_at',
         'advertising',
-        'role',
     ];
 
     /**
