@@ -46,6 +46,7 @@ class Table extends Component
             ->when($this->search, function (Builder $query) {
                 $query->whereHas('user', function (Builder $query) {
                     $query->where('users.name', 'like', "%$this->search%")
+                        ->orWhere('users.last_name', 'like', "%$this->search%")
                         ->orWhere('users.email', 'like', "%$this->search%")
                         ->orWhere('users.company', 'like', "%$this->search%")
                         ->orWhere('users.position', 'like', "%$this->search%");
