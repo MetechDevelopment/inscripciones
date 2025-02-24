@@ -12,7 +12,9 @@ use App\Models\Registration;
 use App\Models\User;
 use App\Notifications\CheckoutCreated;
 use App\Rules\MaxRegistrations;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RegistrationController extends Controller
 {
@@ -21,9 +23,17 @@ class RegistrationController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function show(Product $product)
+    public function show(Request $request, Product $product)
     {
-        $registrations = $product->registrations()->with('user')->whereIn('status', ['paid', 'verified'])->get();
+        $search = $request->q ?? '';
+
+        $registrations = $product->registrations()
+            ->with('user')
+            ->whereIn('status', ['paid', 'verified'])
+            ->whereHas('user', function (Builder $query) use ($search) {
+                $query->where(DB::raw("CONCAT(`name`, ' ', `last_name`)"), 'LIKE', '%'.$search.'%');
+            })
+            ->get();
 
         return new RegistrationCollection($registrations);
     }
