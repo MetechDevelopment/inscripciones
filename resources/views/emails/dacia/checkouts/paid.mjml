@@ -1,6 +1,11 @@
 <mjml>
   <mj-body background-color="#f9f9f9">
     <mj-wrapper background-color="#fff" padding="0">
+      <mj-section padding="30px 0">
+        <mj-column width="500px">
+          <mj-text line-height="24px" font-weight="bold" font-size="24px" color="#000000">Dacia Bigster Experience</mj-text>
+        </mj-column>
+      </mj-section>
       <mj-raw>
         <!-- Image Header -->
       </mj-raw>
@@ -15,9 +20,11 @@
             >Estimad@
             <strong>{{ $checkout->user->full_name }}</strong>
           </mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#000000"><strong>Le damos la bienvenida a {{ $checkout->campaign->name }}</strong>.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#000000"
+            ><strong>Le confirmamos su asistencia al DACIA BIGSTER EXPERIENCE, EL TOUR</strong>. El 19 de marzo a las 12:15 en Gran Teatro Caixa Bank Príncipe Pio. Cta. de San Vicente, 44, Moncloa - Aravaca, 28008 Madrid</mj-text
+          >
 
-          <mj-text line-height="22px" font-size="14px" color="#000000">Aquí tiene sus entradas:</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#000000">Aquí tiene su entrada:</mj-text>
 
           <mj-button
             align="center"
