@@ -20,7 +20,7 @@
             >Estimad@
             <strong>{{ $registration->user->full_name }}</strong>
           </mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#4E2E7C">Sentimos comunicarle que el aforo está completo y <strong>no es posible confirmar su inscripción</strong> al evento con Emilio Duró como ponente.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#4E2E7C">Sentimos comunicarle que el aforo está completo y <strong>no es posible confirmar su asistencia</strong> al evento con Emilio Duró como ponente.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#4E2E7C">No obstante, todavía puede reservar su plaza para descubrir en primicia Dacia Bigster del 19 al 23 de marzo en el Gran Teatro Caixa Bank Principe Pio.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#4E2E7C"> Apúntate en <a href="https://info.dacia.es/bigster-experience">https://info.dacia.es/bigster-experience</a></mj-text>
           <mj-text line-height="22px" font-size="14px" color="#4E2E7C">Si finalmente quedara alguna plaza libre, nos pondremos en contacto con usted.</mj-text>
