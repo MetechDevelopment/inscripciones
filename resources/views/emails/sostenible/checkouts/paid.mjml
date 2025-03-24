@@ -27,7 +27,7 @@
             inner-padding="20px 30px"
             padding="0"
             vertical-align="middle"
-            href="{{ route('tickets.show.registrations', ['checkout'
+            href="{{ route('tickets.show.checkout', ['checkout'
                         => $checkout, 'token' => $checkout->token]) }}"
             >Descargar entrada</mj-button
           >
