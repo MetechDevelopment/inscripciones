@@ -224,6 +224,8 @@ class RegistrationController extends Controller
                     'name' => $import['name'],
                     'last_name' => $import['last_name'],
                     'email' => $import['email'],
+                    'company' => $import['company'] ?? null,
+                    'position' => $import['position'] ?? null,
                 ]);
 
                 $filteredData = [...$import];
