@@ -4,7 +4,7 @@ Su solicitud para asistir a la {{ $checkout->campaign->name }} ha sido registrad
 
 En breve nos pondremos en contacto con usted para confirmar si su solicitud ha sido aceptada.
 
-Le recordamos que el aforo es limitado y por riguroso orden de inscripción.
+Le recordamos que el aforo es limitado.
 
 Atentamente,
 

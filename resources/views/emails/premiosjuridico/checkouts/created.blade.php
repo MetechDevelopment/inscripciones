@@ -166,7 +166,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                                    <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#2a3a4a;">Le recordamos que el aforo es limitado y por riguroso orden de inscripción.</div>
+                                                                    <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#2a3a4a;">Le recordamos que el aforo es limitado.</div>
                                                                 </td>
                                                             </tr>
                                                             <tr>
