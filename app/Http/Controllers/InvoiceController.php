@@ -27,7 +27,7 @@ class InvoiceController extends Controller
             ->whereNull('number')
             ->where('to_bill', true)
             ->whereHas('checkout', function ($q) use ($campaignId) {
-                $q->where('amount', '>', 0);
+                $q->where('amount', '!=', 0);
                 if ($campaignId) {
                     $q->where(function ($q) use ($campaignId) {
                         $q->whereHas('products', function ($q) use ($campaignId) {
