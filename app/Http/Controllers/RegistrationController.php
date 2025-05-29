@@ -229,7 +229,7 @@ class RegistrationController extends Controller
                 ]);
 
                 $filteredData = [...$import];
-                unset($filteredData['name'], $filteredData['last_name'], $filteredData['email'], $filteredData['type']);
+                unset($filteredData['name'], $filteredData['last_name'], $filteredData['email'], $filteredData['type'], $filteredData['company'], $filteredData['position']);
 
                 if ($user) {
                     $product = Product::findOrFail($request->product_id);
