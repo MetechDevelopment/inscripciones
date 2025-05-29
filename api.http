@@ -1,0 +1,75 @@
+@url=inscripciones.expansion.com.test
+
+### login
+POST https://{{url}}/api/v1/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "ruben.silva@expomark.es",
+  "password": "*Med1aS*"
+}
+### Campaign Registrations
+GET https://{{url}}/api/v1/registrations/campaign/9?mode=presencial
+Accept: application/json
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+### Campaign User Registrations
+GET https://{{url}}/api/v1/campaigns/9/user
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "ruben.silva@expomark.es"
+}
+### Campaigns
+GET https://{{url}}/api/v1/campaigns
+Accept: application/json
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+### Product Registrations
+GET https://{{url}}/api/v1/registrations/1?q=Fernando Diaz
+Accept: application/json
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+### Product
+GET https://{{url}}/api/v1/products/104?filter[metadata]=user_id,12145
+
+### Products
+GET https://{{url}}/api/v1/products?campaign_id=6&mode=presencial
+Accept: application/json
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+### Register
+POST https://{{url}}/api/v1/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Rubén",
+  "last_name": "Silva2 Rodríguez",
+  "tax_id": "32323232C",
+  "email": "ruben.silva+1@expomark.es",
+  "phone": "645893229",
+  "company": "Metech",
+  "position": "Desarrollador",
+  "advertising": 1
+}
+### Registration
+POST https://{{url}}/api/v1/registration
+Content-Type: application/json
+Accept: application/json
+
+{
+  "products": [1],
+  "promo": "",
+  "user_id": 1,
+  "metadata": {
+    "Cosa": "Si"
+  }
+}
+### Verify
+POST https://{{url}}/api/v1/verify/669e3cf1bbd5b?campaign_id=28
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.access_token}}
