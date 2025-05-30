@@ -1,83 +1,39 @@
 <mjml>
-    <mj-body background-color="#f9f9f9">
-        <mj-wrapper background-color="#fff" padding="0">
-            <mj-raw>
-                <!-- Image Header -->
-            </mj-raw>
-            <mj-section padding="0">
-                <mj-column>
-                    <mj-image
-                        src="{{ asset('storage/' . $checkout->campaign->image) }}"
-                        alt="{{ $checkout->campaign->name }}"
-                    ></mj-image>
-                </mj-column>
-            </mj-section>
-            <mj-section padding="0 0 30px">
-                <mj-column width="500px">
-                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Estimad@
-                        <strong
-                            >{{ $checkout->user->full_name }}</strong
-                        ></mj-text
-                    >
-                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        ><strong
-                            >¡Bienvenido a la nueva edición de La Noche des Deporte!.</mj-text
-                    >
-                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        ><strong
-                            >
-                            @if(!empty($checkout->registrations[0]->metadata['datosMenores']))
-                            La reserva incluye tu plaza más tu/s acompañante/s:<br>
-                            <strong>{{ $checkout->user->full_name }}</strong><br>
-                            @foreach($checkout->registrations[0]->metadata['datosMenores'] as $minor)
-                                <strong>{{ $minor['nombreMenor'] }}</strong><br>
-                            @endforeach
-                            @endif</mj-text
-                    >
-                    <mj-text
-                        line-height="22px"
-                        font-size="14px"
-                        color="#2a3a4a"
-                    >
-                        Para acceder al evento deberás mostrar este correo electrónico como comprobante de tu reserva. El aforo es muy limitado por lo que se asignarán los asientos en función del orden de llegada al evento.
-                    </mj-text>
-                    <mj-text
-                        line-height="22px"
-                        font-size="14px"
-                        color="#2a3a4a"
-                    >
-                        Para más información entra en la web oficial del evento <a href="https://www.lanochedeldeportemadrid.es/"
-                            >www.lanochedeldeportemadrid.es</a
-                        >
-                    </mj-text>
-                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Gracias,</mj-text
-                    >
-                    <mj-image
-                        width="200px"
-                        align="left"
-                        src="{{ asset('storage/' . $checkout->campaign->partner->image) }}"
-                        href="{{ $checkout->campaign->partner->name }}"
-                    ></mj-image>
-                </mj-column>
-            </mj-section>
-        </mj-wrapper>
-        <mj-raw>
-            <!-- Footer text -->
-        </mj-raw>
-        <mj-section>
-            <mj-column>
-                <mj-text font-size="14px" color="#4a5a6a" align="center"
-                    >© Unidad Editorial {{ now()->year }}</mj-text
-                >
-                <mj-text font-size="14px" color="#4a5a6a" align="center"
-                    >Para cualquier consulta contacte con
-                    <a href="mailto:eventos@marca.com" style="color: blue"
-                        >eventos@marca.com</a
-                    ></mj-text
-                >
-            </mj-column>
-        </mj-section>
-    </mj-body>
+  <mj-body background-color="#f9f9f9">
+    <mj-wrapper background-color="#fff" padding="0">
+      <mj-raw>
+        <!-- Image Header -->
+      </mj-raw>
+      <mj-section padding="0">
+        <mj-column>
+          <mj-image src="{{ asset('storage/' . $checkout->campaign->image) }}" alt="{{ $checkout->campaign->name }}"></mj-image>
+        </mj-column>
+      </mj-section>
+      <mj-section padding="0 0 30px">
+        <mj-column width="500px">
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Estimad@ <strong>{{ $checkout->user->full_name }}</strong></mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><strong>¡Bienvenido a la nueva edición de La Noche des Deporte!</strong>. Te confirmamos que tu inscripción se ha realizado con éxito.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">
+            @if(!empty($checkout->registrations[0]->metadata['datosMenores'])) Te informamos que has inscrito a los siguientes acompañantes menores de edad:<br />
+            @foreach($checkout->registrations[0]->metadata['datosMenores'] as $minor)
+            <strong>{{ $minor['nombreMenor'] }}</strong><br />
+            @endforeach @endif</mj-text
+          >
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"> Para acceder al evento deberás mostrar este correo electrónico como comprobante de tu inscripción.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"> Para más información entra en la web oficial del evento <a href="https://www.lanochedeldeportemadrid.es/">www.lanochedeldeportemadrid.es</a> </mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Gracias,</mj-text>
+          <mj-image width="200px" align="left" src="{{ asset('storage/' . $checkout->campaign->partner->image) }}" href="{{ $checkout->campaign->partner->name }}"></mj-image>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+    <mj-raw>
+      <!-- Footer text -->
+    </mj-raw>
+    <mj-section>
+      <mj-column>
+        <mj-text font-size="14px" color="#4a5a6a" align="center">© Unidad Editorial {{ now()->year }}</mj-text>
+        <mj-text font-size="14px" color="#4a5a6a" align="center">Para cualquier consulta contacte con <a href="mailto:eventos@marca.com" style="color: blue">eventos@marca.com</a></mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
 </mjml>

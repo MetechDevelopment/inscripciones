@@ -1,16 +1,15 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-¡Bienvenido a la nueva edición de La Noche des Deporte!.
+¡Bienvenido a la nueva edición de La Noche des Deporte!. Te confirmamos que tu inscripción se ha realizado con éxito.
 
 @if(!empty($checkout->registrations[0]->metadata['datosMenores']))
-La reserva incluye tu plaza más tu/s acompañante/s:<br>
-{{ $checkout->user->full_name }}
+Te informamos que has inscrito a los siguientes acompañantes menores de edad:<br>
 @foreach($checkout->registrations[0]->metadata['datosMenores'] as $minor)
 {{ $minor['nombreMenor'] }}
 @endforeach
 @endif
 
-Para acceder al evento deberás mostrar este correo electrónico como comprobante de tu reserva. El aforo es muy limitado por lo que se asignarán los asientos en función del orden de llegada al evento.
+Para acceder al evento deberás mostrar este correo electrónico como comprobante de tu inscripción.
 
 Para más información entra en la web oficial del evento https://www.lanochedeldeportemadrid.es/
 
