@@ -36,9 +36,9 @@ class Registrations implements FromArray, WithHeadings
                 'advertising' => $registration->user->advertising ? 'si' : 'no',
             ];
 
-            if (! empty($registration->metadata)) {
-                $metadata = [];
+            $metadata = [];
 
+            if (! empty($registration->metadata)) {
                 foreach ($registration->metadata as $key => $value) {
                     // si $value es un array, se convierte a string, puede ser un array multidimensional
                     if (is_array($value)) {
