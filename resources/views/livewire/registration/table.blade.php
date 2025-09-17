@@ -128,6 +128,33 @@
                         @if ($registration->checkout->invoice && $registration->checkout->invoice->number)
                             factura: {{ $registration->checkout->invoice->number }}
                         @endif
+                        @if (!empty($registration->metadata))
+                            <button type="button" class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#metadataModal">
+                                + datos
+                            </button>
+<div class="modal fade" id="metadataModal" tabindex="-1" aria-labelledby="metadataModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="metadataModalLabel">Otros datos</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+                            @foreach ($registration->metadata as $key => $value)
+                            @if(is_string($value))
+                            <p><strong>{{$key}}</strong>: {{ $value }}</p>
+                            @endif
+                            @endforeach
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+                        @endif
                     </td>
                     <td>
                         <a href="#0" data-toggle="modal" data-target="#actionsModal{{ $index }}">
