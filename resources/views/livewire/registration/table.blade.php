@@ -78,6 +78,7 @@
                 <th>
                     <input type="checkbox" wire:model="selectedAllRegistrations">
                 </th>
+                <th>Tipo</th>
                 <th>Status</th>
                 <th>Fecha Insc./Pago</th>
                 @if ($product->price > 0)
@@ -95,6 +96,9 @@
                 <tr>
                     <td>
                         <input type="checkbox" wire:model="selectedRegistrations" value="{{ $registration->id }}">
+                    </td>
+                    <td>
+                            {{ $registration->type }}
                     </td>
                     <td>
                         <x-badge :value="$registration->status" />
