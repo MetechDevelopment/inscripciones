@@ -165,7 +165,7 @@
                               </tr>
                               <tr>
                                 <td align="left" style="font-size:0;padding:10px 25px;word-break:break-word">
-                                  <div style="color:#2a3a4a;font-family:Ubuntu,Helvetica,Arial,sans-serif;font-size:16px;line-height:22px;text-align:left"><a href="https://convencion-amaef.pages.dev/">www.businessandsportforum.com</a></div>
+                                  <div style="color:#2a3a4a;font-family:Ubuntu,Helvetica,Arial,sans-serif;font-size:16px;line-height:22px;text-align:left"><a href="https://convencion-amaef.pages.dev/">convencion-amaef.pages.dev</a></div>
                                 </td>
                               </tr>
                               <tr>

@@ -2,8 +2,7 @@ Estimad@ {{ $checkout->user->full_name }}
 
 Su solicitud para asistir a {{ $checkout->campaign->name }} ha sido registrada correctamente.
 
-Dado que el aforo del encuentro es limitado, a la mayor brevedad posible le informaremos si ha sido posible, o no,
-tramitar su asistencia.
+Procedemos a tramitar su solicitud y en breve le confirmaremos su inscripción al evento.
 
 Atentamente,
 AMAEF
