@@ -155,7 +155,7 @@
                               </tr>
                               <tr>
                                 <td align="left" style="font-size:0;padding:10px 25px;word-break:break-word">
-                                  <div style="color:#2a3a4a;font-family:Ubuntu,Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;text-align:left"><strong>Le damos la bienvenida a {{ $checkout->campaign->name }}</strong>.</div>
+                                  <div style="color:#2a3a4a;font-family:Ubuntu,Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;text-align:left"><strong>Le damos la bienvenida y le confirmamos la inscripción a {{ $checkout->campaign->name }}</strong>.</div>
                                 </td>
                               </tr>
                               <tr>
@@ -165,7 +165,7 @@
                               </tr>
                               <tr>
                                 <td align="left" style="font-size:0;padding:10px 25px;word-break:break-word">
-                                  <div style="color:#2a3a4a;font-family:Ubuntu,Helvetica,Arial,sans-serif;font-size:16px;line-height:22px;text-align:left"><a href="https://convencion-amaef.pages.dev/">convencion-amaef.pages.dev</a></div>
+                                  <div style="color:#2a3a4a;font-family:Ubuntu,Helvetica,Arial,sans-serif;font-size:16px;line-height:22px;text-align:left"><a href="https://convenciones.amaef.es/">convenciones.amaef.es</a></div>
                                 </td>
                               </tr>
                               <tr>
