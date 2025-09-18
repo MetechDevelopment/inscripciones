@@ -11,14 +11,15 @@
       </mj-section>
       <mj-section padding="0 0 30px">
         <mj-column width="500px">
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Estimad@
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+            >Estimad@
             <strong>{{ $checkout->user->full_name }}</strong>
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Agradecemos su interés en el encuentro:</mj-text>
           <mj-text line-height="30px" font-size="22px" align="center" font-weight="bold" color="#e5b024">{{ $checkout->campaign->name }}</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Dado que el aforo del encuentro es limitado, a la mayor brevedad posible le informaremos si ha sido posible, o no, tramitar su asistencia.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Atentamente,</mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Expansión y MARCA</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">AMAEF</mj-text>
         </mj-column>
       </mj-section>
     </mj-wrapper>
@@ -28,8 +29,9 @@
     <mj-section>
       <mj-column>
         <mj-text font-size="14px" color="#4a5a6a" align="center">© Unidad Editorial {{ now()->year }}</mj-text>
-        <mj-text font-size="14px" color="#4a5a6a" align="center">Para cualquier consulta contacte con
-          <a href="mailto:inscripcioneseventos@unidadeditorial.es" style="color: blue">inscripcioneseventos@unidadeditorial.es</a>
+        <mj-text font-size="14px" color="#4a5a6a" align="center"
+          >Para cualquier consulta contacte con
+          <a href="mailto:convencionamaef@amaef.es" style="color: blue">convencionamaef@amaef.es</a>
         </mj-text>
       </mj-column>
     </mj-section>

@@ -6,6 +6,6 @@ Dado que el aforo del encuentro es limitado, a la mayor brevedad posible le info
 tramitar su asistencia.
 
 Atentamente,
-Expansión y MARCA
+AMAEF
 
-Más información: inscripcioneseventos@unidadeditorial.es
+Más información: convencionamaef@amaef.es
