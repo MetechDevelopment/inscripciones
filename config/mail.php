@@ -226,6 +226,21 @@ return [
             ],
         ],
 
+        'smtp_amaef' => [
+            'transport' => 'smtp',
+            'host' => env('MAIL_AMAEF_HOST', 'smtp.mailgun.org'),
+            'port' => env('MAIL_AMAEF_PORT', 587),
+            'encryption' => env('MAIL_AMAEF_ENCRYPTION', 'tls'),
+            'username' => env('MAIL_AMAEF_USERNAME'),
+            'password' => env('MAIL_AMAEF_PASSWORD'),
+            'timeout' => null,
+            'auth_mode' => null,
+            'from' => [
+                'address' => env('MAIL_AMAEF_FROM_ADDRESS'),
+                'name' => env('MAIL_AMAEF_FROM_NAME'),
+            ],
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],
