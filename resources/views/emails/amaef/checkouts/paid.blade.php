@@ -173,7 +173,7 @@
                                   <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%">
                                     <tbody>
                                       <tr>
-                                        <td align="center" bgcolor="#ffffff" role="presentation" style="border:1px solid #e5b024;border-radius:3px;cursor:auto;mso-padding-alt:10px 25px;background:#fff" valign="middle"> <a href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}" style="background:#fff;color:#e5b024;display:inline-block;font-family:Ubuntu,Helvetica,Arial,sans-serif;font-size:13px;font-weight:400;line-height:120%;margin:0;padding:10px 25px;text-decoration:none;text-transform:none;mso-padding-alt:0;border-radius:3px" target="_blank"> Incluir en mi calendario </a> </td>
+                                        <td align="center" bgcolor="#ffffff" role="presentation" style="border:1px solid #002060;border-radius:3px;cursor:auto;mso-padding-alt:10px 25px;background:#fff" valign="middle"> <a href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}" style="background:#fff;color:#002060;display:inline-block;font-family:Ubuntu,Helvetica,Arial,sans-serif;font-size:13px;font-weight:400;line-height:120%;margin:0;padding:10px 25px;text-decoration:none;text-transform:none;mso-padding-alt:0;border-radius:3px" target="_blank"> Incluir en mi calendario </a> </td>
                                       </tr>
                                     </tbody>
                                   </table>
