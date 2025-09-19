@@ -93,7 +93,7 @@
         </thead>
         <tbody>
             @foreach ($registrations as $index => $registration)
-                <tr>
+                <tr wire:key="{{ $registration->id }}">
                     <td>
                         <input type="checkbox" wire:model="selectedRegistrations" value="{{ $registration->id }}">
                     </td>
