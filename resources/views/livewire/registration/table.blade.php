@@ -132,7 +132,7 @@
                         @if ($registration->checkout->invoice && $registration->checkout->invoice->number)
                         factura: {{ $registration->checkout->invoice->number }}</br>
                             @endif
-                            @if (!empty($registration->metadata))
+                            @if (!empty($registration->metadata) && is_array($registration->metadata))
                             <button type="button" class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#metadataModal">
                             + datos
                             </button>
@@ -146,13 +146,11 @@
                             </button>
                             </div>
                             <div class="modal-body">
-                            @if (is_array($registration->metadata))
                             @foreach ($registration->metadata as $key => $value)
                             @if(is_string($value))
                             <p><strong>{{ucfirst($key)}}</strong>: {{$value}}</p>
                         @endif
                         @endforeach
-                        @endif
                         </div>
                         <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
