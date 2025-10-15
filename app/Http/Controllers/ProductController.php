@@ -47,8 +47,7 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'product_id' => 'required_without:order|string|max:255',
-            'order' => 'required_without:product_id|string|max:255',
+            'product_id' => 'nullable|string|max:255',
             'name' => 'required|string|max:255',
             'url' => 'required|active_url',
             'description' => 'nullable',
@@ -90,9 +89,11 @@ class ProductController extends Controller
      */
     public function edit(Product $product)
     {
+        $campaigns = Campaign::orderBy('name')->get();
+
         return view('products.edit', [
             'product' => $product,
-            'campaigns' => Campaign::orderBy('name')->get(),
+            'campaigns' => $campaigns,
         ]);
     }
 
@@ -104,8 +105,7 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $request->validate([
-            'product_id' => 'required_without:order|string|max:255',
-            'order' => 'required_without:product_id|string|max:255',
+            'product_id' => 'nullable|string|max:255',
             'name' => 'required|string|max:255',
             'url' => 'required|active_url',
             'description' => 'nullable',

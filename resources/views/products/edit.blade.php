@@ -15,7 +15,7 @@
                 <div class="form-row mb-4">
                 <div class="col-1">
                 <label for="name">Id.</label>
-                    <input type="text" id="product_id" name="product_id" readonly="readonly" required
+                    <input type="text" id="product_id" name="product_id" readonly="readonly"
                         class="text-right form-control form-control-lg {{ $errors->has('product_id') ? 'is-invalid' : '' }}"
                         value="{{ $product->product_id }}">
                 </div>
@@ -29,7 +29,7 @@
                     @endif
                 </div>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="url">Url</label>
                     <small id="urlHelp" class="form-text text-muted">Url de la web del producto</small>
@@ -58,8 +58,8 @@
                         <select class="form-control form-control-lg" id="campaign_id"
                             name="campaign_id">
                             @foreach($campaigns as $campaign)
-                                <option value={{ $campaign->id }}
-                                    {{ $campaign->id == $campaign->campaign_id ? 'selected' : '' }}>
+                                <option value="{{ $campaign->id }}"
+                                    {{ $campaign->id == $product->campaign_id ? 'selected' : '' }}>
                                     {{ $campaign->name }}</option>
                             @endforeach
                         </select>
