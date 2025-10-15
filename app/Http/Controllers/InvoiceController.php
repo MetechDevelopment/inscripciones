@@ -57,6 +57,9 @@ class InvoiceController extends Controller
             ->get();
 
         $campaigns = Campaign::whereIn('partner_id', self::PARTNERS_UE)
+            ->whereHas('products', function ($q) {
+                $q->where('price', '>', 0);
+            })
             ->orderBy('created_at', 'DESC')
             ->get();
 
