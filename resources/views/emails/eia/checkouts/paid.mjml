@@ -19,14 +19,14 @@
 
           <mj-text>Aquí tiene sus entradas:</mj-text>
 
-          <mj-button align="center" background-color="#d62e58" color="#fff" font-size="16px" inner-padding="20px 30px" padding="0" vertical-align="middle" href="{{ route('tickets.show.registrations', ['checkout'
+          <mj-button align="center" background-color="#021025" color="#fff" font-size="16px" inner-padding="20px 30px" padding="0" vertical-align="middle" href="{{ route('tickets.show.registrations', ['checkout'
                         => $checkout, 'token' => $checkout->token]) }}">Descargar entrada</mj-button>
 
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">A través del siguiente enlace podrá acceder a toda la
             información relativa al evento:</mj-text>
 
           <mj-text line-height="22px" font-size="16px" color="#2a3a4a"><a href="https://www.iaexpansion.com/">www.iaexpansion.com</a></mj-text>
-          <mj-button href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}" border="1px solid #d62e58" background-color="#fff" color="#d62e58" align="left">
+          <mj-button href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}" border="1px solid #021025" background-color="#fff" color="#021025" align="left">
             Incluir en mi calendario
           </mj-button>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Atentamente,</mj-text>
