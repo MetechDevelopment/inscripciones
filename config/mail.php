@@ -181,6 +181,21 @@ return [
             ],
         ],
 
+        'smtp_dm' => [
+            'transport' => 'smtp',
+            'host' => env('MAIL_DM_HOST', 'smtp.mailgun.org'),
+            'port' => env('MAIL_DM_PORT', 587),
+            'encryption' => env('MAIL_DM_ENCRYPTION', 'tls'),
+            'username' => env('MAIL_DM_USERNAME'),
+            'password' => env('MAIL_DM_PASSWORD'),
+            'timeout' => null,
+            'auth_mode' => null,
+            'from' => [
+                'address' => env('MAIL_DM_FROM_ADDRESS'),
+                'name' => env('MAIL_DM_FROM_NAME'),
+            ],
+        ],
+
         'smtp_gmp' => [
             'transport' => 'smtp',
             'host' => env('MAIL_GMP_HOST', 'smtp.mailgun.org'),
