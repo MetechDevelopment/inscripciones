@@ -1,0 +1,50 @@
+<mjml>
+  <mj-head>
+    <mj-title>FUTURE MAKERS</mj-title>
+    <mj-preview>FUTURE MAKERS</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Verdana, Helvetica, Arial, sans-serif"></mj-all>
+      <mj-text color="#000000" font-size="16px" align="left" letter-spacing=".5px" line-height="24px" font-family="Roboto, Helvetica, Arial, sans-serif"></mj-text>
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f4f4f4">
+    <mj-wrapper background-color="#0FEF4C" padding="0">
+      <mj-raw>
+        <!-- Image Header -->
+      </mj-raw>
+      <mj-section padding="0">
+        <mj-column>
+          <mj-image src="{{ asset('storage/' . $registration->campaign->image) }}" alt="{{ $registration->campaign->name }}"></mj-image>
+        </mj-column>
+      </mj-section>
+      <mj-section padding="0 0 30px">
+        <mj-column width="500px">
+          <mj-text line-height="22px" font-size="14px" color="#000000">Estimad@
+            <strong>{{ $registration->user->full_name }}</strong>
+          </mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#000000">Sentimos comunicarle que el aforo está completo y
+            <strong>no es posible confirmar su inscripción</strong>.
+          </mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#000000">Si finalmente quedara alguna plaza libre, nos pondremos
+            en contacto con usted.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#000000">Muchas gracias por su interés.
+          </mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#000000">Un cordial saludo,</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#000000">EL MUNDO</mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+    <mj-raw>
+      <!-- Footer text -->
+    </mj-raw>
+    <mj-section>
+      <mj-column>
+        <mj-text font-size="14px" color="#000000" align="center">© Unidad Editorial {{ now()->year }}</mj-text>
+        <mj-text font-size="14px" color="#000000" align="center">
+          Para cualquier consulta contacte con
+          <a href="mailto:inscripcioneseventos@unidadeditorial.es" style="color: blue">attcliente@unidadeditorial.es</a>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
