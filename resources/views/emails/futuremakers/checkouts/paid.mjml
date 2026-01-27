@@ -80,7 +80,7 @@
       <mj-section css-class="body-section" padding-bottom="0">
         <mj-column width="100%">
           <mj-text> Esperamos que disfrutes del evento, </mj-text>
-          <mj-text> <strong>El Mundo</strong></mj-text>
+          <mj-text> <strong>EL MUNDO</strong></mj-text>
         </mj-column>
       </mj-section>
       <mj-section background-color="#0FEF4C">

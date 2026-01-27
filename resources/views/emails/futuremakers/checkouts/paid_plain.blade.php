@@ -18,6 +18,6 @@ Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->pro
 
 Esperamos que disfrutes del evento,
 
-El Mundo
+EL MUNDO
 
 Más información: attcliente@unidadeditorial.es

@@ -30,7 +30,7 @@
           <mj-text line-height="22px" font-size="14px" color="#000000">Muchas gracias por su interés.
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#000000">Un cordial saludo,</mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#000000">El Mundo</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#000000">EL MUNDO</mj-text>
         </mj-column>
       </mj-section>
     </mj-wrapper>
