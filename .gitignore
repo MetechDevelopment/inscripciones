@@ -24,4 +24,5 @@ npm-debug.log
 yarn-error.log
 .DS_Store
 .php-cs-fixer.cache
+.vscode
 tags
