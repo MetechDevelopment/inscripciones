@@ -9,4 +9,4 @@ Muchas gracias por su interés.
 Un cordial saludo,
 EL MUNDO
 
-Más información: attcliente@unidadeditorial.es
+Más información: clientes@elclub.es

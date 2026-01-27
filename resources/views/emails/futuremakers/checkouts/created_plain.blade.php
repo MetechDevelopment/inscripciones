@@ -7,4 +7,4 @@ Gracias por registrarse. En breve nos pondremos en contacto con usted para confi
 Atentamente,
 EL MUNDO
 
-Más información: attcliente@unidadeditorial.es
+Más información: clientes@elclub.es

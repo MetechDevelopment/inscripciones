@@ -20,4 +20,4 @@ Esperamos que disfrutes del evento,
 
 EL MUNDO
 
-Más información: attcliente@unidadeditorial.es
+Más información: clientes@elclub.es

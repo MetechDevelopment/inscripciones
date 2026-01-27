@@ -37,7 +37,7 @@
       <mj-column>
         <mj-text font-size="14px" color="#000000" align="center">© Unidad Editorial {{ now()->year }}</mj-text>
         <mj-text font-size="14px" color="#000000" align="center">Para cualquier consulta contacte con
-          <a href="mailto:inscripcioneseventos@unidadeditorial.es" style="color: blue">attcliente@unidadeditorial.es</a>
+          <a href="mailto:clientes@elclub.es" style="color: blue">clientes@elclub.es</a>
         </mj-text>
       </mj-column>
     </mj-section>
