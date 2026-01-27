@@ -18,6 +18,6 @@ Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->pro
 
 Esperamos que disfrutes del evento,
 
-El Mundo y Yo Dona
+El Mundo
 
 Más información: attcliente@unidadeditorial.es

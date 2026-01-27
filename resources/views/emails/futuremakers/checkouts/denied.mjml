@@ -1,4 +1,12 @@
 <mjml>
+  <mj-head>
+    <mj-title>FUTURE MAKERS</mj-title>
+    <mj-preview>FUTURE MAKERS</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Verdana, Helvetica, Arial, sans-serif"></mj-all>
+      <mj-text color="#000000" font-size="16px" align="left" letter-spacing=".5px" line-height="24px" font-family="Roboto, Helvetica, Arial, sans-serif"></mj-text>
+    </mj-attributes>
+  </mj-head>
   <mj-body background-color="#f4f4f4">
     <mj-wrapper background-color="#0FEF4C" padding="0">
       <mj-raw>

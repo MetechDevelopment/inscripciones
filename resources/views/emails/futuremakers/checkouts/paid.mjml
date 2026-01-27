@@ -1,11 +1,10 @@
 <mjml>
   <mj-head>
-    <mj-title>Future Makers</mj-title>
-    <mj-preview>Future Makers</mj-preview>
+    <mj-title>FUTURE MAKERS</mj-title>
+    <mj-preview>FUTURE MAKERS</mj-preview>
     <mj-attributes>
-      <mj-font name="Roboto" href="https://fonts.googleapis.com/css?family=Roboto" />
-      <mj-all font-family="Roboto, Helvetica, Arial, sans-serif"></mj-all>
-      <mj-text color="#282828" font-size="16px" align="left" letter-spacing=".5px" line-height="24px" font-family="Roboto, Helvetica, Arial, sans-serif"></mj-text>
+      <mj-all font-family="Verdana, Helvetica, Arial, sans-serif"></mj-all>
+      <mj-text color="#000000" font-size="16px" align="left" letter-spacing=".5px" line-height="24px" font-family="Roboto, Helvetica, Arial, sans-serif"></mj-text>
     </mj-attributes>
 
     <mj-style inline="inline"> .text-link { color: #5e6ebf } </mj-style>
@@ -25,11 +24,6 @@
     <mj-wrapper padding-top="0" padding-bottom="0" css-class="all-shadow">
       <mj-section background-color="#0FEF4C" padding="0" css-class="all-shadow">
         <mj-column width="100%">
-          <mj-image src="https://emailing.eventosue.com/2022/11/eventosue/tdm/img/elmundo.png" width="200px" alt="El Mundo" padding="0" />
-        </mj-column>
-      </mj-section>
-      <mj-section background-color="#0FEF4C" padding="0" css-class="all-shadow">
-        <mj-column width="100%">
           <mj-image src="{{ asset('storage/' . $checkout->campaign->image) }}" alt="{{ $checkout->campaign->name }}"></mj-image>
         </mj-column>
       </mj-section>
@@ -38,7 +32,7 @@
         <mj-column width="100%">
           <mj-text>Estimad@ {{ $checkout->user->full_name }}:</mj-text>
           <mj-text>
-            <strong>Te damos la bienvenida a Future Makers.</strong>
+            <strong>Te damos la bienvenida a FUTURE MAKERS.</strong>
           </mj-text>
           <mj-text> Aquí tienes tu entrada:</mj-text>
         </mj-column>
@@ -86,7 +80,7 @@
       <mj-section css-class="body-section" padding-bottom="0">
         <mj-column width="100%">
           <mj-text> Esperamos que disfrutes del evento, </mj-text>
-          <mj-text> <strong>El Mundo</strong> y <strong>Yo Dona</strong> </mj-text>
+          <mj-text> <strong>El Mundo</strong></mj-text>
         </mj-column>
       </mj-section>
       <mj-section background-color="#0FEF4C">
