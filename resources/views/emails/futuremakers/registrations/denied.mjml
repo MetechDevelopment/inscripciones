@@ -17,7 +17,7 @@
           <mj-image src="{{ asset('storage/' . $registration->campaign->image) }}" alt="{{ $registration->campaign->name }}"></mj-image>
         </mj-column>
       </mj-section>
-      <mj-section padding="0 0 30px">
+      <mj-section padding="0 0 30px" background-color="#ffffff">
         <mj-column width="500px">
           <mj-text line-height="22px" font-size="14px" color="#000000">Estimad@
             <strong>{{ $registration->user->full_name }}</strong>

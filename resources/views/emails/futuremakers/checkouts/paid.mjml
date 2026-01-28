@@ -10,7 +10,9 @@
     <mj-style inline="inline"> .text-link { color: #5e6ebf } </mj-style>
     <mj-style inline="inline"> .footer-link { color: #888888 } </mj-style>
     <mj-style inline="inline">
-      .all-shadow { -webkit-box-shadow: 1px 4px 11px 0px rgba(0, 0, 0, 0.15); -moz-box-shadow: 1px 4px 11px 0px rgba(0, 0, 0, 0.15); } .body-section { padding-right: 12px; padding-left: 12px; background-color: #0FEF4C; } .redes-sociales {
+      .all-shadow { -webkit-box-shadow: 1px 4px 11px 0px rgba(0, 0, 0, 0.15); -moz-box-shadow: 1px 4px 11px 0px rgba(0, 0, 0, 0.15); }
+      .body-section { padding-right: 12px; padding-left: 12px; background-color: #0FEF4C; }
+      .redes-sociales {
       background-color: #0FEF4C; padding: 20px 50px 20px; padding-top: 0; }
     </mj-style>
   </mj-head>
@@ -21,14 +23,14 @@
     Esto es buena praxis.
 -->
   <mj-body background-color="#f4f4f4" width="600px">
-    <mj-wrapper padding-top="0" padding-bottom="0" css-class="all-shadow">
-      <mj-section background-color="#0FEF4C" padding="0" css-class="all-shadow">
-        <mj-column width="100%">
+    <mj-wrapper padding="0" css-class="all-shadow">
+      <mj-section background-color="#0FEF4C" padding="0">
+        <mj-column width="100%" padding="0">
           <mj-image src="{{ asset('storage/' . $checkout->campaign->image) }}" alt="{{ $checkout->campaign->name }}"></mj-image>
         </mj-column>
       </mj-section>
 
-      <mj-section css-class="body-section" padding-bottom="10px">
+      <mj-section background-color="#ffffff" css-class="body-section" padding-bottom="10px">
         <mj-column width="100%">
           <mj-text>Estimad@ {{ $checkout->user->full_name }}:</mj-text>
           <mj-text>
@@ -38,7 +40,7 @@
         </mj-column>
       </mj-section>
 
-      <mj-section css-class="body-section" padding-bottom="10px">
+      <mj-section background-color="#ffffff" css-class="body-section" padding-bottom="10px">
         <mj-column width="100%">
           <mj-button
             align="center"
@@ -55,21 +57,19 @@
         </mj-column>
       </mj-section>
 
-      <mj-section css-class="body-section">
+      <mj-section background-color="#ffffff" css-class="body-section">
         <mj-column width="100%">
           <mj-text> Te has inscrito a las siguientes actividades: </mj-text>
           <mj-text>
             @foreach($checkout->products as $product)
-            <span style="color: #000000">{{ $product->start_date->format("H:i") }}h</span>
-            <strong>{{ $product->name }}</strong>
-            <hr />
+            <span style="color: #000000">{{ $product->start_date->format("H:i") }}h</span> <strong>{{ $product->name }}</strong><br>
             @endforeach
           </mj-text>
         </mj-column>
       </mj-section>
 
       <!-- Btn -->
-      <mj-section background-color="#0FEF4C" background-repeat="repeat" text-align="center">
+      <mj-section background-color="#ffffff" background-repeat="repeat" text-align="center">
         <mj-column width="100%">
           <mj-button align="center" background-color="#000000" color="#ffffff" font-size="16px" inner-padding="20px 30px" padding="0" vertical-align="middle" href="{{ route('calendar.show', ['product' => $checkout->products[0]]) }}"
             >Incluir en mi calendario</mj-button
@@ -77,13 +77,13 @@
         </mj-column>
       </mj-section>
 
-      <mj-section css-class="body-section" padding-bottom="0">
+      <mj-section background-color="#ffffff" css-class="body-section" padding-bottom="0">
         <mj-column width="100%">
           <mj-text> Esperamos que disfrutes del evento, </mj-text>
           <mj-text> <strong>EL MUNDO</strong></mj-text>
         </mj-column>
       </mj-section>
-      <mj-section background-color="#0FEF4C">
+      <mj-section background-color="#ffffff">
         <mj-column>
           <mj-text color="#000000" padding="0px" font-size="13px" align="center">
             Imprescindible confirmación por parte de la organización
