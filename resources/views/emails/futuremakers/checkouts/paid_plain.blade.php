@@ -1,4 +1,4 @@
-Estimad@ {{ $checkout->user->full_name }}
+Hola {{ $checkout->user->full_name }}
 
 Te damos la bienvenida a {{ $checkout->campaign->name }}.
 

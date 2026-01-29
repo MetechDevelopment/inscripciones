@@ -32,7 +32,7 @@
 
       <mj-section background-color="#ffffff" css-class="body-section" padding-bottom="10px">
         <mj-column width="100%">
-          <mj-text>Estimad@ {{ $checkout->user->full_name }}:</mj-text>
+          <mj-text>Hola {{ $checkout->user->full_name }}:</mj-text>
           <mj-text>
             <strong>Te damos la bienvenida a FUTURE MAKERS.</strong>
           </mj-text>

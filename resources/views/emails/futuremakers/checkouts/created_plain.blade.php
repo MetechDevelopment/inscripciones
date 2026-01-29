@@ -1,8 +1,8 @@
-Estimad@ {{ $checkout->user->full_name }}
+Hola {{ $checkout->user->full_name }}
 
-Su solicitud para asistir a FUTURE MAKERS ha sido registrada correctamente.
+Tu solicitud para asistir a FUTURE MAKERS ha sido registrada correctamente.
 
-Gracias por registrarse. En breve nos pondremos en contacto con usted para confirmar su plaza y ofrecerle más detalles.
+Gracias por registrarte. En breve nos pondremos en contacto para confirmar tu plaza.
 
 Atentamente,
 EL MUNDO

@@ -19,15 +19,15 @@
       </mj-section>
       <mj-section padding="0 0 30px" background-color="#ffffff">
         <mj-column width="500px">
-          <mj-text line-height="22px" font-size="14px" color="#000000">Estimad@
+          <mj-text line-height="22px" font-size="14px" color="#000000">Hola
             <strong>{{ $registration->user->full_name }}</strong>
           </mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#000000">Sentimos comunicarle que el aforo está completo y
-            <strong>no es posible confirmar su inscripción</strong>.
+          <mj-text line-height="22px" font-size="14px" color="#000000">Sentimos comunicarte que el aforo está completo y
+            <strong>no es posible confirmar tu inscripción</strong>.
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#000000">Si finalmente quedara alguna plaza libre, nos pondremos
-            en contacto con usted.</mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#000000">Muchas gracias por su interés.
+            en contacto contigo.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#000000">Muchas gracias por tu interés.
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#000000">Un cordial saludo,</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#000000">EL MUNDO</mj-text>
@@ -41,7 +41,7 @@
       <mj-column>
         <mj-text font-size="14px" color="#000000" align="center">© Unidad Editorial {{ now()->year }}</mj-text>
         <mj-text font-size="14px" color="#000000" align="center">
-          Para cualquier consulta contacte con
+          Para cualquier consulta contacta con
           <a href="mailto:clientes@elclub.es" style="color: blue">clientes@elclub.es</a>
         </mj-text>
       </mj-column>

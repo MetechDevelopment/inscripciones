@@ -1,4 +1,4 @@
-Estimad@ {{ $checkout->user->full_name }}
+Hola {{ $checkout->user->full_name }}
 
 Sentimos comunicarle que el aforo está completo y no es posible confirmar su inscripción.
 
