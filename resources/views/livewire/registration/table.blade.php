@@ -133,10 +133,10 @@
                         factura: {{ $registration->checkout->invoice->number }}</br>
                             @endif
                             @if (!empty($registration->metadata) && is_array($registration->metadata))
-                            <button type="button" class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#metadataModal">
+    <button type="button" class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#metadataModal{{$registration->id}}">
                             + datos
                             </button>
-                            <div class="modal fade" id="metadataModal" tabindex="-1" aria-labelledby="metadataModalLabel" aria-hidden="true">
+                            <div class="modal fade" id="metadataModal{{ $registration->id }}" tabindex="-1" aria-labelledby="metadataModalLabel" aria-hidden="true">
                             <div class="modal-dialog">
                             <div class="modal-content">
                             <div class="modal-header">
