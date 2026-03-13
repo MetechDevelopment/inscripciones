@@ -26,3 +26,6 @@ yarn-error.log
 .php-cs-fixer.cache
 .vscode
 tags
+.phpunit.cache
+storage/debugbar/
+storage/rector/
