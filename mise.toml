@@ -1,0 +1,22 @@
+[tools]
+php = "8.4"
+node = "22"
+
+[tasks.start]
+description = "Inicia el entorno de desarrollo"
+run = """
+dev up
+"""
+
+[tasks.stop]
+description = "Apaga el entorno de desarrollo"
+run = """
+dev down
+"""
+
+[tasks.restart]
+description = "Hard reset del entorno"
+run = """
+dev down
+dev up
+"""
