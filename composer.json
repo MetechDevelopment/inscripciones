@@ -9,7 +9,7 @@
   "license": "MIT",
   "require": {
     "php": "^8.2",
-    "avaibooksports/omnipay-redsys": "^3.1",
+    "avaibooksports/omnipay-redsys": "^0.1",
     "guzzlehttp/guzzle": "^7.2",
     "iben12/laravel-statable": "^1.5",
     "laravel/framework": "^10.0",

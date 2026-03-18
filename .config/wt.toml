@@ -1,0 +1,14 @@
+[post-switch]
+opencode = """
+opencode run "/preflight"
+"""
+composer = """
+composer install
+"""
+
+[pre-merge]
+fix = "composer fix"
+test = "composer test"
+opencode = """
+opencode run "/ship"
+"""
