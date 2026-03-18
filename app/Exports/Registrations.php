@@ -38,7 +38,7 @@ class Registrations implements FromArray, WithHeadings
 
             $metadata = [];
 
-            if (! empty($registration->metadata)) {
+            if (is_array($registration->metadata) && ! empty($registration->metadata)) {
                 foreach ($registration->metadata as $key => $value) {
                     // si $value es un array, se convierte a string, puede ser un array multidimensional
                     if (is_array($value)) {
@@ -70,7 +70,7 @@ class Registrations implements FromArray, WithHeadings
     {
         $moreHeaders = [];
         foreach ($this->registrations as $registration) {
-            if (! empty($registration->metadata)) {
+            if (is_array($registration->metadata) && ! empty($registration->metadata)) {
                 $metadata = $registration->metadata;
                 unset($metadata['name'], $metadata['email'], $metadata['phone'], $metadata['company'], $metadata['position'], $metadata['last_name']);
 
