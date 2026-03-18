@@ -85,11 +85,11 @@
                             {{ __($registration->status) }}
                         </td>
                     @endif
-                    <td>{{ !empty($registration->checkout->paid_at)
-                        ? $registration->checkout->paid_at->format('d-m-Y
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          H:i')
-                        : $registration->created_at->format('d-m-Y
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          H:i') }}
+                    <td>
+{{ $registration->created_at->format('d-m-Y H:i') }}<br>
+{{ !empty($registration->checkout->paid_at)
+                        ? $registration->checkout->paid_at->format('d-m-Y H:i')
+                            : ''  }}
                     </td>
                     <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}</td>
                     <td>{{ $registration->user->full_name }}</td>

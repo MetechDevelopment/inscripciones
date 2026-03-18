@@ -104,9 +104,10 @@
                         <x-badge :value="$registration->status" />
                         </td>
                         <td>
-                        {{ !empty($registration->checkout->paid_at)
-                        ? $registration->checkout->paid_at->translatedFormat('d M Y H:i')
-                        : $registration->created_at->translatedFormat('d M Y H:i') }}
+{{ $registration->created_at->translatedFormat('d M Y H:i') }}<br>
+{{ !empty($registration->checkout->paid_at)
+    ? $registration->checkout->paid_at->translatedFormat('d M Y H:i')
+                            : ''  }}
                         </td>
                         @if ($product->price > 0)
                         <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount / $registration->checkout->registrations->count() . '€' : '' }}
