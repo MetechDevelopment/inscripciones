@@ -15,6 +15,18 @@ class RegistrationResource extends JsonResource
     public function toArray($request)
     {
         $metadata = $this->metadata;
+
+        if (is_string($metadata)) {
+            $decodedMetadata = json_decode($metadata, true);
+            $metadata = json_last_error() === JSON_ERROR_NONE && is_array($decodedMetadata)
+                ? $decodedMetadata
+                : [];
+        }
+
+        if (! is_array($metadata)) {
+            $metadata = [];
+        }
+
         unset($metadata['promo'], $metadata['products'], $metadata['user_id']);
 
         return [
