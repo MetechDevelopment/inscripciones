@@ -21,14 +21,14 @@ Route::prefix('v1')->group(function () {
     Route::get('/products/{product}', 'App\Http\Controllers\Api\ProductController@show');
 
     // Específico de Productos sin AUTH
-    Route::get('/iii-foro/streaming-noauth', 'App\Http\Controllers\Api\IIIForoController@streamingNoAuth');
-    Route::get('/etm', 'App\Http\Controllers\Api\EtmController@index');
-    Route::get('/iii-congreso-telva', 'App\Http\Controllers\Api\IIICongresoTelvaController@index');
+    // Route::get('/iii-foro/streaming-noauth', 'App\Http\Controllers\Api\IIIForoController@streamingNoAuth');
+    // Route::get('/etm', 'App\Http\Controllers\Api\EtmController@index');
+    // Route::get('/iii-congreso-telva', 'App\Http\Controllers\Api\IIICongresoTelvaController@index');
 
     Route::get('/campaigns/{campaign}/user', 'App\Http\Controllers\Api\CampaignController@user');
 
     // Necesita AUTH
-    Route::middleware(['auth:sanctum', 'auth.api'])->group(function () {
+    Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/logout', 'App\Http\Controllers\Api\AuthController@logout');
 
         Route::middleware([EnsureRoleIsValid::class])->group(function () {
@@ -41,9 +41,9 @@ Route::prefix('v1')->group(function () {
         });
 
         // Específico de Productos
-        Route::get('/iii-foro/streaming', 'App\Http\Controllers\Api\IIIForoController@streaming');
-        Route::get('/jornadacf/streaming', 'App\Http\Controllers\Api\JornadaCfController@streaming');
-        Route::get('/ii-congreso/streaming', 'App\Http\Controllers\Api\IICongresoController@streaming');
-        Route::get('/i-mbf/streaming', 'App\Http\Controllers\Api\ImbfController@streaming');
+        // Route::get('/iii-foro/streaming', 'App\Http\Controllers\Api\IIIForoController@streaming');
+        // Route::get('/jornadacf/streaming', 'App\Http\Controllers\Api\JornadaCfController@streaming');
+        // Route::get('/ii-congreso/streaming', 'App\Http\Controllers\Api\IICongresoController@streaming');
+        // Route::get('/i-mbf/streaming', 'App\Http\Controllers\Api\ImbfController@streaming');
     });
 });

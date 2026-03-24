@@ -16,7 +16,7 @@ class EnsureRoleIsValid
      */
     public function handle(Request $request, Closure $next)
     {
-        if ($request->user()->role !== 'admin' && $request->user()->role !== 'superadmin') {
+        if ($request->user()->role !== 'admin' && $request->user()->role !== 'superadmin' && $request->user()->role !== 'staff') {
             return abort(401, 'Unauthorized Mother fucker');
         }
 
