@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\EnsureRoleIsValid;
 
@@ -29,7 +28,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/campaigns/{campaign}/user', 'App\Http\Controllers\Api\CampaignController@user');
 
     // Necesita AUTH
-    Route::middleware(['auth:sanctum'])->group(function () {
+    Route::middleware(['auth:sanctum', 'auth.api'])->group(function () {
         Route::post('/logout', 'App\Http\Controllers\Api\AuthController@logout');
 
         Route::middleware([EnsureRoleIsValid::class])->group(function () {
