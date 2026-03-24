@@ -38,6 +38,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/registrations/{product}', 'App\Http\Controllers\Api\RegistrationController@show');
             Route::get('/registrations/campaign/{campaign}', 'App\Http\Controllers\Api\RegistrationController@campaign');
             Route::post('/verify/{uniqueId}', 'App\Http\Controllers\Api\VerificationController@update');
+            Route::post('/trackit/registration', 'App\Http\Controllers\Api\TrackitRegistrationController@store');
         });
 
         // Específico de Productos

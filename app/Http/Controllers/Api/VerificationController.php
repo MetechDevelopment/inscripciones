@@ -43,7 +43,9 @@ class VerificationController extends Controller
             $this->verifyProductRegistration($registration, $guardAgainstAlreadyVerified);
         }
 
-        $this->verifyCheckout($checkout);
+        if ($checkout) {
+            $this->verifyCheckout($checkout);
+        }
 
         return new RegistrationResource($registration);
     }
