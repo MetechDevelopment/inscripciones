@@ -28,7 +28,7 @@ class VerificationController extends Controller
         try {
             $registration = $this->getFirstRegistration($request, $uniqueId, $checkout);
         } catch (\Throwable $th) {
-            abort(403, 'Registro no existente: '.$th->getMessage());
+            abort(422, 'Registro no existente: ' . $th->getMessage());
         }
 
         if (! $checkout) {
@@ -87,7 +87,7 @@ class VerificationController extends Controller
             try {
                 $registration->guardAgainstAlreadyVerifiedRegistration();
             } catch (\Throwable $th) {
-                abort(403, $th->getMessage());
+                abort(422, $th->getMessage());
             }
         }
 
@@ -101,7 +101,7 @@ class VerificationController extends Controller
             try {
                 $checkout->guardAgainstAlreadyVerified();
             } catch (\Throwable $th) {
-                abort(403, $th->getMessage());
+                abort(422, $th->getMessage());
             }
         }
 

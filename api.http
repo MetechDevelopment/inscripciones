@@ -17,14 +17,14 @@ Accept: application/json
 
 ### Campaign Registrations
 
-GET https://{{url}}/api/v1/registrations/campaign/9?mode=presencial HTTP/1.1
+GET https://{{url}}/api/v1/registrations/campaign/35?mode=presencial HTTP/1.1
 Accept: application/json
 Authorization: Bearer {{login.response.body.$.access_token}}
 
 
 ### Campaign User Registrations
 
-GET https://{{url}}/api/v1/campaigns/9/user HTTP/1.1
+GET https://{{url}}/api/v1/campaigns/35/user HTTP/1.1
 Accept: application/json
 Content-Type: application/json
 
