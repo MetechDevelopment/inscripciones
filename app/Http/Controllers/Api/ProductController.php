@@ -23,7 +23,8 @@ class ProductController extends Controller
             if ($request->campaign_id) {
                 $q->where('campaign_id', $request->campaign_id);
             }
-        })
+        })->where('end_date', '>=', now())
+            ->orderBy('start_date', 'asc')
             ->get();
     }
 
