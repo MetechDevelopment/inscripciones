@@ -75,7 +75,15 @@ class Checkout extends Model
      */
     public function getCampaignAttribute()
     {
-        return Campaign::findOrFail($this->products[0]->campaign_id);
+        $product = $this->relationLoaded('products')
+            ? $this->products->first()
+            : $this->products()->first();
+
+        if (! $product && $this->product_id) {
+            $product = Product::find($this->product_id);
+        }
+
+        return $product ? Campaign::find($product->campaign_id) : null;
     }
 
     /**
