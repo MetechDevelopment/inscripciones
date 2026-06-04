@@ -15,7 +15,7 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function show(Request $request, Checkout $checkout): View
+    public function show(Request $request, Checkout $checkout): View|RedirectResponse
     {
         if (! $checkout->user->password) {
             return redirect()->route('preusers.show', [
