@@ -149,7 +149,14 @@
                             <div class="modal-body">
                             @foreach ($registration->metadata as $key => $value)
                             @if(is_string($value))
-                            <p><strong>{{ucfirst($key)}}</strong>: {{$value}}</p>
+                            <p>
+                                <strong>{{ucfirst($key)}}</strong>:
+                                @if(filter_var($value, FILTER_VALIDATE_URL))
+                                    <a href="{{ $value }}" target="_blank" rel="noopener noreferrer">{{ $value }}</a>
+                                @else
+                                    {{ $value }}
+                                @endif
+                            </p>
                         @endif
                         @endforeach
                         </div>

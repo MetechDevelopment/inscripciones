@@ -1,6 +1,6 @@
 [tools]
 php = "8.2"
-node = "22"
+node = "24"
 
 [tasks.start]
 description = "Inicia el entorno de desarrollo"
