@@ -128,12 +128,20 @@
                         <td>{{ $registration->user->company }}<br><small>{{ $registration->user->position }}</small></td>
                         <td><small>{{ $registration->user->email }}<br>{{ $registration->user->phone }}</small></td>
                         <td>
+                        @php
+                            $metadata = $registration->metadata;
+
+                            if (is_string($metadata)) {
+                                $decodedMetadata = json_decode($metadata, true);
+                                $metadata = json_last_error() === JSON_ERROR_NONE && is_array($decodedMetadata) ? $decodedMetadata : [];
+                            }
+                        @endphp
                         {{ $registration->promo }}
-                        {{ !empty($registration->metadata['entourage']) ? count($registration->metadata['entourage']) . ' acompañates' : '' }}
+                        {{ !empty($metadata['entourage']) ? count($metadata['entourage']) . ' acompañates' : '' }}
                         @if ($registration->checkout->invoice && $registration->checkout->invoice->number)
                         factura: {{ $registration->checkout->invoice->number }}</br>
                             @endif
-                            @if (!empty($registration->metadata) && is_array($registration->metadata))
+                            @if (!empty($metadata) && is_array($metadata))
     <button type="button" class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#metadataModal{{$registration->id}}">
                             + datos
                             </button>
@@ -147,7 +155,7 @@
                             </button>
                             </div>
                             <div class="modal-body">
-                            @foreach ($registration->metadata as $key => $value)
+                            @foreach ($metadata as $key => $value)
                             @if(is_string($value))
                             <p>
                                 <strong>{{ucfirst($key)}}</strong>:
