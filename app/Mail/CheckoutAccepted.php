@@ -38,7 +38,9 @@ class CheckoutAccepted extends Mailable implements ShouldQueue
 
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        URL::forceRootUrl("$protocol://{$partner->url}$local");
+        $rootUrl = "$protocol://{$partner->url}$local";
+        URL::forceRootUrl($rootUrl);
+        config(['app.url' => $rootUrl . '/']);
 
         $promo = $this->checkout->registrations()->where('status', 'accepted')->first()->promo;
         $discount = Discount::where('code', $promo)->first();

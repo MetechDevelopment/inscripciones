@@ -36,7 +36,9 @@ class CheckoutPaid extends Mailable
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        URL::forceRootUrl("$protocol://{$this->checkout->campaign->partner->url}$local");
+        $rootUrl = "$protocol://{$this->checkout->campaign->partner->url}$local";
+        URL::forceRootUrl($rootUrl);
+        config(['app.url' => $rootUrl . '/']);
 
         $folder = $this->checkout->campaign->folder;
         $name = $this->checkout->campaign->partner->name;

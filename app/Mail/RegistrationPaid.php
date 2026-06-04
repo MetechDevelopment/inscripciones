@@ -34,7 +34,9 @@ class RegistrationPaid extends Mailable
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        URL::forceRootUrl("$protocol://{$this->registration->campaign->partner->url}$local");
+        $rootUrl = "$protocol://{$this->registration->campaign->partner->url}$local";
+        URL::forceRootUrl($rootUrl);
+        config(['app.url' => $rootUrl . '/']);
 
         $folder = $this->registration->campaign->folder;
         $fromAddress = $this->registration->campaign->from_address;
