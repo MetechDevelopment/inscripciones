@@ -95,7 +95,7 @@
                     <div class="col-lg-6">
                         <div class="card bg-white">
                             <div class="card-body">
-                                <p class="text-center"><strong>MEDIANTE TRANSFERENCIA:</strong></p>
+                                <p class="text-center"><strong>MEDIANTE TRANSFERENCIA</strong></p>
                                 {{-- <p> --}}
                                 {{--     <strong>Beneficiario</strong>: {{ $checkout->campaign->partner->legal_name }}<br> --}}
                                 {{--     <strong>Nombre del Banco</strong>: {{ $checkout->campaign->partner->bank_name }}<br> --}}

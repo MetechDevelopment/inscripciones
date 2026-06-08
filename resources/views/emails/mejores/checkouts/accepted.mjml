@@ -21,10 +21,11 @@
                         ></mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Te confirmamos que la documentación ha sido correctamente subida a la plataforma.</mj-text
+                        >Nos complace informarte de que los datos y la documentación han sido correctamente cargados en la plataforma.</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Para finalizar el proceso de inscripción, es necesario completar el pago a través del siguiente enlace:</mj-text
+                        >Te recordamos que el proceso de inscripción queda completado una vez realizado el pago. En caso de haberlo efectuado ya, recibirás en breve un correo de confirmación. Si el pago quedara pendiente, puedes finalizar el proceso a través del siguiente enlace:
+</mj-text
                     >
                     <mj-text
                         line-height="22px"
@@ -38,15 +39,11 @@
                         >
                     </mj-text>
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Una vez realizado el pago, la inscripción quedará formalizada y dará acceso al proceso de evaluación para el ranking de las 100 Mejores Empresas para Trabajar.</mj-text
+                        >La inscripción da acceso al proceso de evaluación para el ranking de las 100 Mejores Empresas para Trabajar. Te recordamos que esta no garantiza la inclusión en el ranking, sino que permite que la candidatura sea analizada y valorada por el equipo.</mj-text
                     >
  
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Te recordamos que esta no garantiza la inclusión en el ranking, sino que permite que la candidatura sea analizada y valorada por el equipo.</mj-text
-                    >
- 
-                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Quedamos a tu disposición para cualquier consulta.</mj-text
+                        >Quedamos a tu disposición para cualquier consulta o aclaración que puedas necesitar.</mj-text
                     >
 
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
