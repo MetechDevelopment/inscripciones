@@ -196,6 +196,21 @@ return [
             ],
         ],
 
+        'smtp_ae' => [
+            'transport' => 'smtp',
+            'host' => env('MAIL_AE_HOST', 'smtp.mailgun.org'),
+            'port' => env('MAIL_AE_PORT', 587),
+            'encryption' => env('MAIL_AE_ENCRYPTION', 'tls'),
+            'username' => env('MAIL_AE_USERNAME'),
+            'password' => env('MAIL_AE_PASSWORD'),
+            'timeout' => null,
+            'auth_mode' => null,
+            'from' => [
+                'address' => env('MAIL_AE_FROM_ADDRESS'),
+                'name' => env('MAIL_AE_FROM_NAME'),
+            ],
+        ],
+
         'smtp_gmp' => [
             'transport' => 'smtp',
             'host' => env('MAIL_GMP_HOST', 'smtp.mailgun.org'),
