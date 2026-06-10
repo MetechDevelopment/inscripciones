@@ -51,6 +51,10 @@
                         onclick="return confirm('Seguro que quieres denegar los {{ count($selectedRegistrations) }} registros seleccionados?');">
                         Denegar {{ count($selectedRegistrations) }} solicitudes
                         </button>
+                        <button type="button" class="dropdown-item" wire:click="verifyRegistrations"
+                        onclick="return confirm('Seguro que quieres verificar los {{ count($selectedRegistrations) }} registros seleccionados?');">
+                        Verificar {{ count($selectedRegistrations) }} solicitudes
+                        </button>
                         </div>
                         </div>
                         @endif
@@ -72,6 +76,14 @@
                         <input type="search" wire:model="search" class="form-control" placeholder="Buscar...">
                         </div>
                         </div>
+                        @if ($bulkFeedback)
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        {{ $bulkFeedback }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                        </div>
+                        @endif
                         <table class="table">
                         <thead>
                         <tr>

@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Registration;
 
 use App\Exports\Registrations;
+use App\Models\Checkout;
 use App\Models\Product;
 use App\Models\Registration;
 use App\Models\User;
@@ -30,6 +31,8 @@ class Table extends Component
     public array $selectedRegistrations = [];
 
     public bool $selectedAllRegistrations = false;
+
+    public ?string $bulkFeedback = null;
 
     public function render()
     {
@@ -99,42 +102,133 @@ class Table extends Component
 
     public function acceptRegistrations(): void
     {
-        $registrations = Registration::findMany($this->selectedRegistrations);
+        if (empty($this->selectedRegistrations)) {
+            return;
+        }
 
-        foreach ($registrations as $registration) {
-            $checkout = $registration->checkout;
-            if ($registration->status !== 'paid') {
-                if ($this->product->price > 0 && $checkout->canApply('accept')) {
-                    $checkout->apply('accept');
-                } else {
-                    if ($checkout->canApply('pay')) {
-                        $checkout->apply('pay');
-                    }
-                }
+        $registrations = Registration::with('checkout')
+            ->whereIn('id', $this->selectedRegistrations)
+            ->get();
+
+        $checkoutIds = $registrations->pluck('checkout_id')->unique()->values()->toArray();
+        $checkouts = Checkout::whereIn('id', $checkoutIds)->get();
+
+        $applied = 0;
+        $skipped = 0;
+
+        foreach ($checkouts as $checkout) {
+            $hasNonPaid = $registrations->where('checkout_id', $checkout->id)
+                ->contains(fn ($reg) => $reg->status !== 'paid');
+
+            if (! $hasNonPaid) {
+                $skipped++;
+                continue;
+            }
+
+            if ($this->product->price > 0 && $checkout->canApply('accept')) {
+                $checkout->apply('accept');
                 $checkout->save();
+                $applied++;
+            } elseif ($checkout->canApply('pay')) {
+                $checkout->apply('pay');
+                $checkout->save();
+                $applied++;
+            } else {
+                $skipped++;
             }
         }
 
         $this->selectedRegistrations = [];
+        $this->selectedAllRegistrations = false;
+        $this->bulkFeedback = sprintf(
+            'Se aceptaron %d checkout(s) y se omitieron %d.',
+            $applied,
+            $skipped
+        );
     }
 
     public function denyRegistrations(): void
     {
-        $registrations = Registration::findMany($this->selectedRegistrations);
+        if (empty($this->selectedRegistrations)) {
+            return;
+        }
 
-        foreach ($registrations as $registration) {
-            if ($registration->checkout->amount > 0) {
-                if ($registration->checkout->canApply('deny')) {
-                    $registration->checkout->apply('deny');
-                    $registration->checkout->save();
+        $registrations = Registration::with('checkout')
+            ->whereIn('id', $this->selectedRegistrations)
+            ->get();
+
+        $applied = 0;
+        $skipped = 0;
+
+        // Paid registrations (checkout amount > 0) — process unique checkouts
+        $paidRegs = $registrations->filter(fn ($reg) => $reg->checkout && $reg->checkout->amount > 0);
+
+        if ($paidRegs->isNotEmpty()) {
+            $paidCheckoutIds = $paidRegs->pluck('checkout_id')->unique()->values()->toArray();
+            $paidCheckouts = Checkout::whereIn('id', $paidCheckoutIds)->get();
+
+            foreach ($paidCheckouts as $checkout) {
+                if ($checkout->canApply('deny')) {
+                    $checkout->apply('deny');
+                    $checkout->save();
+                    $applied++;
+                } else {
+                    $skipped++;
                 }
+            }
+        }
+
+        // Free registrations (checkout amount = 0) — process each individually
+        $freeRegs = $registrations->filter(fn ($reg) => $reg->checkout && $reg->checkout->amount == 0);
+
+        foreach ($freeRegs as $registration) {
+            $registration->deny();
+            $registration->user->notify(new RegistrationDenied($registration));
+            $applied++;
+        }
+
+        $this->selectedRegistrations = [];
+        $this->selectedAllRegistrations = false;
+        $this->bulkFeedback = sprintf(
+            'Se denegaron %d checkout(s) y se omitieron %d.',
+            $applied,
+            $skipped
+        );
+    }
+
+    public function verifyRegistrations(): void
+    {
+        if (empty($this->selectedRegistrations)) {
+            return;
+        }
+
+        $registrations = Registration::with('checkout')
+            ->whereIn('id', $this->selectedRegistrations)
+            ->get();
+
+        $checkoutIds = $registrations->pluck('checkout_id')->unique()->values()->toArray();
+        $checkouts = Checkout::whereIn('id', $checkoutIds)->get();
+
+        $applied = 0;
+        $skipped = 0;
+
+        foreach ($checkouts as $checkout) {
+            if ($checkout->canApply('verify')) {
+                $checkout->apply('verify');
+                $checkout->save();
+                $applied++;
             } else {
-                $registration->deny();
-                $registration->user->notify(new RegistrationDenied($registration));
+                $skipped++;
             }
         }
 
         $this->selectedRegistrations = [];
+        $this->selectedAllRegistrations = false;
+        $this->bulkFeedback = sprintf(
+            'Se verificaron %d checkout(s) y se omitieron %d.',
+            $applied,
+            $skipped
+        );
     }
 
     public function exportRegistrations()

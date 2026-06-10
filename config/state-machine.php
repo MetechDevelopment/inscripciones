@@ -63,7 +63,7 @@ return [
                 'to' => 'cancelled',
             ],
             'verify' => [
-                'from' => ['paid'],
+                'from' => ['paid', 'pending'],
                 'to' => 'verified',
             ],
         ],
@@ -102,6 +102,11 @@ return [
                     'do' => [App\Actions\HangCheckoutAction::class, 'before'],
                     'args' => ['object', 'event'],
                 ],
+                'before_verify' => [
+                    'on' => 'verify',
+                    'do' => [App\Actions\VerifyCheckoutAction::class, 'before'],
+                    'args' => ['object', 'event'],
+                ],
             ],
 
             // will be called after applying a transition
@@ -134,6 +139,11 @@ return [
                 'after_hang' => [
                     'on' => 'hang',
                     'do' => [App\Actions\HangCheckoutAction::class, 'after'],
+                    'args' => ['object', 'event'],
+                ],
+                'after_verify' => [
+                    'on' => 'verify',
+                    'do' => [App\Actions\VerifyCheckoutAction::class, 'after'],
                     'args' => ['object', 'event'],
                 ],
                 'history' => [

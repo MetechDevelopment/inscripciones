@@ -147,6 +147,13 @@ class Registration extends Model
         return $this;
     }
 
+    public function verify()
+    {
+        $this->changeStatus('verified');
+
+        return $this;
+    }
+
     /**
      * Check if the registration has benn verified recently, we gave it a 60 seconds margin in case of accidental double validation
      *
