@@ -7,6 +7,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\View;
 use App\Mail\CheckoutAccepted as CheckoutAcceptedMailable;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
@@ -46,7 +47,11 @@ class CheckoutAccepted extends Notification implements ShouldQueue, TenantAware
      */
     public function shouldSend($notifiable, $channel)
     {
-        return $this->checkout->amount > 0;
+        $folder = $this->checkout->campaign->folder;
+
+        return $this->checkout->amount > 0
+            && View::exists('emails.' . $folder . '.checkouts.accepted')
+            && View::exists('emails.' . $folder . '.checkouts.accepted_plain');
     }
 
     /**

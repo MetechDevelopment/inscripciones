@@ -206,16 +206,12 @@ class Table extends Component
             ->whereIn('id', $this->selectedRegistrations)
             ->get();
 
-        $checkoutIds = $registrations->pluck('checkout_id')->unique()->values()->toArray();
-        $checkouts = Checkout::whereIn('id', $checkoutIds)->get();
-
         $applied = 0;
         $skipped = 0;
 
-        foreach ($checkouts as $checkout) {
-            if ($checkout->canApply('verify')) {
-                $checkout->apply('verify');
-                $checkout->save();
+        foreach ($registrations as $registration) {
+            if (in_array($registration->status, ['paid', 'pending'], true)) {
+                $registration->verify();
                 $applied++;
             } else {
                 $skipped++;

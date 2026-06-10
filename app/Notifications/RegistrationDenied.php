@@ -7,6 +7,7 @@ use App\Models\Registration;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\View;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
 class RegistrationDenied extends Notification implements ShouldQueue, TenantAware
@@ -34,6 +35,21 @@ class RegistrationDenied extends Notification implements ShouldQueue, TenantAwar
     public function via($notifiable)
     {
         return ['mail'];
+    }
+
+    /**
+     * Determine if the notification should be sent.
+     *
+     * @param  mixed  $notifiable
+     * @param  string  $channel
+     * @return bool
+     */
+    public function shouldSend($notifiable, $channel)
+    {
+        $folder = $this->registration->campaign->folder;
+
+        return View::exists('emails.' . $folder . '.registrations.denied')
+            && View::exists('emails.' . $folder . '.registrations.denied_plain');
     }
 
     /**

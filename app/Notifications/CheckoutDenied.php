@@ -7,6 +7,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\View;
 use App\Mail\CheckoutDenied as CheckoutDeniedMailable;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
@@ -35,6 +36,21 @@ class CheckoutDenied extends Notification implements ShouldQueue, TenantAware
     public function via($notifiable)
     {
         return ['mail'];
+    }
+
+    /**
+     * Determine if the notification should be sent.
+     *
+     * @param  mixed  $notifiable
+     * @param  string  $channel
+     * @return bool
+     */
+    public function shouldSend($notifiable, $channel)
+    {
+        $folder = $this->checkout->campaign->folder;
+
+        return View::exists('emails.' . $folder . '.checkouts.denied')
+            && View::exists('emails.' . $folder . '.checkouts.denied_plain');
     }
 
     /**
