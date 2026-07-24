@@ -1,6 +1,6 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-¡Bienvenido a la nueva edición de LA NOCHE DEL DEPORTE 2025!. Te confirmamos que tu inscripción se ha realizado con éxito.
+¡Bienvenido a la nueva edición de LA NOCHE DEL DEPORTE 2026!. Te confirmamos que tu inscripción se ha realizado con éxito.
 
 @if(!empty($checkout->registrations[0]->metadata['datosMenores']))
 Te informamos que has inscrito a los siguientes acompañantes menores de edad:<br>
