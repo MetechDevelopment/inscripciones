@@ -12,14 +12,14 @@
       <mj-section padding="0 0 30px">
         <mj-column width="500px">
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Estimad@ <strong>{{ $checkout->user->full_name }}</strong></mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><strong>¡Bienvenido a la nueva edición de LA NOCHE DEL DEPORTE 2026!</strong>. Te confirmamos que tu inscripción se ha realizado con éxito.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><strong>¡Bienvenido a la 4ª Edición de LA NOCHE DEL DEPORTE 2026!</strong>. Te confirmamos que tu inscripción se ha realizado con éxito.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">
             @if(!empty($checkout->registrations[0]->metadata['datosMenores'])) Te informamos que has inscrito a los siguientes acompañantes menores de edad:<br />
             @foreach($checkout->registrations[0]->metadata['datosMenores'] as $minor)
             <strong>{{ $minor['nombreMenor'] }}</strong><br />
             @endforeach @endif</mj-text
           >
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"> Para acceder al evento deberás mostrar este correo electrónico como comprobante de tu inscripción.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"> Para acceder al evento deberás mostrar este correo electrónico como comprobante de tu inscripción en los mostradores de check-in.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a"> Para más información entra en la web oficial del evento <a href="https://www.lanochedeldeportemadrid.es/">www.lanochedeldeportemadrid.es</a> </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Gracias,</mj-text>
           <mj-image width="200px" align="left" src="{{ asset('storage/' . $checkout->campaign->partner->image) }}" href="{{ $checkout->campaign->partner->name }}"></mj-image>
