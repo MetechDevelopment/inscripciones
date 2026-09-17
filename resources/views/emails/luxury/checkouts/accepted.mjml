@@ -1,0 +1,88 @@
+<mjml>
+    <mj-body background-color="#f9f9f9">
+        <mj-wrapper background-color="#fff" padding="0">
+            <mj-raw>
+                <!-- Image Header -->
+            </mj-raw>
+            <mj-section padding="0">
+                <mj-column>
+                    <mj-image
+                        src="{{ asset('storage/' . $checkout->campaign->image) }}"
+                        alt="{{ $checkout->campaign->name }}"
+                    ></mj-image>
+                </mj-column>
+            </mj-section>
+            <mj-section padding="0 0 30px">
+                <mj-column width="500px">
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                        >Estimad@
+                        <strong
+                            >{{ $checkout->user->full_name }}</strong
+                        ></mj-text
+                    >
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                        >Nos complace informarte de que los datos y la documentación han sido correctamente cargados en la plataforma.</mj-text
+                    >
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                        >En relación con el proceso de pago:</mj-text
+                    >
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                                            >- Si ya has realizado el pago (ya sea mediante tarjeta o transferencia sin necesidad de factura previa), la inscripción está completada. Recibirás la factura en breve.</mj-text
+                                        >
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                                            >- Si has solicitado el pago por transferencia con factura previa, recibirás la factura en los próximos días. Una vez la recibas, podrás efectuar el pago para completar definitivamente tu inscripción.</mj-text
+                                        >
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                                            >- Si has dejado el proceso de pago incompleto, puedes acceder de nuevo al siguiente enlace para finalizarlo:</mj-text
+                                        >
+                    <mj-text
+                        line-height="22px"
+                        font-size="14px"
+                        color="#2a3a4a"
+                    >
+                        <a
+                            href="{{ Config::get('app.url') }}checkouts/{{ $checkout->id }}?t={{ $checkout->token }}"
+                            >{{ Config::get('app.url') }}checkouts/{{
+                            $checkout->id }}?t={{ $checkout->token }}</a
+                        >
+                    </mj-text>
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                                            >Una vez completado el pago, la inscripción quedará formalizada y dará acceso al proceso de evaluación para el Ranking de las 100 Mejores Empresas para Trabajar.</mj-text
+                                        >
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                                            >Te recordamos que la inscripción no garantiza la inclusión en el ranking, sino que permite que la candidatura sea analizada y valorada por el equipo.</mj-text
+                                        >
+ 
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                        >Quedamos a tu disposición para cualquier consulta o aclaración que puedas necesitar.</mj-text
+                    >
+
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                        >Atentamente,</mj-text
+                    >
+                    <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
+                        >Expansión</mj-text
+                    >
+                </mj-column>
+            </mj-section>
+        </mj-wrapper>
+        <mj-raw>
+            <!-- Footer text -->
+        </mj-raw>
+        <mj-section>
+            <mj-column>
+                <mj-text font-size="14px" color="#4a5a6a" align="center"
+                    >© Unidad Editorial {{ now()->year }}</mj-text
+                >
+                <mj-text font-size="14px" color="#4a5a6a" align="center"
+                    >Para cualquier consulta contacte con
+                    <a
+                        href="mailto:inscripcioneseventos@unidadeditorial.es"
+                        style="color: blue"
+                        >inscripcioneseventos@unidadeditorial.es</a
+                    ></mj-text
+                >
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
