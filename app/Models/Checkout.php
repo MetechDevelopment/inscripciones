@@ -57,6 +57,11 @@ class Checkout extends Model
         return $this->hasOne(Invoice::class);
     }
 
+    public function hasBillingData(): bool
+    {
+        return $this->invoice?->address !== null;
+    }
+
     /**
      * Get the deal associated with the checkout.
      */

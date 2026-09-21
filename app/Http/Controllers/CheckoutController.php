@@ -99,8 +99,17 @@ class CheckoutController extends Controller
         return redirect(route('checkouts.payment', ['checkout' => $checkout]));
     }
 
-    public function payment(Checkout $checkout): View
+    public function payment(Checkout $checkout): View|RedirectResponse
     {
+        if ($checkout->amount > 0 && ! $checkout->hasBillingData()) {
+            return redirect()->route('checkouts', [
+                'checkout' => $checkout,
+                't' => $checkout->token,
+            ])->withErrors([
+                'billing' => 'Debes completar los datos de facturación antes de pagar.',
+            ]);
+        }
+
         if (empty($checkout->products)) {
             abort(404);
         }
@@ -120,8 +129,17 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function purchase(Checkout $checkout): void
+    public function purchase(Checkout $checkout)
     {
+        if ($checkout->amount > 0 && ! $checkout->hasBillingData()) {
+            return redirect()->route('checkouts', [
+                'checkout' => $checkout,
+                't' => $checkout->token,
+            ])->withErrors([
+                'billing' => 'Debes completar los datos de facturación antes de pagar.',
+            ]);
+        }
+
         $checkout->method = 'card';
         $checkout->save();
 

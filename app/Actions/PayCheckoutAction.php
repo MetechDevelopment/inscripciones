@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Checkout;
 use App\Notifications\CheckoutPaid as CheckoutPaidNotification;
+use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Sebdesign\SM\Event\TransitionEvent;
@@ -12,6 +13,12 @@ class PayCheckoutAction
 {
     public static function before(Checkout $checkout, TransitionEvent $event)
     {
+        if ($checkout->amount > 0 && ! $checkout->hasBillingData()) {
+            throw ValidationException::withMessages([
+                'billing' => 'Debes completar los datos de facturación antes de pagar.',
+            ]);
+        }
+
         $checkout->update(['paid_at' => Carbon::now()]);
         if ($checkout->amount > 0 && $checkout->invoice) {
             $checkout->invoice->update(['to_bill' => true]);

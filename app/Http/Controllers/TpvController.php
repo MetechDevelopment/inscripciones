@@ -16,6 +16,14 @@ class TpvController extends Controller
         Log::debug($response->getMessage());
 
         if ($response->isSuccessful()) {
+            if ($checkout->amount > 0 && ! $checkout->hasBillingData()) {
+                Log::warning('TPV payment ignored because billing data is missing.', [
+                    'checkout_id' => $checkout->id,
+                ]);
+
+                return response()->noContent();
+            }
+
             $checkout->apply('pay');
             $checkout->save();
         } else {
