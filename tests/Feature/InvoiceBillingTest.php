@@ -10,9 +10,11 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Tests\CreatesApplication;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+use Spatie\Multitenancy\Models\Tenant;
 use Throwable;
 
 /**
@@ -22,20 +24,16 @@ use Throwable;
  * the pending/billed table contract using in-memory models only, so they run
  * (and pass) even when the tenant database is unavailable.
  *
- * The route/persistence tests cover the same contract end-to-end, but they
- * require the tenant database. When the tenant database is unavailable (the
- * known current blocker: the `tenant` connection is configured with
- * `database => null` and no tenant is made current) they are skipped with
- * the exact blocker instead of weakening the application acceptance.
- *
- * RefreshDatabase cannot be used here at all: its setUp hook would run
- * migrate:fresh against the unavailable tenant connection and fail every
- * test in the class, so each persistence test opens its own transaction
- * through requireTenantDatabase() and rolls it back afterwards.
+ * The route/persistence tests run against the dedicated MySQL tenant test
+ * database configured by the test application bootstrap. RefreshDatabase
+ * owns the migration and transaction lifecycle; requireTenantDatabase() only
+ * verifies that the isolated tenant schema is available.
  */
-class InvoiceBillingTest extends BaseTestCase
+class InvoiceBillingTest extends TestCase
 {
-    use CreatesApplication;
+    use RefreshDatabase;
+
+    private int $testProductId = 1;
 
     // ------------------------------------------------------------------
     // Validation contract (no database required)
@@ -189,7 +187,7 @@ class InvoiceBillingTest extends BaseTestCase
         $this->put(route('invoices.update', ['invoice' => $invoice]), $this->billingPayload())
             ->assertRedirect(route('login'));
 
-        $this->assertAddressRow($this->addressOriginalAttributes());
+        $this->assertAddressRow($invoice->address_id, $this->addressOriginalAttributes());
     }
 
     public function test_admin_financial_and_superadmin_can_open_the_invoices_area(): void
@@ -247,10 +245,8 @@ class InvoiceBillingTest extends BaseTestCase
         $checkout = $this->createCheckout($user, 100);
         $invoice = $this->createInvoice($checkout->id, $address->id);
 
-        // A second checkout+invoice reusing the very same address row: the
-        // checkouts unique key is (product_id, user_id, amount), so the
-        // duplicate checkout needs a different product to satisfy it.
-        $otherCheckout = $this->createCheckout($user, 50, 2);
+        // A second checkout+invoice reuses the very same address row.
+        $otherCheckout = $this->createCheckout($user, 50);
         $otherInvoice = $this->createInvoice($otherCheckout->id, $address->id);
 
         $this->actingAs(User::factory()->create(['role' => 'financial']));
@@ -310,7 +306,7 @@ class InvoiceBillingTest extends BaseTestCase
 
         $response->assertSessionHasErrors(['name', 'tax_id']);
 
-        $this->assertAddressRow($this->addressOriginalAttributes());
+        $this->assertAddressRow($address->id, $this->addressOriginalAttributes());
     }
 
     public function test_billed_numbered_not_to_bill_and_zero_amount_invoices_cannot_be_edited_or_updated(): void
@@ -349,42 +345,32 @@ class InvoiceBillingTest extends BaseTestCase
     // ------------------------------------------------------------------
 
     /**
-     * Guard every persistence test. When the tenant database is reachable,
-     * begin a transaction that setUp() rolls back, keeping the tests
-     * isolated without a class-wide RefreshDatabase hook (which would also
-     * gate the database-free tests). When it is unreachable, skip the test
-     * with the exact tenant blocker.
+     * Confirm that the isolated MySQL tenant created by the test bootstrap is ready.
+     * RefreshDatabase owns migration and transaction cleanup for this class.
      */
     private function requireTenantDatabase(): void
     {
+        if (! Tenant::checkCurrent()) {
+            self::markTestSkipped(
+                'Tenant database unavailable; the isolated test tenant was not bound.'
+            );
+
+            return;
+        }
+
+        $this->withServerVariables([
+            'HTTP_HOST' => 'inscripciones.expansion.com.test',
+        ]);
+
         try {
-            $connection = DB::connection('tenant');
-
-            // `select 1` and even `select database()` do not fail on MySQL
-            // with no database selected (the latter just returns NULL), so
-            // probe the actual catalog name and require it to be non-null.
-            $database = $connection->selectOne('select database() as db');
-
-            if ($database === null || $database->db === null) {
+            if (! DB::connection('tenant')->getSchemaBuilder()->hasTable('migrations')) {
                 self::markTestSkipped(
-                    'Tenant database unavailable; invoice billing persistence coverage is blocked. '
-                    .'The tenant connection has no database selected (Spatie\\Multitenancy current tenant not set; '
-                    .'config/database.php tenant connection is configured with database => null).'
+                    'Tenant database unavailable; isolated tenant migrations did not run.'
                 );
             }
-
-            $connection->beginTransaction();
-
-            $this->beforeApplicationDestroyed(function () {
-                $connection = DB::connection('tenant');
-
-                if ($connection->transactionLevel() > 0) {
-                    $connection->rollBack();
-                }
-            });
         } catch (Throwable $exception) {
             self::markTestSkipped(sprintf(
-                'Tenant database unavailable; invoice billing persistence coverage is blocked. %s: %s',
+                'Tenant database unavailable; isolated MySQL setup failed. %s: %s',
                 get_class($exception),
                 $exception->getMessage()
             ));
@@ -405,7 +391,6 @@ class InvoiceBillingTest extends BaseTestCase
             'tax_type' => 'NIF',
             'tax_id' => '12345678Z',
             'street' => 'Calle Original',
-            'street_address' => 'Calle Original', // legacy NOT NULL column without a mass-assignment entry
             'street_number' => '1',
             'zip' => '28001',
             'city' => 'Madrid',
@@ -417,11 +402,11 @@ class InvoiceBillingTest extends BaseTestCase
         ];
     }
 
-    private function assertAddressRow(array $attributes): void
+    private function assertAddressRow(int $addressId, array $attributes): void
     {
-        $address = Address::query()->first();
+        $address = Address::query()->find($addressId);
 
-        $this->assertNotNull($address, 'Expected an address row to exist.');
+        $this->assertNotNull($address, 'Expected the fixture address row to exist.');
         $this->assertSame($attributes['name'], $address->name);
         $this->assertSame($attributes['tax_type'], $address->tax_type);
         $this->assertSame($attributes['tax_id'], $address->tax_id);
@@ -442,17 +427,24 @@ class InvoiceBillingTest extends BaseTestCase
         return $this->createInvoice($checkout->id, $address->id);
     }
 
-    private function createCheckout(User $user, float $amount, int $productId = 1): \App\Models\Checkout
+    private function createCheckout(User $user, float $amount): \App\Models\Checkout
     {
-        return \App\Models\Checkout::forceCreate([
+        $attributes = [
             'user_id' => $user->id,
-            'product_id' => $productId,
             'amount' => $amount,
             'quantity' => 1,
             'method' => 'card',
             'token' => 'billing-test-token',
             'status' => 'paid',
-        ]);
+        ];
+
+        // Older migration history still creates this column, while the
+        // deployed tenant schema uses checkout_product instead.
+        if (Schema::connection('tenant')->hasColumn('checkouts', 'product_id')) {
+            $attributes['product_id'] = $this->testProductId++;
+        }
+
+        return \App\Models\Checkout::forceCreate($attributes);
     }
 
     private function createInvoice(int $checkoutId, int $addressId, array $attributes = []): Invoice

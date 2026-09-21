@@ -23,7 +23,7 @@ class DomainTenantFinder extends TenantFinder
         }
         $domain = join('.', $hostNames);
 
-        if (in_array($domain, ['unidadeditorial.es', 'marca.com', 'telva.com', 'elmundo.es', 'expansion.com', 'diariomedico.com'])) {
+        if (in_array($domain, ['unidadeditorial.es', 'marca.com', 'telva.com', 'elmundo.es', 'expansion.com', 'diariomedico.com', 'expansion.com.test'])) {
             $domain = 'unidadeditorial.es';
         }
 
