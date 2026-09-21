@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateInvoiceBillingRequest;
 use App\Models\Campaign;
 use App\Models\Invoice;
 use App\Notifications\InvoiceCreated as InvoiceCreatedNotification;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class InvoiceController extends Controller
@@ -69,6 +71,93 @@ class InvoiceController extends Controller
             'campaigns' => $campaigns,
             'campaignId' => $campaignId,
         ]);
+    }
+
+    /**
+     * An invoice is editable only while it is still a pending invoice:
+     * not yet billed, without number, marked to bill, and with a
+     * non-zero checkout amount.
+     */
+    private function assertEditable(Invoice $invoice): void
+    {
+        $isEditable = $invoice->billed_at === null
+            && $invoice->number === null
+            && $invoice->to_bill === true
+            && (float) $invoice->checkout->amount !== 0.0;
+
+        if (! $isEditable) {
+            abort(404);
+        }
+    }
+
+    /**
+     * Show the form for editing the billing data of a pending invoice.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function edit(Invoice $invoice)
+    {
+        $this->assertEditable($invoice);
+
+        $invoice->load(['checkout.user', 'address']);
+
+        if (! $invoice->address) {
+            abort(404);
+        }
+
+        return view('invoices.edit', [
+            'invoice' => $invoice,
+        ]);
+    }
+
+    /**
+     * Update the billing data attached to a pending invoice, in place
+     * on its existing address (which may be shared by other invoices).
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function update(UpdateInvoiceBillingRequest $request, Invoice $invoice)
+    {
+        $updated = DB::transaction(function () use ($invoice, $request) {
+            $invoice = Invoice::query()
+                ->whereKey($invoice->getKey())
+                ->lockForUpdate()
+                ->with('checkout')
+                ->firstOrFail();
+
+            $this->assertEditable($invoice);
+
+            $address = $invoice->address;
+
+            if (! $address) {
+                return false;
+            }
+
+            $address->update($request->only([
+                'name',
+                'tax_type',
+                'tax_id',
+                'street',
+                'street_number',
+                'zip',
+                'city',
+                'country',
+                'state',
+                'ofcont',
+                'gestor',
+                'untram',
+            ]));
+
+            return true;
+        });
+
+        if (! $updated) {
+            abort(404);
+        }
+
+        return redirect()
+            ->route('invoices.index')
+            ->with('success', '<strong>Datos de facturación actualizados correctamente</strong>');
     }
 
     /**

@@ -9,16 +9,18 @@ class Table extends Component
 {
     public $invoices;
     public $toggle;
+    public bool $editable;
 
     /**
      * Create a new component instance.
      *
      * @return void
      */
-    public function __construct(Collection $invoices, bool $toggle = false)
+    public function __construct(Collection $invoices, bool $toggle = false, bool $editable = false)
     {
         $this->invoices = $invoices;
         $this->toggle = $toggle;
+        $this->editable = $editable;
     }
 
     /**

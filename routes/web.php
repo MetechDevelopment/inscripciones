@@ -84,5 +84,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('invoices/export', [InvoiceController::class, 'export'])->name('invoices.export');
     Route::post('invoices/import', [InvoiceController::class, 'import'])->name('invoices.import');
+    Route::get('invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit');
+    Route::match(['put', 'patch'], 'invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update');
     Route::get('products/claim/{product}', [EmailController::class, 'claim'])->name('emails.claim');
 });

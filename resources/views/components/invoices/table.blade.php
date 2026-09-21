@@ -10,6 +10,9 @@
                 <th data-field="invoice" data-sortable="false">Facturación</th>
                 <th data-field="created_at" data-sortable="true">Fecha de compra</th>
                 <th data-field="billed_at" data-sortable="true">Fecha de factura</th>
+                @if ($editable)
+                    <th data-field="actions" data-sortable="false">Acciones</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -50,6 +53,13 @@
                     </td>
                     <td>{{ $invoice->checkout->created_at->format('d-m-Y / H:i:s') }}</td>
                     <td>{{ $invoice->billed_at ? $invoice->billed_at->format('d-m-Y / H:i:s') : '' }}</td>
+                    @if ($editable)
+                        <td>
+                            <a class="btn btn-sm btn-primary" href="{{ route('invoices.edit', ['invoice' => $invoice]) }}">
+                                Editar <i class="lni lni-pencil"></i>
+                            </a>
+                        </td>
+                    @endif
                 </tr>
             @endforeach
         </tbody>

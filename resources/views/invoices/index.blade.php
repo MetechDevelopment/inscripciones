@@ -47,7 +47,7 @@
                     </div>
                 </div>
                 @if($invoices->count())
-                    <x-invoices.table :invoices="$invoices" :toggle="true"/>
+                    <x-invoices.table :invoices="$invoices" :toggle="true" :editable="true"/>
                 @else
                     <div class="row">
                         <div class="col">
