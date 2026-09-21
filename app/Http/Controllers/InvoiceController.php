@@ -148,11 +148,18 @@ class InvoiceController extends Controller
                 $conditions = 'ZU01';
 
                 $deals = $checkout->deals;
+                $productsGrossAmount = $checkout->grossAmountForInvoice();
 
                 foreach ($products as $product) {
                     // TODO
                     $concept = substr(strip_tags(trim(preg_replace('/\t+/', '', $product->name))), 0, 132);
                     $quantity = $checkout->productQuantity($product->id);
+
+                    // A single-product checkout has no ambiguity: its persisted amount is the
+                    // historical product total, regardless of later product price changes.
+                    $productGrossAmount = $products->count() === 1
+                        ? $productsGrossAmount / $quantity
+                        : $product->price;
 
                     $class = '';
                     if ($product->order) {
@@ -186,7 +193,7 @@ class InvoiceController extends Controller
                         $product->product_id,
                         $product->order,
                         $quantity,
-                        number_format((abs($product->price) / (1 + ($vat / 100))), 2, ',', ''),
+                        number_format(($productGrossAmount / (1 + ($vat / 100))), 2, ',', ''),
                         $quantity,
                         $method,
                         $conditions,

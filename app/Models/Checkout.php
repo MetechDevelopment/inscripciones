@@ -115,6 +115,17 @@ class Checkout extends Model
         return $this->products->sum('price');
     }
 
+    public function grossAmountForInvoice(): float
+    {
+        $amount = abs((float) $this->amount);
+
+        if ($this->amount > 0) {
+            $amount += $this->deals->sum('amount');
+        }
+
+        return $amount;
+    }
+
     public function regenerateId()
     {
         $checkout = $this->replicate();
