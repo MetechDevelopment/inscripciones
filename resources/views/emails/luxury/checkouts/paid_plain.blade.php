@@ -1,12 +1,16 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-Te confirmamos que tanto la documentación como el pago han sido correctamente procesados, quedando formalizada tu inscripción.
- 
-La inscripción da acceso al proceso de evaluación para el ranking de las 100 Mejores Empresas para Trabajar. Te recordamos que esta no garantiza la inclusión en el ranking, sino que permite que la candidatura sea analizada y valorada por el equipo.
- 
-En los próximos días recibirás la factura correspondiente.
- 
-Quedamos a tu disposición para cualquier consulta.
+Le damos la bienvenida a la {{ $checkout->campaign->name }}.
+
+@if ($registrations->isNotEmpty())
+@foreach ($registrations as $registration)
+Copia el código {{ $registration->paid_code }} y pégalo en el enlace para completar tu compra:
+https://compra.expansion.com/compras/lite/buy/offer/qQbzISAjDNA
+
+@endforeach
+@endif
+
+Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->products[0]]) }}
 
 Atentamente,
 Expansión

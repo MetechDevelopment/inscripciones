@@ -14,7 +14,7 @@
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Estimad@
             <strong>{{ $registration->user->full_name }}</strong>
           </mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><strong>Le damos la bienvenida a la {{
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"><strong>Le damos la bienvenida al {{
                             $registration->product->name }}</strong>.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Puede descargar su entrada desde el siguiente enlace:</mj-text>
           <mj-button href="{{ route('tickets.show', [$registration, $registration->unique_id]) }}" background-color="#f45e43" color="white">Descargar entrada</a></mj-button>

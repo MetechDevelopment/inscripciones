@@ -1,6 +1,6 @@
 Estimad@ {{ $registration->user->full_name }}
 
-Le damos la bienvenida a la {{ $registration->product->name }}.
+Le damos la bienvenida al {{ $registration->product->name }}.
 
 Puede descargar su entrada desde el siguiente enlace:
 {{ route('tickets.show', [$registration, $registration->unique_id]) }}

@@ -14,16 +14,14 @@
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Estimad@
             <strong>{{ $checkout->user->full_name }}</strong>
           </mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Hemos detectado que no se completó su registro tras su solicitud de acceso al proceso de evaluación para el ranking de las 100 Mejores Empresas para Trabajar.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Hemos detectado que no se completó su registro tras su participación en la {{ $checkout->campaign->name }}</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Es por ello por lo que le pedimos que, a la mayor brevedad posible, proceda a completar los datos en el link que encontrará más abajo para poder enviarle su factura.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">
             <a href="{{ Config::get('app.url') }}checkouts/{{ $checkout->id }}?t={{ $checkout->token }}">{{ Config::get('app.url') }}checkouts/{{
                             $checkout->id }}?t={{ $checkout->token }}</a>
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Atentamente,</mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
-                        >Expansión</mj-text
-                    >
+          <mj-image width="200px" align="left" src="{{ asset('storage/' . $checkout->campaign->partner->image) }}" href="{{ $checkout->campaign->partner->name }}"></mj-image>
         </mj-column>
       </mj-section>
     </mj-wrapper>
