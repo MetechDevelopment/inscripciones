@@ -7,6 +7,6 @@ Si finalmente quedara alguna plaza libre, nos pondremos en contacto con usted.
 Muchas gracias por su interés.
 
 Un cordial saludo,
-Correo Farmacéutico
+Diario Médicoo
 
 Más información: ennovahealthday@diariomedico.com

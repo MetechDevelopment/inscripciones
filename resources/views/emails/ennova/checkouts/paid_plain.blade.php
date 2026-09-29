@@ -20,6 +20,6 @@ Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->pro
 
 Esperamos que disfrutes del evento,
 
-Correo Farmacéutico
+Diario Médicoo
 
 Más información: ennovahealthday@diariomedico.com
