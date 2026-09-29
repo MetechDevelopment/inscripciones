@@ -31,3 +31,4 @@ storage/debugbar/
 storage/rector/
 .dev/
 .worktrees/
+.ai/plan/
