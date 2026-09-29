@@ -1,16 +1,16 @@
 # Plan: paid-code-payment-confirmation
-- Status: complete (template fix implemented; full application tests passed; project Composer gate unavailable)
+- Status: complete (single shared activation link implemented; Artisan tests passed; Composer gate unavailable)
 - Created: 2026-09-29
 - Session ID: 01a0ec5c-34f3-71a0-97c9-bc1c75392210
 - Worktree: /Users/rubensilvarodriguez/dev/www/inscripciones.expansion.com
 
 ## TL;DR
 
-The exception was a null `$registration` dereference: `CheckoutPaid` populates `$registrations`, while the Luxury HTML view used `$registration` outside a loop. The HTML now guards and loops over the collection. Paid codes are allocated by `CheckoutPaid::build()` before rendering; admin transfer confirmation reaches that notification through the shared `pay` transition. Laravel automatically passes the mailable's public `$registrations` property to the view, and its query hydrates full Registration rows including `paid_code`. Targeted and full Artisan tests pass. Composer validation scripts are unavailable.
+The Luxury paid email explains one €119 annual subscription per registration, lists each activation code, and shows one shared activation link after the list. This is synchronized across MJML, HTML, and plain text. The mailable data flow and paid-code allocation are unchanged. Targeted tests pass (7 tests/42 assertions) and the full Artisan suite passes (39 tests/177 assertions); Composer validation scripts remain unavailable.
 
 ## Goal
 
-Trace the exception and payment lifecycle, correct the Luxury paid HTML template to iterate over the existing `$registrations` collection, and verify the mailable/view data contract. Preserve paid-code allocation behavior.
+Correct the Luxury paid email's null registration view bug and adapt only its subscription activation copy for one or more paid registration codes, listing each code and showing the common activation link once; preserve code-allocation behavior.
 
 ## Evidence
 
@@ -34,16 +34,18 @@ Trace the exception and payment lifecycle, correct the Luxury paid HTML template
 - [x] T1: Trace stack exception, paid-code generation, and admin transfer-confirmation path; reproduce against the targeted feature test.
 - [x] T2: Fix the Luxury paid HTML template to use the populated registration collection, update the required changelog, and run validation.
 - [x] T3: Verify how Laravel and `CheckoutPaid` supply the checkout and registration models to the views, including availability of `paid_code`.
+- [x] T4: Update only the Luxury paid email copy in MJML, HTML, and plain text to explain one €119 annual subscription per registration and repeat an activation-code/link block for every registration; strengthen the one/multi-code render test, update CHANGELOG.md, and run the full validation gate.
+- [x] T5: Move the fixed activation link outside the registration loop in all Luxury paid formats, update copy/tests/changelog to show one shared link, and rerun validation.
 
 ## Validation
 
-- `php artisan test --filter=CheckoutPaidCodesTest` before the fix — exit 2 (6 passed, 1 failed), reproducing undefined `$registration`.
-- `php artisan test --filter=CheckoutPaidCodesTest` after the fix — exit 0 (7 tests, 32 assertions).
-- `php artisan test` — exit 0 (39 tests, 167 assertions).
 - `composer fix` — exit 1 (`Command "fix" is not defined`); fixer did not run and produced no changes.
-- `composer test` — exit 1 (`Command "test" is not defined`).
-- `git diff --check` — exit 0. Changelog added at root per project policy.
-- PHPUnit emitted a deprecated XML schema warning in both Artisan test runs. The required Composer gate remains unavailable, so status is **not ready to ship** under that gate despite the passing full Artisan suite.
+- `composer test` — exit 1 (`Command "test" is not defined`). The documented Composer gate remains unavailable, so status is **not ready to ship** under that gate despite the passing Artisan suite.
+- `php artisan test --filter=CheckoutPaidCodesTest` — exit 0 (7 tests, 42 assertions), verifying one code has one shared link and multiple codes share one link.
+- `php artisan test` — exit 0 (39 tests, 177 assertions).
+- `git diff --check` — exit 0.
+- `/Users/rubensilvarodriguez/.pi/agent/skills/impeccable/scripts/impeccable detect --json resources/views/emails/luxury/checkouts/paid.mjml resources/views/emails/luxury/checkouts/paid.blade.php resources/views/emails/luxury/checkouts/paid_plain.blade.php` — exit 2, warning for the existing dynamic campaign-header image `src`; this is a detector false positive and was not changed as part of the copy request.
+- MJML compilation was not run because no MJML compiler is available (previously checked); source and compiled HTML were updated together. PHPUnit emitted its deprecated XML schema warning.
 
 ## Unresolved
 

@@ -168,8 +168,26 @@ class CheckoutPaidCodesTest extends TestCase
         $html = view('emails.luxury.checkouts.paid', $data)->render();
         $text = view('emails.luxury.checkouts.paid_plain', $data)->render();
 
-        $this->assertSame(4, substr_count($html, $url));
-        $this->assertSame(2, substr_count($text, $url));
+        $this->assertSame(2, substr_count($html, $url));
+        $this->assertSame(1, substr_count($text, $url));
+        $this->assertStringContainsString('Cada inscripción incluye una suscripción anual a Expansión, valorada en 119 €.', $html);
+        $this->assertStringContainsString('Cada inscripción incluye una suscripción anual a Expansión, valorada en 119 €.', $text);
+        $this->assertSame(2, substr_count($html, 'Código de activación:'));
+        $this->assertSame(2, substr_count($text, 'Código de activación:'));
+        $this->assertSame(1, substr_count($html, 'Activa cada suscripción aquí con su código correspondiente:'));
+        $this->assertSame(1, substr_count($text, 'Activa cada suscripción aquí con su código correspondiente:'));
+
+        $singleData = [
+            'checkout' => $checkout,
+            'registrations' => collect([(object) ['paid_code' => 'LUX_01']]),
+        ];
+        $singleHtml = view('emails.luxury.checkouts.paid', $singleData)->render();
+        $singleText = view('emails.luxury.checkouts.paid_plain', $singleData)->render();
+        $this->assertSame(2, substr_count($singleHtml, $url));
+        $this->assertSame(1, substr_count($singleText, $url));
+        $this->assertSame(1, substr_count($singleHtml, 'Código de activación:'));
+        $this->assertSame(1, substr_count($singleText, 'Código de activación:'));
+
         $this->assertStringContainsString('LUX_01', $html);
         $this->assertStringContainsString('LUX_&lt;02&gt;', $html);
         $this->assertStringContainsString('LUX_01', $text);
