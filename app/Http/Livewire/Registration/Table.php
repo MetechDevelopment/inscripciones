@@ -125,12 +125,7 @@ class Table extends Component
                 continue;
             }
 
-            // Temporary recovery for zero-amount checkouts already accepted.
-            if ($checkout->amount == 0 && $checkout->status === 'accepted' && $checkout->canApply('invite')) {
-                $checkout->apply('invite');
-                $checkout->save();
-                $applied++;
-            } elseif ($checkout->amount > 0 && $checkout->canApply('accept')) {
+            if ($checkout->amount > 0 && $checkout->canApply('accept')) {
                 $checkout->apply('accept');
                 $checkout->save();
                 $applied++;
