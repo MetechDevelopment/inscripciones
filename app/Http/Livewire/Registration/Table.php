@@ -125,7 +125,7 @@ class Table extends Component
                 continue;
             }
 
-            if ($this->product->price > 0 && $checkout->canApply('accept')) {
+            if ($checkout->amount > 0 && $checkout->canApply('accept')) {
                 $checkout->apply('accept');
                 $checkout->save();
                 $applied++;
