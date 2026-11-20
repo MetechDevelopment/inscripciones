@@ -51,7 +51,7 @@ class CheckoutAccepted extends Mailable implements ShouldQueue
         $fromAddress = $this->checkout->campaign->from_address;
         $fromName = $this->checkout->campaign->from_name;
 
-        return $this->subject($this->checkout->campaign->name)
+        return $this->subject('Pago ' . $this->checkout->campaign->name)
             ->from($fromAddress, $fromName)
             ->with([
                 'promo' => $promo,

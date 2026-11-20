@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- Prefix paid checkout acceptance email subjects with "Pago ".
 - Explain one annual subscription per registration in the Luxury paid email and share one activation link across all codes.
 
 ### Fixed
