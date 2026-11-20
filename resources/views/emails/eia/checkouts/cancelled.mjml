@@ -14,7 +14,7 @@
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Estimad@
             <strong>{{ $checkout->user->full_name }}</strong>
           </mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Su solicitud de inscripción ha sido cancelada.</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Su solicitud de inscripción ha sido cancelada debido a que no se ha recibido el pago correspondiente.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Gracias por su interés.<br />Atentamente,</mj-text>
           <mj-image width="200px" align="left" src="{{ asset('storage/' . $checkout->campaign->partner->image) }}" href="{{ $checkout->campaign->partner->name }}"></mj-image>
         </mj-column>
