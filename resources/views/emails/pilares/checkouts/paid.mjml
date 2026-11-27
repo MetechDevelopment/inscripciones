@@ -52,7 +52,7 @@
                             $checkout, 'token' => $checkout->token]) }}</a
                         >
 
-                        Te esperamos el próximo 20 de enero en el Espacio Zenit (C/ Orense, 69. Madrid).
+                        Te esperamos el próximo 15 de diciembre en el Espacio Zenit (C/ Orense, 69. Madrid).
                         @endif
                     </mj-text>
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"

@@ -6,7 +6,7 @@ Te damos la bienvenida a la {{ $checkout->campaign->name }}.
 Aquí tienes tus entradas:
 {{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 
-Te esperamos el próximo 20 de enero en el Espacio Zenit (C/ Orense, 69. Madrid).
+Te esperamos el próximo 15 de diciembre en el Espacio Zenit (C/ Orense, 69. Madrid).
 @endif
 
 A través del siguiente enlace podrás ver toda la información relativa al evento:
