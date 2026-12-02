@@ -139,6 +139,34 @@ class InvoiceBillingTest extends TestCase
     // Pending/billed table contract (no database required)
     // ------------------------------------------------------------------
 
+    public function test_invoice_table_displays_verified_purchases_as_paid(): void
+    {
+        foreach ([
+            'paid' => ['Pagada', 'table-success'],
+            'verified' => ['Pagada', 'table-success'],
+            'pending' => ['Pendiente', 'table-warning'],
+            'processing' => ['Pendiente', 'table-warning'],
+            'cancelled' => ['Cancelada', 'table-danger'],
+        ] as $status => [$label, $class]) {
+            foreach ([true, false] as $editable) {
+                $invoice = $this->inMemoryInvoice(['id' => 5]);
+                $invoice->checkout->status = $status;
+
+                $html = $this->renderInvoicesTable(
+                    \Illuminate\Database\Eloquent\Collection::make([$invoice]),
+                    $editable
+                );
+
+                $this->assertStringContainsString($label, $html);
+                $this->assertStringContainsString($class, $html);
+                if (in_array($status, ['paid', 'verified'], true)) {
+                    $this->assertStringNotContainsString('Cancelada', $html);
+                    $this->assertStringNotContainsString('table-danger', $html);
+                }
+            }
+        }
+    }
+
     public function test_pending_invoice_table_renders_editar_link_and_billed_table_does_not(): void
     {
         $pending = $this->inMemoryInvoice([

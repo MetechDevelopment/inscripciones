@@ -18,9 +18,9 @@
         <tbody>
             @foreach ($invoices as $invoice)
                 <tr
-                    class="{{ $invoice->checkout->status === 'paid' ? 'table-success' : ($invoice->checkout->status === 'pending' || $invoice->checkout->status === 'processing' ? 'table-warning' : 'table-danger') }}">
+                    class="{{ in_array($invoice->checkout->status, ['paid', 'verified'], true) ? 'table-success' : ($invoice->checkout->status === 'pending' || $invoice->checkout->status === 'processing' ? 'table-warning' : 'table-danger') }}">
                     <td>
-                        {{ $invoice->checkout->status == 'paid' ? 'Pagada' : ($invoice->checkout->status === 'pending' || $invoice->checkout->status === 'processing' ? 'Pendiente' : 'Cancelada') }}
+                        {{ in_array($invoice->checkout->status, ['paid', 'verified'], true) ? 'Pagada' : ($invoice->checkout->status === 'pending' || $invoice->checkout->status === 'processing' ? 'Pendiente' : 'Cancelada') }}
                     </td>
                     <td>
                         {{ $invoice->checkout->amount }} €<br>

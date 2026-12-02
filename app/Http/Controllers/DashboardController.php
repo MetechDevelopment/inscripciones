@@ -27,7 +27,7 @@ class DashboardController extends Controller
             ->get();
 
         $invoices = Invoice::whereHas('checkout', function ($q) use ($partner, $activeCampaigns) {
-            $q->where('status', 'paid');
+            $q->whereIn('status', ['paid', 'verified']);
             $q->where('amount', '>', 0);
             $q->whereHas('products', function ($q) use ($partner, $activeCampaigns) {
                 $q->whereHas('campaign', function ($q) use ($partner, $activeCampaigns) {

@@ -79,7 +79,7 @@ class Campaign extends Model
         return Checkout::whereHas('products', function ($query) {
             $query->where('campaign_id', $this->id);
         })
-            ->where('status', 'paid')
+            ->whereIn('status', ['paid', 'verified'])
             ->where('amount', '>', 0)
             ->count();
     }
@@ -89,7 +89,7 @@ class Campaign extends Model
         return Checkout::whereHas('products', function ($query) {
             $query->where('campaign_id', $this->id);
         })
-            ->where('status', 'paid')
+            ->whereIn('status', ['paid', 'verified'])
             ->sum('amount');
     }
 }
