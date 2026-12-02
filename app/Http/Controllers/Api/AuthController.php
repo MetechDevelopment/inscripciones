@@ -31,6 +31,7 @@ class AuthController extends Controller
             'name' => $request->name,
             'last_name' => $request->last_name,
             'email' => $request->email,
+            'role' => 'customer',
             'tax_id' => strtoupper($request->tax_id),
             'phone' => $request->phone,
             'company' => $request->company,
@@ -56,16 +57,13 @@ class AuthController extends Controller
             $user->position = $request->position;
         }
         $user->advertising = $request->advertising ?: 0;
-        if ($request->password) {
-            $user->password = Hash::make($request->password);
-        }
         if (!empty($request->data)) {
             $user->data = $user->data ?: [];
             $user->data = array_unique(array_merge($user->data, $request->data), SORT_REGULAR);
         }
         $user->save();
 
-        return response()->json($user);
+        return response()->json(['id' => $user->id]);
     }
 
     public function login(Request $request)
