@@ -4,65 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Events\CheckoutCreated as CheckoutCreatedEvent;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\RegistrationCollection;
-use App\Models\Campaign;
 use App\Models\Checkout;
 use App\Models\Product;
-use App\Models\Registration;
 use App\Models\User;
 use App\Notifications\CheckoutCreated;
 use App\Rules\MaxRegistrations;
-use Illuminate\Database\Eloquent\Builder;
+use App\Rules\ProductNotEnded;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class RegistrationController extends Controller
 {
-    /**
-     * Display the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Request $request, Product $product)
-    {
-        $search = $request->q ?? '';
-
-        $registrations = $product->registrations()
-            ->with('user')
-            ->whereIn('status', ['paid', 'verified'])
-            ->whereHas('user', function (Builder $query) use ($search) {
-                $query->where(DB::raw("CONCAT(`name`, ' ', `last_name`)"), 'LIKE', '%'.$search.'%');
-            })
-            ->get();
-
-        return new RegistrationCollection($registrations);
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function campaign(Request $request, Campaign $campaign)
-    {
-        $request->validate([
-            'mode' => 'required|in:online,presencial',
-        ]);
-
-        $registrations = Registration::with('user', 'product')
-            ->whereIn('status', ['paid', 'verified'])
-            ->where(function ($q) use ($campaign, $request) {
-                $q->whereHas('product', function ($q) use ($campaign, $request) {
-                    return $q->where('campaign_id', $campaign->id)
-                        ->where('mode', $request->mode);
-                });
-            })
-            ->groupBy('registrations.user_id')
-            ->get();
-
-        return new RegistrationCollection($registrations);
-    }
-
     /**
      * Store a newly created resource in storage.
      *
@@ -76,6 +27,7 @@ class RegistrationController extends Controller
             'products.*' => [
                 'required',
                 'exists:products,id',
+                new ProductNotEnded,
                 new MaxRegistrations($request),
             ],
             'promo' => 'nullable|string',

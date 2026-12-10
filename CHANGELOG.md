@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- Remove API endpoints for reading product/campaign registrations and looking up campaign registrations by user email.
 - Create customers without passwords, reject customer login and historical authenticated access, and take existing buyers directly to billing.
 - Remove public web registration, preusers and email password recovery, including obsolete customer password instructions.
 - Let web-enabled internal users change their own password with the current password; reserve other users' password and token management for superadmin.
@@ -15,6 +16,7 @@ All notable changes to this project will be documented in this file.
 - Explain one annual subscription per registration in the Luxury paid email and share one activation link across all codes.
 
 ### Fixed
+- Reject normal and Trackit API registrations for events whose product end date has passed, before creating checkouts or registrations.
 - Restrict financial user management to customer data, without role or password changes, and hide password fields for customers.
 - Preserve staff profiles during public registration and reject session-based staff API access.
 - Persist customer profile edits together with merged metadata, including accounts with no previous metadata.

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api;
 
 use App\Rules\MaxRegistrations;
+use App\Rules\ProductNotEnded;
 use App\Models\Product;
 use App\Models\Registration;
 use Illuminate\Foundation\Http\FormRequest;
@@ -43,6 +44,7 @@ class TrackitRegistrationRequest extends FormRequest
                 'required',
                 'integer',
                 'exists:products,id',
+                new ProductNotEnded,
             ],
             'metadata' => ['nullable', 'array'],
             'type' => ['nullable', 'string', 'max:255'],

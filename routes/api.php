@@ -25,8 +25,6 @@ Route::prefix('v1')->group(function () {
     // Route::get('/etm', 'App\Http\Controllers\Api\EtmController@index');
     // Route::get('/iii-congreso-telva', 'App\Http\Controllers\Api\IIICongresoTelvaController@index');
 
-    Route::get('/campaigns/{campaign}/user', 'App\Http\Controllers\Api\CampaignController@user');
-
     // Necesita AUTH
     Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/logout', 'App\Http\Controllers\Api\AuthController@logout');
@@ -34,8 +32,6 @@ Route::prefix('v1')->group(function () {
         Route::middleware([EnsureRoleIsValid::class])->group(function () {
             Route::get('/products', 'App\Http\Controllers\Api\ProductController@index');
             Route::get('/campaigns', 'App\Http\Controllers\Api\CampaignController@index');
-            Route::get('/registrations/{product}', 'App\Http\Controllers\Api\RegistrationController@show');
-            Route::get('/registrations/campaign/{campaign}', 'App\Http\Controllers\Api\RegistrationController@campaign');
             Route::post('/verify/{uniqueId}', 'App\Http\Controllers\Api\VerificationController@update');
             Route::post('/trackit/registration', 'App\Http\Controllers\Api\TrackitRegistrationController@store');
         });

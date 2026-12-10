@@ -17,30 +17,8 @@ Accept: application/json
 %}
 
 
-### Campaign Registrations
-
-GET https://{{url}}/api/v1/registrations/campaign/35?mode=presencial HTTP/1.1
-Accept: application/json
-Authorization: Bearer {{token}}
-
-### Campaign User Registrations
-
-GET https://{{url}}/api/v1/campaigns/35/user HTTP/1.1
-Accept: application/json
-Content-Type: application/json
-Authorization: Bearer {{token}}
-
-{
-  "email": "ruben.silva@expomark.es"
-}
-
 ### Campaigns
 GET https://{{url}}/api/v1/campaigns HTTP/1.1
-Accept: application/json
-Authorization: Bearer {{token}}
-
-### Product Registrations
-GET https://{{url}}/api/v1/registrations/228 HTTP/1.1
 Accept: application/json
 Authorization: Bearer {{token}}
 
