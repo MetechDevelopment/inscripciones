@@ -10,7 +10,10 @@ use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, UsesTenantConnection;
+    use HasApiTokens;
+    use HasFactory;
+    use Notifiable;
+    use UsesTenantConnection;
 
     /**
      * The attributes that are mass assignable.
@@ -106,12 +109,7 @@ class User extends Authenticatable
      */
     public function getFullNameUppercaseAttribute()
     {
-        return "{$this->name} ".strtoupper($this->last_name);
+        return "{$this->name} " . strtoupper($this->last_name);
     }
 
-    public function redirectIfNotPasswordSet()
-    {
-        if (! $this->password) {
-        }
-    }
 }

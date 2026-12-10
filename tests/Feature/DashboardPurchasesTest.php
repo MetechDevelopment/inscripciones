@@ -24,6 +24,10 @@ class DashboardPurchasesTest extends TestCase
             'name' => 'Active campaign',
             'folder' => 'test',
             'partner_id' => $partnerId,
+            'url' => 'https://inscripciones.expansion.com.test',
+            'short_name' => 'Test campaign',
+            'conditions' => 'Test conditions',
+            'legal' => 'Test terms',
             'mailer' => 'array',
             'from_address' => 'test@example.com',
             'from_name' => 'Test',
@@ -89,12 +93,12 @@ class DashboardPurchasesTest extends TestCase
         $this->assertSame(2, $campaign->checkouts_count);
         $this->assertEquals(250, $campaign->amount);
 
-        $data = (new DashboardController)->index()->getData();
+        $data = (new DashboardController())->index()->getData();
         $this->assertSame(array_reverse($expectedInvoices), $data['invoices']->modelKeys());
 
         // Expired campaigns must not leak into latest purchases.
         $db->table('products')->where('id', $productId)->update(['end_date' => now()->subDay()]);
-        $data = (new DashboardController)->index()->getData();
+        $data = (new DashboardController())->index()->getData();
         $this->assertCount(0, $data['invoices']);
     }
 }

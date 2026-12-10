@@ -15,6 +15,8 @@ class TokenController extends Controller
      */
     public function store(Request $request, User $user)
     {
+        $this->authorize('manageTokens', $user);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
         ]);
@@ -33,6 +35,8 @@ class TokenController extends Controller
      */
     public function destroy(User $user, int $id)
     {
+        $this->authorize('manageTokens', $user);
+
         $token = $user->tokens()
             ->where('id', $id)
             ->first();

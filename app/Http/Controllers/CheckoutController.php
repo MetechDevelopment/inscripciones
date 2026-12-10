@@ -17,14 +17,6 @@ class CheckoutController extends Controller
 {
     public function show(Request $request, Checkout $checkout): View|RedirectResponse
     {
-        if (! $checkout->user->password) {
-            return redirect()->route('preusers.show', [
-                'user' => $checkout->user,
-                'checkout' => $checkout,
-                'redirect' => url()->full(),
-            ]);
-        }
-
         $checkout = Checkout::where('token', $request->t)
             ->where(function ($q) {
                 $q->where('status', 'accepted');

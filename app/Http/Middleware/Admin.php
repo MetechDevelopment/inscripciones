@@ -16,14 +16,12 @@ class Admin
      */
     public function handle(Request $request, Closure $next)
     {
-        $response = $next($request);
-
         if (auth()->user()->role !== 'admin' && auth()->user()->role !== 'financial' && auth()->user()->role !== 'superadmin') {
             auth()->logout();
 
             return redirect()->route('login');
         }
 
-        return $response;
+        return $next($request);
     }
 }

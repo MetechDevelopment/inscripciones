@@ -6,12 +6,12 @@ Le damos la bienvenida al {{ $checkout->campaign->name }}.
 Aquí tienes sus entradas:
 {{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 @elseif(empty($checkout->mode()['presencial']))
-Podrá acceder al streaming mediante su email y contraseña.
+Información del streaming en la web del evento.
 @else
 Aquí tienes sus entradas:
 {{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 
-Podrá acceder al streaming mediante su email y contraseña.
+Información del streaming en la web del evento.
 @endif
 
 A través del siguiente enlace podrá acceder a toda la información relativa al evento:

@@ -9,6 +9,7 @@ use App\Models\Registration;
 use App\Models\User;
 use App\Notifications\RegistrationDenied;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -118,7 +119,7 @@ class Table extends Component
 
         foreach ($checkouts as $checkout) {
             $hasNonPaid = $registrations->where('checkout_id', $checkout->id)
-                ->contains(fn ($reg) => $reg->status !== 'paid');
+                ->contains(fn($reg) => $reg->status !== 'paid');
 
             if (! $hasNonPaid) {
                 $skipped++;
@@ -161,7 +162,7 @@ class Table extends Component
         $skipped = 0;
 
         // Paid registrations (checkout amount > 0) — process unique checkouts
-        $paidRegs = $registrations->filter(fn ($reg) => $reg->checkout && $reg->checkout->amount > 0);
+        $paidRegs = $registrations->filter(fn($reg) => $reg->checkout && $reg->checkout->amount > 0);
 
         if ($paidRegs->isNotEmpty()) {
             $paidCheckoutIds = $paidRegs->pluck('checkout_id')->unique()->values()->toArray();
@@ -179,7 +180,7 @@ class Table extends Component
         }
 
         // Free registrations (checkout amount = 0) — process each individually
-        $freeRegs = $registrations->filter(fn ($reg) => $reg->checkout && $reg->checkout->amount == 0);
+        $freeRegs = $registrations->filter(fn($reg) => $reg->checkout && $reg->checkout->amount == 0);
 
         foreach ($freeRegs as $registration) {
             $registration->deny();
@@ -241,12 +242,13 @@ class Table extends Component
 
         $export = new Registrations($registrations);
 
-        return MaatwebsiteExcel::download($export, Str::slug($this->product->name).'.xlsx');
+        return MaatwebsiteExcel::download($export, Str::slug($this->product->name) . '.xlsx');
     }
 
     public function removeCanapero(int $id): void
     {
         $user = User::findOrFail($id);
+        Gate::authorize('update', $user);
 
         $user->status = '';
         $user->save();

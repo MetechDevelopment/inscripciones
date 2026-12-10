@@ -4,10 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    public function __construct()
+    {
+        $this->authorizeResource(User::class, 'user');
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -15,16 +21,16 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $request->validate([
-            'role' => 'required|in:customer,admin',
-        ]);
+        $role = $request->user()->role === 'financial' ? 'customer' : $request->input('role', 'customer');
 
-        $users = User::where('role', $request->role)
+        validator(['role' => $role], ['role' => 'required|in:customer,admin'])->validate();
+
+        $users = User::where('role', $role)
             ->get();
 
         return view('users.index', [
             'users' => $users,
-            'role' => $request->role,
+            'role' => $role,
         ]);
     }
 
@@ -33,9 +39,13 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
-        return view('users.create');
+        $role = $request->input('role', 'customer');
+        validator(['role' => $role], ['role' => 'required|in:customer,admin'])->validate();
+        abort_if($role !== 'customer' && $request->user()->role !== 'superadmin', 403);
+
+        return view('users.create', ['role' => $role]);
     }
 
     /**
@@ -45,12 +55,17 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        abort_if($request->input('role') !== 'customer' && $request->user()->role !== 'superadmin', 403);
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'role' => ['required', 'in:admin,customer'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => [
+                Rule::excludeIf($request->role === 'customer'),
+                'required', 'string', 'min:8', 'max:255', 'confirmed',
+            ],
             'tax_id' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:255'],
             'company' => ['nullable', 'string', 'max:255'],
@@ -62,7 +77,7 @@ class UserController extends Controller
             'name' => $request->name,
             'last_name' => $request->last_name,
             'email' => $request->email,
-            'password' => bcrypt($request->password),
+            'password' => $request->role === 'customer' ? null : bcrypt($request->password),
             'tax_id' => $request->tax_id,
             'phone' => $request->phone,
             'company' => $request->company,
@@ -95,10 +110,16 @@ class UserController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit(User $user)
+    public function edit(Request $request, User $user)
     {
+        $role = $request->user()->role === 'financial' ? $user->role : $request->input('role', $user->role);
+        validator(['role' => $role], ['role' => ['required', Rule::in(array_unique([$user->role, 'admin', 'customer']))]])->validate();
+        abort_if($user->role === 'customer' && $role !== 'customer' && $request->user()->role !== 'superadmin', 403);
+
         return view('users.edit', [
             'user' => $user,
+            'role' => $role,
+            'canSetPassword' => $request->user()->role === 'superadmin' && ! $request->user()->is($user) && $role !== 'customer',
         ]);
     }
 
@@ -110,6 +131,17 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
+        $role = $request->user()->role === 'financial' ? $user->role : $request->input('role', $user->role);
+        $promotingCustomer = $user->role === 'customer' && $role !== 'customer';
+
+        if ($promotingCustomer) {
+            abort_unless($request->user()->role === 'superadmin', 403);
+        }
+
+        if ($user->role !== 'customer' && $request->filled('password')) {
+            $this->authorize('updatePassword', $user);
+        }
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
@@ -120,16 +152,20 @@ class UserController extends Controller
                 'max:255',
                 Rule::unique('users')->ignore($user->id),
             ],
-            'role' => ['required', 'in:admin,customer'],
+            'role' => $request->user()->role === 'financial' ? ['exclude'] : ['sometimes', Rule::in(array_unique([$user->role, 'admin', 'customer']))],
             'tax_id' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:255'],
-            'password' => ['nullable', 'string', 'max:255'],
+            'password' => [
+                Rule::excludeIf($role === 'customer' || $request->user()->role === 'financial'),
+                Rule::requiredIf($promotingCustomer),
+                'nullable', 'string', 'min:8', 'max:255', 'confirmed',
+            ],
             'company' => ['nullable', 'string', 'max:255'],
             'position' => ['nullable', 'string', 'max:255'],
             'data' => ['nullable', 'array'],
         ]);
 
-        $user->update([
+        $attributes = [
             'name' => $request->name,
             'last_name' => $request->last_name,
             'email' => $request->email,
@@ -137,18 +173,27 @@ class UserController extends Controller
             'phone' => $request->phone,
             'company' => $request->company,
             'position' => $request->position,
-            'role' => $request->role,
-        ]);
-
-        if ($request->password) {
-            $user->password = bcrypt($request->password);
-            $user->save();
-        }
+            'role' => $role,
+        ];
 
         if ($request->data) {
-            $user->data = array_unique(array_merge($user->data, $request->data), SORT_REGULAR);
-            $user->save;
+            $attributes['data'] = array_unique(array_merge($user->data ?? [], $request->data), SORT_REGULAR);
         }
+
+        $changingPassword = $role !== 'customer' && $request->user()->role !== 'financial' && $request->filled('password');
+
+        if ($changingPassword) {
+            $attributes['password'] = bcrypt($request->password);
+            $attributes['remember_token'] = Str::random(60);
+        }
+
+        $user->getConnection()->transaction(function () use ($user, $attributes, $changingPassword) {
+            $saved = $user->forceFill($attributes)->save();
+
+            if ($saved && $changingPassword) {
+                $user->tokens()->delete();
+            }
+        });
 
         return redirect()->route('users.show', ['user' => $user]);
     }

@@ -59,14 +59,22 @@
                                 <div class="invalid-feedback">{{ $errors->first('phone') }}</div>
                             @endif
                         </div>
-                        <div class="col-3">
-                            <label for="password">Contraseña</label>
-                            <input type="password" id="password" name="password"
-                                class="form-control form-control-lg {{ $errors->has('password') ? 'is-invalid' : '' }}">
-                            @if ($errors->has('password'))
-                                <div class="invalid-feedback">{{ $errors->first('password') }}</div>
-                            @endif
-                        </div>
+                        @if ($canSetPassword)
+                            <div class="col-3">
+                                <label for="password">Contraseña</label>
+                                <input type="password" id="password" name="password" minlength="8" maxlength="255"
+                                    autocomplete="new-password" {{ $user->role === 'customer' ? 'required' : '' }}
+                                    class="form-control form-control-lg {{ $errors->has('password') ? 'is-invalid' : '' }}">
+                                @if ($errors->has('password'))
+                                    <div class="invalid-feedback">{{ $errors->first('password') }}</div>
+                                @endif
+                            </div>
+                            <div class="col-3">
+                                <label for="password_confirmation">Confirmar contraseña</label>
+                                <input type="password" id="password_confirmation" name="password_confirmation"
+                                    autocomplete="new-password" class="form-control form-control-lg">
+                            </div>
+                        @endif
                     </div>
 
                     <div class="form-row mb-4">
@@ -91,18 +99,24 @@
                         </div>
                         <div class="col-2">
                             <label for="role">Rol</label>
-                            <select id="role" name="role" class="custom-select form-control-lg " required>
-                                <option value="customer" {{ $user->role === 'customer' ? 'selected' : '' }}>
-                                    Asistente</option>
-                                <option value="admin" {{ $user->role === 'admin' ? 'selected' : '' }}>
-                                    Admin</option>
-                                <option value="financial" {{ $user->role === 'financial' ? 'selected' : '' }}>
-                                    Financiero</option>
-                            </select>
+                            @if (Auth::user()->role === 'financial')
+                                <p class="form-control-plaintext">Asistente</p>
+                            @else
+                                <select id="role" name="role" class="custom-select form-control-lg" required
+                                    onchange="window.location.href = '{{ route('users.edit', $user) }}?role=' + this.value">
+                                    @foreach (array_unique([$user->role, 'customer', 'admin']) as $option)
+                                        @continue($option === 'admin' && $user->role === 'customer' && Auth::user()->role !== 'superadmin')
+                                        <option value="{{ $option }}" {{ $role === $option ? 'selected' : '' }}>
+                                            {{ $option === 'customer' ? 'Asistente' : ucfirst($option) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="form-text text-muted">Cambiar el rol recarga el formulario.</small>
+                            @endif
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary pull-right">Guardar</button>
-                    @if (!$user->registrations->count())
+                    @if (Auth::user()->can('delete', $user) && ! $user->registrations->count())
                         <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#deleteModal">
                             Eliminar
                         </button>
@@ -111,6 +125,7 @@
             </div>
         </div>
     </div>
+    @can('delete', $user)
     <x-modal :id="'deleteModal'" :title="'Eliminar usuario'" :footer="''">
         <p>¿Seguro que quieres eliminar el usuario "{{ $user->full_name }}"?</p>
         <form action="{{ route('users.destroy', ['user' => $user]) }}" method="POST">
@@ -119,4 +134,5 @@
             <button type="submit" class="btn btn-danger pull-right">Eliminar</button>
         </form>
     </x-modal>
+    @endcan
 @endsection

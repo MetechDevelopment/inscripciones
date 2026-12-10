@@ -32,6 +32,7 @@
                 </div>
             </div>
         </div>
+        @can('manageTokens', $user)
         <div class="card bg-white mt-4">
             <div class="card-header">
                 <h6 class="card-subtitle mb-2"><strong>Crear nuevo token</strong></h6>
@@ -98,5 +99,6 @@
                 </div>
             </div>
         </div>
+        @endcan
     </div>
 @endsection

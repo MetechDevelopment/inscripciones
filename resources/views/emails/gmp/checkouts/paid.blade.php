@@ -193,9 +193,9 @@
                                                             <tr>
                                                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                                                                     <div style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#2a3a4a;">@if(empty($checkout->mode()['online'])) Aquí tienes tus entradas: <a href="{{ route('tickets.show.checkout', ['checkout'
-                        => $checkout, 'token' => $checkout->token]) }}">{{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}</a> @elseif(empty($checkout->mode()['presencial'])) Podrás acceder al streaming mediante tu email y contraseña. @else Aquí tienes tus entradas: <a href="{{
+                        => $checkout, 'token' => $checkout->token]) }}">{{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}</a> @elseif(empty($checkout->mode()['presencial'])) Información del streaming en la web del evento. @else Aquí tienes tus entradas: <a href="{{
                         route('tickets.show.checkout', ['checkout' => $checkout,
-                        'token' => $checkout->token]) }}">{{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}</a><br>Podrás acceder al streaming mediante tu email y contraseña. @endif</div>
+                        'token' => $checkout->token]) }}">{{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}</a><br>Información del streaming en la web del evento. @endif</div>
                                                                 </td>
                                                             </tr>
                                                             <tr>

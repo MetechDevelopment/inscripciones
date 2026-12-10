@@ -10,6 +10,8 @@ class StatusController extends Controller
 {
     public function update(User $user): RedirectResponse
     {
+        $this->authorize('update', $user);
+
         $user->status = 'canapero';
         $user->save();
 

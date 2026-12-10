@@ -12,9 +12,7 @@ Te esperamos el próximo 1 de octubre en el Espacio Ventas, ubicado en la calle 
 A través del siguiente enlace podrás ver toda la información relativa al evento:
 https://ennovahealthday.diariomedico.com
 
-@if(!empty($checkout->mode()['online'])) Si no recuerdas tu contraseña de acceso, puedes recuperarla en el siguiente enlace:
-https://inscripciones.unidadeditorial.es/password/reset
-@endif
+
 
 Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->products[0]]) }}
 

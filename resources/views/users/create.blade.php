@@ -59,6 +59,7 @@
                         </div>
                     </div>
 
+                    @if ($role !== 'customer')
                     <hr>
                     <div class="form-row">
                         <div class="col">
@@ -80,6 +81,7 @@
                         </div>
                     </div>
                     <hr>
+                    @endif
 
                     <div class="form-row mb-4">
                         <div class="col-5">
@@ -102,14 +104,16 @@
                         </div>
                         <div class="col-2">
                             <label for="role">Rol</label>
-                            <select id="role" name="role" class="custom-select" required>
-                                <option value="customer" {{ old('role') === 'customer' ? 'selected' : '' }}>
-                                    Asistente</option>
-                                <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>
-                                    Admin</option>
-                                <option value="financial" {{ old('role') === 'financial' ? 'selected' : '' }}>
-                                    Financiero</option>
+                            <select id="role" name="role" class="custom-select" required
+                                onchange="window.location.href = '{{ route('users.create') }}?role=' + this.value">
+                                <option value="customer" {{ $role === 'customer' ? 'selected' : '' }}>Asistente</option>
+                                @if (Auth::user()->role === 'superadmin')
+                                    <option value="admin" {{ $role === 'admin' ? 'selected' : '' }}>Admin</option>
+                                @endif
                             </select>
+                            @if (Auth::user()->role === 'superadmin')
+                                <small class="form-text text-muted">Elige el rol antes de completar los datos; cambiarlo recarga el formulario.</small>
+                            @endif
                         </div>
                     </div>
 

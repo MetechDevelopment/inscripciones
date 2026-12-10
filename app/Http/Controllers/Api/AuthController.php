@@ -20,7 +20,6 @@ class AuthController extends Controller
             'phone' => ['nullable', 'string', 'max:255'],
             'company' => ['nullable', 'string', 'max:255'],
             'position' => ['nullable', 'string', 'max:255'],
-            'password' => ['nullable', 'string', 'min:8'],
             'advertising' => ['nullable', 'boolean'],
             'data' => ['nullable', 'array'],
         ]);
@@ -28,20 +27,23 @@ class AuthController extends Controller
         $user = User::firstOrCreate(
             ['email' => $request->email],
             [
-            'name' => $request->name,
-            'last_name' => $request->last_name,
-            'email' => $request->email,
-            'role' => 'customer',
-            'tax_id' => strtoupper($request->tax_id),
-            'phone' => $request->phone,
-            'company' => $request->company,
-            'position' => $request->position,
-            'data' => $request->data,
-            'advertising' => $request->advertising ?: 0,
-            'password' => Hash::make($request->password),
-        ]
+                'name' => $request->name,
+                'last_name' => $request->last_name,
+                'email' => $request->email,
+                'role' => 'customer',
+                'tax_id' => strtoupper($request->tax_id),
+                'phone' => $request->phone,
+                'company' => $request->company,
+                'position' => $request->position,
+                'data' => $request->data,
+                'advertising' => $request->advertising ?: 0,
+                'password' => null,
+            ]
         );
 
+        if ($user->role === 'staff') {
+            return response()->json(['id' => $user->id]);
+        }
 
         // Actualiza datos no existentes o permitidos
         if (!$user->tax_id && $request->tax_id) {
@@ -70,12 +72,12 @@ class AuthController extends Controller
     {
         $request->validate([
             'email' => 'email|required',
-            'password' => 'required'
+            'password' => 'required|string',
         ]);
 
         $user = User::with('registrations')->where('email', $request->email)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (! $user || $user->role === 'customer' || ! $user->password || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
@@ -86,7 +88,7 @@ class AuthController extends Controller
 
         return response([
             'user' => $user,
-            'access_token' => $user->createToken('Auth Token')->plainTextToken
+            'access_token' => $user->createToken('Auth Token')->plainTextToken,
         ]);
     }
 
@@ -95,7 +97,7 @@ class AuthController extends Controller
         $request->user()->token()->revoke();
 
         return response()->json([
-            "message" => "User logged out successfully"
+            "message" => "User logged out successfully",
         ], 200);
     }
 }

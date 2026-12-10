@@ -12,6 +12,7 @@
         <div class="card-body">
             <h4 class="card-title"> <i class="fas fa-user-friends"></i> Usuarios</h4>
                 <div class="mb-1 d-flex justify-content-between">
+                    @if (Auth::user()->role !== 'financial')
                     @if($role === 'admin')
                         <a href="{{ route('users.index', ['role' => 'customer']) }}"
                            class="btn btn-white text-primary border border-primary">Asistentes <i
@@ -21,6 +22,8 @@
                            class="btn btn-white text-primary border border-primary"><i class="fas fa-user-tie"></i>
                             Administradores <i class="lni lni-consulting"></i></a>
                     @endif
+                    @endif
+                    @can('create', \App\Models\User::class)
                     <a class="btn btn-white text-primary border border-primary ml-2"
                        data-toggle="tooltip"
                        data-placement="bottom"
@@ -28,6 +31,7 @@
                        href="{{ route('users.create') }}">
                         Nuevo <i class="ion ion-plus"></i>
                     </a>
+                    @endcan
                 </div>
             <x-users.table :users="$users" />
         </div>

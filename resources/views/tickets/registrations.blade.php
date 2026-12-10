@@ -58,7 +58,7 @@
     </div>
     <div class="no-print advice-container advice-container_online">
         @if(!empty($checkout->mode()['online']))
-        <p>Para inscripciones online, podrás acceder al streaming mediante tu email y contraseña desde:<br>
+        <p>Información del streaming para inscripciones online:<br>
             <a href="{{ $checkout->campaign->url }}" target="_blank">{{ $checkout->campaign->url }}</a>
         </p>
         @endif

@@ -82,13 +82,15 @@
                             <!-- <a href="{{ route('registrations.index') }}" -->
                             <!--     class="list-group-item list-group-item-action bg-white"><i -->
                             <!--         class="lni lni-pencil-alt"></i>&emsp;Inscripciones</a> -->
-                            <a href="{{ route('users.index', ['role' => 'customer']) }}"
-                                class="list-group-item list-group-item-action bg-white"><i
-                                    class="lni lni-users"></i>&emsp;Usuarios</a>
                             <a href="{{ route('partners.index') }}"
                                 class="list-group-item list-group-item-action bg-white"><i
                                     class="lni lni-bookmark-alt"></i>&emsp;Cabeceras</a>
                         @endif
+                        @can('viewAny', \App\Models\User::class)
+                            <a href="{{ route('users.index', ['role' => 'customer']) }}"
+                                class="list-group-item list-group-item-action bg-white"><i
+                                    class="lni lni-users"></i>&emsp;Usuarios</a>
+                        @endcan
                         @if (Auth::user()->role === 'financial' || Auth::user()->role === 'superadmin')
                             <a href="{{ route('invoices.index') }}"
                                 class="list-group-item list-group-item-action bg-white"><i
@@ -137,7 +139,7 @@
                                 <!-- Authentication Links -->
                                 @auth
                                     <li class="nav-item">
-                                        <a class="nav-link" href="{{ route('users.edit', Auth::id()) }}" v-pre>
+                                        <a class="nav-link" href="{{ route('account.password.edit') }}" v-pre>
                                             {{ Auth::user()->name }} {{ Auth::user()->last_name }}
                                         </a>
                                     </li>

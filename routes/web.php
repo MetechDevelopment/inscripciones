@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\CheckoutController;
@@ -9,7 +10,6 @@ use App\Http\Controllers\EmailController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PartnerController;
-use App\Http\Controllers\PreUserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\TicketController;
@@ -38,9 +38,6 @@ Route::get('/', function () {
 Route::get('/terminos-y-condiciones', [PageController::class, 'terminos'])->name('terminos-y-condiciones');
 Route::get('/politica-de-privacidad', [PageController::class, 'politica'])->name('politica-de-privacidad');
 
-Route::get('/preusers/{user}/{checkout}', [PreUserController::class, 'show'])->name('preusers.show');
-Route::post('/preusers/{user}', [PreUserController::class, 'update'])->name('preusers.update');
-
 Route::get('/checkouts/{checkout}', [CheckoutController::class, 'show'])->name('checkouts');
 Route::post('/checkouts/{checkout}', [CheckoutController::class, 'update'])->name('checkouts.update');
 Route::get('/checkouts/payment/{checkout}', [CheckoutController::class, 'payment'])->name('checkouts.payment');
@@ -62,7 +59,12 @@ Route::get('tpv/return/{checkout}', [TpvController::class, 'return'])->name('tpv
 // Calendar
 Route::get('/calendar/{product}', [CalendarController::class, 'show'])->name('calendar.show');
 
-Auth::routes();
+Auth::routes(['register' => false, 'reset' => false]);
+
+Route::middleware('auth')->group(function () {
+    Route::get('/account/password', [PasswordController::class, 'edit'])->name('account.password.edit');
+    Route::put('/account/password', [PasswordController::class, 'update'])->name('account.password.update');
+});
 
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

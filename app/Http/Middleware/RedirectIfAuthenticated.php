@@ -23,6 +23,14 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
+                if (in_array(Auth::guard($guard)->user()->role, ['customer', 'staff'], true)) {
+                    Auth::guard($guard)->logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+
+                    continue;
+                }
+
                 return redirect(RouteServiceProvider::HOME);
             }
         }

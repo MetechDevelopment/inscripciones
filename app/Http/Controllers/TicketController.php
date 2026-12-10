@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Notifications\RegistrationAsigned as RegistrationAsignedNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class TicketController extends Controller
 {
@@ -122,7 +121,6 @@ class TicketController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', $unique],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
             'advertising' => ['nullable', 'boolean'],
         ]);
 
@@ -131,15 +129,15 @@ class TicketController extends Controller
                 'name' => $request->name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
-                'password' => Hash::make($request->password),
+                'role' => 'customer',
+                'password' => null,
                 'advertising' => $request->advertising ?: 0,
             ]);
-        } else {
+        } elseif ($user->role === 'customer') {
             $user->update([
                 'name' => $request->name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
-                'password' => Hash::make($request->password),
                 'advertising' => $request->advertising ?: 0,
             ]);
         }

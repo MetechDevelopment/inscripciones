@@ -5,11 +5,22 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- Create customers without passwords, reject customer login and historical authenticated access, and take existing buyers directly to billing.
+- Remove public web registration, preusers and email password recovery, including obsolete customer password instructions.
+- Let web-enabled internal users change their own password with the current password; reserve other users' password and token management for superadmin.
+- Restrict staff to API access, with staff account management exclusively available to superadmin.
+- Run automated tests against fresh in-memory SQLite databases instead of shared MySQL, without loading local environment files.
 - Reduce the general API rate limit from 60 to 30 requests per minute per user or IP.
 - Prefix paid checkout acceptance email subjects with "Pago ".
 - Explain one annual subscription per registration in the Luxury paid email and share one activation link across all codes.
 
 ### Fixed
+- Restrict financial user management to customer data, without role or password changes, and hide password fields for customers.
+- Preserve staff profiles during public registration and reject session-based staff API access.
+- Persist customer profile edits together with merged metadata, including accounts with no previous metadata.
+- Make customer promotions atomic with credential replacement and token revocation, and hide unauthorized promotion options.
+- Restore API token creation with the nullable expiry column required by Sanctum.
+- Preserve existing account credentials during ticket assignment and allow internal accounts to buy and receive tickets without changing their profiles.
 - Include verified purchases in campaign purchase counts, revenue and the dashboard's latest purchases.
 - Display verified purchases as paid instead of cancelled in financial and dashboard invoice tables.
 - Prevent public registration from changing existing account passwords or assigning privileged roles to new accounts.

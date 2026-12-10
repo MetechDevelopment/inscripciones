@@ -54,36 +54,6 @@
                             </div>
                         </div>
 
-                        <hr>
-
-                        <div class="form-group row">
-                            <label for="password" class="col-md-4 col-form-label text-md-right">{{ __('Contraseña') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="new-password">
-
-                                @error('password')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <label for="password-confirm" class="col-md-4 col-form-label text-md-right">{{ __('Confirmar contraseña') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required autocomplete="new-password">
-                            </div>
-
-                            @error('password_confirmation')
-                            <span class="invalid-feedback" role="alert">
-                                <strong>{{ $message }}</strong>
-                            </span>
-                            @enderror
-                        </div>
-
                         <div class="form-group row">
                             <div class="col">
                                 Al registrarse declara aceptar los <a href="{{ route('terminos-y-condiciones', ['c' => $registration->campaign]) }}" target="_blank">términos y condiciones</a> de uso y la <a class="text-xs-center js-uecookiespolicy-preferences-show" href="http://cookies.unidadeditorial.es" target="_blank">política de cookies</a>.

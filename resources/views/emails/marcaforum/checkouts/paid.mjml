@@ -39,8 +39,7 @@
                             >{{ route('tickets.show.checkout', ['checkout' =>
                             $checkout, 'token' => $checkout->token]) }}</a
                         >
-                        @elseif(empty($checkout->mode()['presencial'])) Podrá
-                        acceder al streaming mediante su email y contraseña.
+                        @elseif(empty($checkout->mode()['presencial'])) Información del streaming en la web del evento.
                         @else Aquí tienes sus entradas:
                         <a
                             href="{{
@@ -49,8 +48,7 @@
                             >{{ route('tickets.show.checkout', ['checkout' =>
                             $checkout, 'token' => $checkout->token]) }}</a
                         ><br />
-                        Podrá acceder al streaming mediante su email y
-                        contraseña. @endif
+                        Información del streaming en la web del evento. @endif
                     </mj-text>
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         >A través del siguiente enlace podrá acceder a toda la

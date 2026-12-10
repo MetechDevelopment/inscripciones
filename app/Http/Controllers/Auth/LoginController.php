@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
 
 class LoginController extends Controller
 {
@@ -21,11 +23,15 @@ class LoginController extends Controller
 
     use AuthenticatesUsers;
 
-    /**
-     * Where to redirect users after login.
-     *
-     * @var string
-     */
+    protected function attemptLogin(Request $request)
+    {
+        return $this->guard()->attemptWhen(
+            $this->credentials($request),
+            fn(User $user) => ! in_array($user->role, ['customer', 'staff'], true),
+            $request->boolean('remember')
+        );
+    }
+
     protected $redirectTo = RouteServiceProvider::HOME;
 
     /**
