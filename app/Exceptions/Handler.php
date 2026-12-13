@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -26,6 +27,18 @@ class Handler extends ExceptionHandler
         'password',
         'password_confirmation',
     ];
+
+    public function render($request, Throwable $e): Response
+    {
+        $response = parent::render($request, $e);
+
+        if ($request->isMethod('POST') && $request->is('api/v1/registration')) {
+            return response()->json('KO', $response->getStatusCode(), $response->headers->all())
+                ->header('Content-Type', 'application/json');
+        }
+
+        return $response;
+    }
 
     /**
      * Register the exception handling callbacks for the application.

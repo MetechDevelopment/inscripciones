@@ -33,7 +33,6 @@ class RegistrationController extends Controller
             'promo' => 'nullable|string',
         ]);
 
-        $response = [];
         $amount = 0;
         $firstAction = null;
 
@@ -60,8 +59,6 @@ class RegistrationController extends Controller
             if (! $firstAction) {
                 $firstAction = $registration->product->first_action;
             }
-
-            $response['registrations'][] = $registration;
         }
 
         $checkout->update([
@@ -91,8 +88,6 @@ class RegistrationController extends Controller
             $checkout->user->notify(new CheckoutCreated($checkout));
         }
 
-        $response['checkout'] = $checkout;
-
-        return response()->json($response);
+        return response()->json('OK');
     }
 }

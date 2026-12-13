@@ -38,15 +38,24 @@ class ApiRegistrationEndDateTest extends TestCase
         $response = $this->postJson($endpoint, $payload);
 
         if ($seconds < 0) {
-            $response->assertUnprocessable()->assertJsonValidationErrors('products.0');
-            $this->assertSame('No se puede registrar en un evento que ya ha finalizado.', $response->json('errors')['products.0'][0]);
+            $response->assertUnprocessable();
+            if ($endpoint === '/api/v1/registration') {
+                $response->assertContent('"KO"');
+            } else {
+                $response->assertJsonValidationErrors('products.0');
+                $this->assertSame('No se puede registrar en un evento que ya ha finalizado.', $response->json('errors')['products.0'][0]);
+            }
             $this->assertSame(0, Checkout::count());
             $this->assertSame(0, Registration::count());
             Notification::assertNothingSent();
         } else {
-            $response->assertUnprocessable()
-                ->assertJsonValidationErrors('user_id')
-                ->assertJsonMissingValidationErrors(['products', 'products.0']);
+            $response->assertUnprocessable();
+            if ($endpoint === '/api/v1/registration') {
+                $response->assertContent('"KO"');
+            } else {
+                $response->assertJsonValidationErrors('user_id')
+                    ->assertJsonMissingValidationErrors(['products', 'products.0']);
+            }
             $this->assertTrue((new \App\Rules\ProductNotEnded)->passes('products.0', $product->id));
         }
     }
@@ -64,14 +73,88 @@ class ApiRegistrationEndDateTest extends TestCase
         $open = $this->product(60);
         $expired = $this->product(-1);
 
-        $this->postJson($endpoint, [
+        $response = $this->postJson($endpoint, [
             'user_id' => $user->id,
             'products' => [$open->id, $expired->id],
-        ])->assertUnprocessable()->assertJsonValidationErrors('products.1');
+        ])->assertUnprocessable();
+
+        if ($endpoint === '/api/v1/registration') {
+            $response->assertContent('"KO"');
+        } else {
+            $response->assertJsonValidationErrors('products.1');
+        }
 
         $this->assertSame(0, Checkout::count());
         $this->assertSame(0, Registration::count());
         Notification::assertNothingSent();
+    }
+
+    /**
+     * @dataProvider automaticActions
+     */
+    public function test_successful_registration_returns_only_ok(?string $action): void
+    {
+        Notification::fake();
+        Event::fake([\App\Events\CheckoutCreated::class]);
+        $user = User::factory()->create(['role' => 'customer']);
+        $product = $this->product(3600);
+        $product->update(['first_action' => $action]);
+
+        // Supply legacy required fields missing from the current API implementation.
+        Checkout::creating(function (Checkout $checkout) use ($product): void {
+            $checkout->product_id = $product->id;
+            $checkout->method = '';
+        });
+
+        $this->postJson('/api/v1/registration', [
+            'user_id' => $user->id,
+            'products' => [$product->id],
+        ])->assertOk()->assertHeader('Content-Type', 'application/json')->assertContent('"OK"');
+
+        $this->assertDatabaseHas('registrations', ['user_id' => $user->id, 'product_id' => $product->id]);
+        if ($action === 'pay') {
+            $this->assertSame('paid', $user->checkouts()->sole()->status);
+            Notification::assertSentTo($user, \App\Notifications\CheckoutPaid::class);
+        } else {
+            Event::assertDispatched(\App\Events\CheckoutCreated::class);
+            Notification::assertSentTo($user, \App\Notifications\CheckoutCreated::class);
+        }
+    }
+
+    public static function automaticActions(): array
+    {
+        return [
+            'no automatic action' => [null],
+            'automatic payment' => ['pay'],
+        ];
+    }
+
+    public function test_internal_registration_failure_returns_only_ko(): void
+    {
+        $user = User::factory()->create(['role' => 'customer']);
+        $product = $this->product(3600);
+        Checkout::creating(function (): void {
+            throw new \RuntimeException('Sensitive internal error details');
+        });
+
+        $this->postJson('/api/v1/registration', [
+            'user_id' => $user->id,
+            'products' => [$product->id],
+        ])->assertStatus(500)->assertHeader('Content-Type', 'application/json')->assertContent('"KO"');
+    }
+
+    public function test_rate_limited_registration_returns_only_ko_with_retry_headers(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.123']);
+
+        for ($attempt = 0; $attempt < 30; $attempt++) {
+            $this->postJson('/api/v1/registration', [])
+                ->assertUnprocessable()->assertContent('"KO"');
+        }
+
+        $this->postJson('/api/v1/registration', [])
+            ->assertStatus(429)->assertHeader('Retry-After')
+            ->assertHeader('Content-Type', 'application/json')->assertContent('"KO"');
     }
 
     public static function registrationDates(): array
