@@ -16,6 +16,16 @@ use Tests\TestCase;
 
 class ApiResponsePrivacyTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withHeaders([
+            'User-Agent' => 'Trackit test browser',
+            'Referer' => 'https://trackit.expomark.es/login',
+        ]);
+    }
+
     public function test_login_returns_only_status_and_a_usable_token_and_revokes_old_tokens(): void
     {
         $user = User::factory()->create(['role' => 'staff', 'last_name' => 'Private']);

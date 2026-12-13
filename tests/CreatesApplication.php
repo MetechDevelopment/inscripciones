@@ -22,13 +22,14 @@ trait CreatesApplication
      */
     public function createApplication()
     {
-        $app = require __DIR__ . '/../bootstrap/app.php';
+        $app = require __DIR__.'/../bootstrap/app.php';
 
         if ($app->configurationIsCached()) {
             throw new RuntimeException('Tests require uncached configuration.');
         }
 
-        $app->instance(LoadEnvironmentVariables::class, new class extends LoadEnvironmentVariables {
+        $app->instance(LoadEnvironmentVariables::class, new class extends LoadEnvironmentVariables
+        {
             public function bootstrap(Application $app): void
             {
                 // PHPUnit provides the test environment; do not read any environment files.
@@ -62,7 +63,7 @@ trait CreatesApplication
         $this->normalizeTestSchema();
         $this->seedTestPartner();
 
-        $tenant = new Tenant();
+        $tenant = new Tenant;
         $tenant->setAttribute('id', 1);
         $tenant->setAttribute('name', 'Test Tenant');
         $tenant->setAttribute('domain', 'inscripciones.expansion.com.test');
@@ -76,6 +77,13 @@ trait CreatesApplication
     private function normalizeTestSchema(): void
     {
         $schema = Schema::connection('tenant');
+
+        if ($schema->hasColumn('products', 'domain')
+            && ! $schema->hasColumn('products', 'url')) {
+            $schema->table('products', function (Blueprint $table): void {
+                $table->renameColumn('domain', 'url');
+            });
+        }
 
         if ($schema->hasColumn('addresses', 'street_address')
             && ! $schema->hasColumn('addresses', 'street_number')) {

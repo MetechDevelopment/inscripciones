@@ -2,10 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Events\CheckoutCreated;
 use App\Models\Checkout;
 use App\Models\Product;
-use App\Models\Registration;
 use App\Models\User;
+use App\Notifications\CheckoutPaid;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
@@ -15,6 +16,16 @@ use Tests\TestCase;
 
 class ApiRegistrationEndDateTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withHeaders([
+            'User-Agent' => 'Registration test browser',
+            'Referer' => 'https://events.example.test/form',
+        ]);
+    }
+
     /**
      * @dataProvider registrationDates
      */
@@ -22,7 +33,7 @@ class ApiRegistrationEndDateTest extends TestCase
     {
         $this->travelTo(now()->startOfSecond());
         Notification::fake();
-        Event::fake([\App\Events\CheckoutCreated::class]);
+        Event::fake([CheckoutCreated::class]);
         Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
         $user = User::factory()->create(['role' => 'customer']);
         $product = $this->product($seconds);
@@ -67,7 +78,7 @@ class ApiRegistrationEndDateTest extends TestCase
     {
         $this->travelTo(now()->startOfSecond());
         Notification::fake();
-        Event::fake([\App\Events\CheckoutCreated::class]);
+        Event::fake([CheckoutCreated::class]);
         Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
         $user = User::factory()->create(['role' => 'customer']);
         $open = $this->product(60);
@@ -98,7 +109,7 @@ class ApiRegistrationEndDateTest extends TestCase
     public function test_successful_registration_returns_only_ok(?string $action): void
     {
         Notification::fake();
-        Event::fake([\App\Events\CheckoutCreated::class]);
+        Event::fake([CheckoutCreated::class]);
         $user = User::factory()->create(['role' => 'customer']);
         $product = $this->product(3600);
         $product->update(['first_action' => $action]);
@@ -113,9 +124,9 @@ class ApiRegistrationEndDateTest extends TestCase
         $this->assertDatabaseHas('registrations', ['user_id' => $user->id, 'product_id' => $product->id]);
         if ($action === 'pay') {
             $this->assertSame('paid', $user->checkouts()->sole()->status);
-            Notification::assertSentTo($user, \App\Notifications\CheckoutPaid::class);
+            Notification::assertSentTo($user, CheckoutPaid::class);
         } else {
-            Event::assertDispatched(\App\Events\CheckoutCreated::class);
+            Event::assertDispatched(CheckoutCreated::class);
             Notification::assertSentTo($user, \App\Notifications\CheckoutCreated::class);
         }
     }
@@ -199,6 +210,7 @@ class ApiRegistrationEndDateTest extends TestCase
         return Product::create([
             'campaign_id' => $campaignId,
             'product_id' => (string) Str::uuid(),
+            'url' => 'https://events.example.test',
             'name' => 'End date test product',
             'price' => 0,
             'start_date' => now()->subDay(),

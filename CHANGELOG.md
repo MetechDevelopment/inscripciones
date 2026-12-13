@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- Restrict API login to HTTPS Referers from trackit.expomark.es, trackit.metech.es, trackit-2.pages.dev and trackit-unified.metech.workers.dev, requiring a non-empty User-Agent and returning HTTP 403 with only "KO" for blocked requests.
+- Remove public API product details and registration counts. Require a non-empty User-Agent and a Referer matching the exact scheme, host and port of every requested product URL before registration, rejecting other origins with HTTP 403.
 - Remove Trackit API registration. Return only "OK"/"KO" from verification, and an "OK" status with the access token from login (or "KO" on failure), without user profiles or registrations.
 - Register products together with user data through `/api/v1/registration`: require email, update existing profiles or create customers, and remove standalone `/api/v1/register` and `user_id` input.
 - Return only the JSON string "OK" or "KO" from `/api/v1/registration`, without registration, checkout, personal data or error details, preserving HTTP status codes.

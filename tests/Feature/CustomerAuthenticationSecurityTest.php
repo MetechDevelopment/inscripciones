@@ -9,6 +9,16 @@ use Tests\TestCase;
 
 class CustomerAuthenticationSecurityTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withHeaders([
+            'User-Agent' => 'Trackit test browser',
+            'Referer' => 'https://trackit.expomark.es/login',
+        ]);
+    }
+
     use DatabaseTransactions;
 
     public function test_customer_with_a_historical_password_cannot_log_in_on_web_or_api(): void
@@ -58,7 +68,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
     public function test_historical_customer_remember_cookie_does_not_restore_access(): void
     {
         $user = User::factory()->create(['role' => 'customer']);
-        $cookie = $user->id . '|' . $user->remember_token . '|' . $user->password;
+        $cookie = $user->id.'|'.$user->remember_token.'|'.$user->password;
 
         $this->withCookie(Auth::guard('web')->getRecallerName(), $cookie)
             ->get('/account/password')->assertRedirect('/login');
@@ -110,7 +120,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
     public function test_staff_remember_cookie_cannot_restore_web_access(): void
     {
         $user = User::factory()->create(['role' => 'staff']);
-        $cookie = $user->id . '|' . $user->remember_token . '|' . $user->password;
+        $cookie = $user->id.'|'.$user->remember_token.'|'.$user->password;
 
         $this->withCookie(Auth::guard('web')->getRecallerName(), $cookie)
             ->get('/account/password')->assertRedirect('/login');
@@ -143,7 +153,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
 
         $this->withCredentials()
             ->withCookie($session->getName(), $session->getId())
-            ->getJson('/api/v1/products', ['Origin' => 'http://localhost'])
+            ->getJson('/api/v1/products', ['Origin' => 'http://localhost', 'Referer' => 'http://localhost'])
             ->assertUnauthorized()
             ->assertCookie($session->getName())
             ->assertSessionMissing($sessionKey);

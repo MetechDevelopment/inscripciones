@@ -1,7 +1,7 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\EnsureRoleIsValid;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,7 +17,6 @@ use App\Http\Middleware\EnsureRoleIsValid;
 Route::prefix('v1')->group(function () {
     Route::post('/login', 'App\Http\Controllers\Api\AuthController@login');
     Route::post('/registration', 'App\Http\Controllers\Api\RegistrationController@store');
-    Route::get('/products/{product}', 'App\Http\Controllers\Api\ProductController@show');
 
     // Específico de Productos sin AUTH
     // Route::get('/iii-foro/streaming-noauth', 'App\Http\Controllers\Api\IIIForoController@streamingNoAuth');

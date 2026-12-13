@@ -1,29 +1,29 @@
 @url = inscripciones.expansion.com
 
 ### login
+# Requires credentials, a non-empty User-Agent and an HTTPS Referer from exactly:
+# trackit.expomark.es, trackit.metech.es, trackit-2.pages.dev,
+# trackit-unified.metech.workers.dev. Blocked requests return HTTP 403 with "KO".
 # @name login
 
 POST https://{{url}}/api/v1/login HTTP/1.1
 Content-Type: application/json
 Accept: application/json
+User-Agent: Trackit API client
+Referer: https://trackit.expomark.es/
 
 {
-  "email": "ruben.silva@expomark.es",
-  "password": "*Med1aS*"
+  "email": "{{login_email}}",
+  "password": "{{login_password}}"
 }
 
 > {%
-  client.global.set("token", response.body.token);
+  client.global.set("token", response.body.access_token);
 %}
 
 
 ### Campaigns
 GET https://{{url}}/api/v1/campaigns HTTP/1.1
-Accept: application/json
-Authorization: Bearer {{token}}
-
-### Product By User Metadata
-GET https://{{url}}/api/v1/products/221?filter[metadata]=user_id,12145 HTTP/1.1
 Accept: application/json
 Authorization: Bearer {{token}}
 
@@ -33,25 +33,23 @@ Accept: application/json
 Authorization: Bearer {{token}}
 
 ### Register User And Products
+# Set product_url to the registration page URL.
+# Referer must share scheme, host and effective port with every requested product.url.
+# User-Agent is required; these headers are an additional restriction, not authentication.
 POST https://{{url}}/api/v1/registration HTTP/1.1
 Content-Type: application/json
 Accept: application/json
+User-Agent: Registration API client
+Referer: {{product_url}}
 
 {
   "name": "Test",
   "last_name": "Registration",
   "email": "registration@example.test",
   "advertising": 1,
-  "company": "Example",
-  "phone": "123456789",
-  "position": "Developer",
-  "tax_id": "ABC123",
   "products": [
     228
-  ],
-  "metadata": {
-    "url": "https://example.test"
-  }
+  ]
 }
 
 ### Verify Registration

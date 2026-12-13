@@ -20,6 +20,16 @@ use Tests\TestCase;
 
 class PublicRegistrationSecurityTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withHeaders([
+            'User-Agent' => 'Registration test browser',
+            'Referer' => 'https://events.example.test/form',
+        ]);
+    }
+
     #[DataProvider('existingAccounts')]
     public function test_api_registration_preserves_existing_account_credentials(string $role, ?string $password): void
     {
@@ -392,6 +402,7 @@ class PublicRegistrationSecurityTest extends TestCase
         return Product::query()->create([
             'campaign_id' => $campaignId,
             'product_id' => (string) Str::uuid(),
+            'url' => 'https://events.example.test',
             'name' => 'End date test product',
             'price' => 0,
             'start_date' => now()->subDay(),
