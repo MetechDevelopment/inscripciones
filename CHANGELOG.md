@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- Register products together with user data through `/api/v1/registration`: require email, update existing profiles or create customers, and remove standalone `/api/v1/register` and `user_id` input.
 - Return only the JSON string "OK" or "KO" from `/api/v1/registration`, without registration, checkout, personal data or error details, preserving HTTP status codes.
 - Remove API endpoints for reading product/campaign registrations and looking up campaign registrations by user email.
 - Create customers without passwords, reject customer login and historical authenticated access, and take existing buyers directly to billing.

@@ -16,7 +16,6 @@ use App\Http\Middleware\EnsureRoleIsValid;
 
 Route::prefix('v1')->group(function () {
     Route::post('/login', 'App\Http\Controllers\Api\AuthController@login');
-    Route::post('/register', 'App\Http\Controllers\Api\AuthController@register');
     Route::post('/registration', 'App\Http\Controllers\Api\RegistrationController@store');
     Route::get('/products/{product}', 'App\Http\Controllers\Api\ProductController@show');
 

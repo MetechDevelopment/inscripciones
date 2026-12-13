@@ -29,9 +29,15 @@ class ApiRegistrationEndDateTest extends TestCase
         $payload = ['user_id' => $user->id];
         $payload[$singleProduct ? 'product_id' : 'products'] = $singleProduct ? $product->id : [$product->id];
 
-        if ($seconds >= 0) {
-            // Stop before checkout creation: the migrated schema requires product_id,
-            // but both existing API flows create checkouts without that column.
+        if ($endpoint === '/api/v1/registration') {
+            $payload = array_merge($payload, [
+                'name' => $user->name,
+                'last_name' => 'Test',
+                'email' => $user->email,
+            ]);
+            unset($payload['user_id']);
+        } elseif ($seconds >= 0) {
+            // Trackit still creates checkouts without the required product_id column.
             unset($payload['user_id']);
         }
 
@@ -48,14 +54,12 @@ class ApiRegistrationEndDateTest extends TestCase
             $this->assertSame(0, Checkout::count());
             $this->assertSame(0, Registration::count());
             Notification::assertNothingSent();
+        } elseif ($endpoint === '/api/v1/registration') {
+            $response->assertOk()->assertContent('"OK"');
+            $this->assertSame(1, $user->registrations()->count());
         } else {
-            $response->assertUnprocessable();
-            if ($endpoint === '/api/v1/registration') {
-                $response->assertContent('"KO"');
-            } else {
-                $response->assertJsonValidationErrors('user_id')
-                    ->assertJsonMissingValidationErrors(['products', 'products.0']);
-            }
+            $response->assertUnprocessable()->assertJsonValidationErrors('user_id')
+                ->assertJsonMissingValidationErrors(['products', 'products.0']);
             $this->assertTrue((new \App\Rules\ProductNotEnded)->passes('products.0', $product->id));
         }
     }
@@ -75,6 +79,9 @@ class ApiRegistrationEndDateTest extends TestCase
 
         $response = $this->postJson($endpoint, [
             'user_id' => $user->id,
+            'name' => $user->name,
+            'last_name' => 'Test',
+            'email' => $user->email,
             'products' => [$open->id, $expired->id],
         ])->assertUnprocessable();
 
@@ -100,14 +107,10 @@ class ApiRegistrationEndDateTest extends TestCase
         $product = $this->product(3600);
         $product->update(['first_action' => $action]);
 
-        // Supply legacy required fields missing from the current API implementation.
-        Checkout::creating(function (Checkout $checkout) use ($product): void {
-            $checkout->product_id = $product->id;
-            $checkout->method = '';
-        });
-
         $this->postJson('/api/v1/registration', [
-            'user_id' => $user->id,
+            'name' => $user->name,
+            'last_name' => 'Test',
+            'email' => $user->email,
             'products' => [$product->id],
         ])->assertOk()->assertHeader('Content-Type', 'application/json')->assertContent('"OK"');
 
@@ -138,7 +141,9 @@ class ApiRegistrationEndDateTest extends TestCase
         });
 
         $this->postJson('/api/v1/registration', [
-            'user_id' => $user->id,
+            'name' => $user->name,
+            'last_name' => 'Test',
+            'email' => $user->email,
             'products' => [$product->id],
         ])->assertStatus(500)->assertHeader('Content-Type', 'application/json')->assertContent('"KO"');
     }

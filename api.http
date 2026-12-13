@@ -32,36 +32,26 @@ GET https://{{url}}/api/v1/products?campaign_id=45&mode=presencial HTTP/1.1
 Accept: application/json
 Authorization: Bearer {{token}}
 
-### Register User
-POST https://{{url}}/api/v1/register HTTP/1.1
-Content-Type: application/json
-Accept: application/json
-
-{
-  "advertising": 1,
-  "company": "Metech",
-  "email": "ruben.silva+2@expomark.es",
-  "last_name": "Silva2 Rodríguez",
-  "name": "Rubén",
-  "phone": "645893229",
-  "position": "Desarrollador",
-  "tax_id": "32323232C"
-}
-
-### Create Registration
+### Register User And Products
 POST https://{{url}}/api/v1/registration HTTP/1.1
 Content-Type: application/json
 Accept: application/json
-Authorization: Bearer {{token}}
 
 {
+  "name": "Test",
+  "last_name": "Registration",
+  "email": "registration@example.test",
+  "advertising": 1,
+  "company": "Example",
+  "phone": "123456789",
+  "position": "Developer",
+  "tax_id": "ABC123",
   "products": [
     228
   ],
   "metadata": {
-    "url": "https://google.es"
-  },
-  "user_id": 1
+    "url": "https://example.test"
+  }
 }
 
 ### Trackit Registration
