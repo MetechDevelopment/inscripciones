@@ -17,7 +17,7 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = User::with('registrations')->where('email', $request->email)->first();
+        $user = User::where('email', $request->email)->first();
 
         if (! $user || $user->role === 'customer' || ! $user->password || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
@@ -29,7 +29,7 @@ class AuthController extends Controller
         $user->tokens()->delete();
 
         return response([
-            'user' => $user,
+            'status' => 'OK',
             'access_token' => $user->createToken('Auth Token')->plainTextToken,
         ]);
     }

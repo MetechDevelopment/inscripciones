@@ -32,7 +32,7 @@ class Handler extends ExceptionHandler
     {
         $response = parent::render($request, $e);
 
-        if ($request->isMethod('POST') && $request->is('api/v1/registration')) {
+        if ($request->isMethod('POST') && $request->is('api/v1/registration', 'api/v1/login', 'api/v1/verify/*')) {
             return response()->json('KO', $response->getStatusCode(), $response->headers->all())
                 ->header('Content-Type', 'application/json');
         }

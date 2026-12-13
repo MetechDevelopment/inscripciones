@@ -36,31 +36,27 @@ class ApiRegistrationEndDateTest extends TestCase
                 'email' => $user->email,
             ]);
             unset($payload['user_id']);
-        } elseif ($seconds >= 0) {
-            // Trackit still creates checkouts without the required product_id column.
-            unset($payload['user_id']);
         }
 
         $response = $this->postJson($endpoint, $payload);
 
-        if ($seconds < 0) {
-            $response->assertUnprocessable();
-            if ($endpoint === '/api/v1/registration') {
-                $response->assertContent('"KO"');
-            } else {
-                $response->assertJsonValidationErrors('products.0');
-                $this->assertSame('No se puede registrar en un evento que ya ha finalizado.', $response->json('errors')['products.0'][0]);
-            }
-            $this->assertSame(0, Checkout::count());
-            $this->assertSame(0, Registration::count());
+        if ($endpoint === '/api/v1/trackit/registration') {
+            $response->assertNotFound();
+            $this->assertDatabaseCount('checkouts', 0);
+            $this->assertDatabaseCount('registrations', 0);
             Notification::assertNothingSent();
-        } elseif ($endpoint === '/api/v1/registration') {
+
+            return;
+        }
+
+        if ($seconds < 0) {
+            $response->assertUnprocessable()->assertContent('"KO"');
+            $this->assertDatabaseCount('checkouts', 0);
+            $this->assertDatabaseCount('registrations', 0);
+            Notification::assertNothingSent();
+        } else {
             $response->assertOk()->assertContent('"OK"');
             $this->assertSame(1, $user->registrations()->count());
-        } else {
-            $response->assertUnprocessable()->assertJsonValidationErrors('user_id')
-                ->assertJsonMissingValidationErrors(['products', 'products.0']);
-            $this->assertTrue((new \App\Rules\ProductNotEnded)->passes('products.0', $product->id));
         }
     }
 
@@ -83,16 +79,16 @@ class ApiRegistrationEndDateTest extends TestCase
             'last_name' => 'Test',
             'email' => $user->email,
             'products' => [$open->id, $expired->id],
-        ])->assertUnprocessable();
+        ]);
 
         if ($endpoint === '/api/v1/registration') {
-            $response->assertContent('"KO"');
+            $response->assertUnprocessable()->assertContent('"KO"');
         } else {
-            $response->assertJsonValidationErrors('products.1');
+            $response->assertNotFound();
         }
 
-        $this->assertSame(0, Checkout::count());
-        $this->assertSame(0, Registration::count());
+        $this->assertDatabaseCount('checkouts', 0);
+        $this->assertDatabaseCount('registrations', 0);
         Notification::assertNothingSent();
     }
 

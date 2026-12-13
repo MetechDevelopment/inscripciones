@@ -19,7 +19,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
 
         $this->post('/login', $credentials)->assertSessionHasErrors('email');
         $this->assertGuest();
-        $this->postJson('/api/v1/login', $credentials)->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson('/api/v1/login', $credentials)->assertUnprocessable()->assertContent('"KO"');
 
         $this->assertSame($originalHash, $user->fresh()->password);
         $this->assertSame(0, $user->tokens()->count());
@@ -32,7 +32,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
         $this->postJson('/api/v1/login', [
             'email' => $user->email,
             'password' => 'password',
-        ])->assertUnprocessable()->assertJsonValidationErrors('email');
+        ])->assertUnprocessable()->assertContent('"KO"');
 
         $this->assertGuest();
     }
@@ -91,7 +91,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
         Auth::guard('web')->logout();
 
         $this->postJson('/api/v1/login', $credentials)
-            ->assertOk()->assertJsonStructure(['access_token', 'user' => ['id']]);
+            ->assertOk()->assertJsonStructure(['status', 'access_token'])->assertJsonPath('status', 'OK')->assertJsonMissingPath('user');
     }
 
     public function test_staff_cannot_log_in_on_web_or_restore_a_historical_web_session(): void

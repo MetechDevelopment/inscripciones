@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\RegistrationResource;
 use App\Models\Checkout;
 use App\Models\Registration;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class VerificationController extends Controller
@@ -13,9 +13,9 @@ class VerificationController extends Controller
     /**
      * Display the specified resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return JsonResponse
      */
-    public function update(Request $request, string $uniqueId)
+    public function update(Request $request, string $uniqueId): JsonResponse
     {
         $request->validate([
             'product_id' => 'required_without:campaign_id|exists:products,id',
@@ -47,7 +47,7 @@ class VerificationController extends Controller
             $this->verifyCheckout($checkout);
         }
 
-        return new RegistrationResource($registration);
+        return response()->json('OK');
     }
 
     private function getFirstRegistration(Request $request, string $uniqueId, ?Checkout $checkout = null)
