@@ -44,7 +44,7 @@ class PublicRegistrationSecurityTest extends TestCase
             'email' => $user->email,
             'password' => 'replacement-password',
             'role' => 'admin',
-        ]))->assertOk()->assertContent('"OK"');
+        ]))->assertOk()->assertContent('');
 
         $user->refresh();
         $this->assertSame($originalHash, $user->password);
@@ -70,7 +70,7 @@ class PublicRegistrationSecurityTest extends TestCase
         ]);
         unset($data['advertising']);
 
-        $this->postJson('/api/v1/registration', $data)->assertOk()->assertContent('"OK"');
+        $this->postJson('/api/v1/registration', $data)->assertOk()->assertContent('');
 
         $this->assertSame($original, $user->fresh()->getAttributes());
     }
@@ -89,7 +89,7 @@ class PublicRegistrationSecurityTest extends TestCase
             'tax_id' => 'abc123',
             'phone' => '987654321',
             'data' => ['new'],
-        ]))->assertOk()->assertContent('"OK"');
+        ]))->assertOk()->assertContent('');
 
         $user->refresh();
         $this->assertSame('ABC123', $user->tax_id);
@@ -123,7 +123,7 @@ class PublicRegistrationSecurityTest extends TestCase
         $response = $this->postJson('/api/v1/registration', $data)->assertOk();
 
         $user = User::query()->where('email', $data['email'])->firstOrFail();
-        $response->assertContent('"OK"');
+        $response->assertContent('');
         $this->assertSame('customer', $user->role);
         $this->assertNull($user->password);
     }
@@ -136,23 +136,65 @@ class PublicRegistrationSecurityTest extends TestCase
         $response = $this->postJson('/api/v1/registration', $data)->assertOk();
 
         $user = User::query()->where('email', $data['email'])->firstOrFail();
-        $response->assertContent('"OK"');
+        $response->assertContent('');
         $this->assertSame('customer', $user->role);
         $this->assertNull($user->password);
     }
 
-    public function test_registration_with_an_automatic_action_returns_only_ok(): void
+    public function test_registration_with_an_automatic_action_returns_an_empty_200(): void
     {
         $data = $this->registrationData();
         Product::query()->findOrFail($data['products'][0])->update(['first_action' => 'pay']);
 
         $this->postJson('/api/v1/registration', $data)
-            ->assertOk()->assertHeader('Content-Type', 'application/json')->assertContent('"OK"');
+            ->assertOk()->assertContent('');
 
         $user = User::query()->where('email', $data['email'])->firstOrFail();
         $this->assertSame('paid', $user->checkouts()->sole()->status);
         $this->assertSame(1, $user->registrations()->count());
         Notification::assertSentTo($user, CheckoutPaid::class);
+    }
+
+    public function test_registration_returns_laravel_validation_errors_with_or_without_json_accept(): void
+    {
+        config(['app.debug' => true]);
+
+        foreach ([true, false] as $json) {
+            $response = $json
+                ? $this->postJson('/api/v1/registration', [])
+                : $this->post('/api/v1/registration', []);
+
+            $response->assertUnprocessable()
+                ->assertHeader('Content-Type', 'application/json')
+                ->assertJsonStructure(['message', 'errors'])
+                ->assertJsonValidationErrors(['name', 'last_name', 'email', 'products'])
+                ->assertJsonPath('errors.email.0', 'El email es obligatorio para registrar al usuario.');
+
+            $this->assertIsString($response->json('message'));
+            $this->assertSame(['message', 'errors'], array_keys($response->json()));
+        }
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('registrations', 0);
+        $this->assertDatabaseCount('checkouts', 0);
+    }
+
+    public function test_registration_validation_does_not_echo_submitted_personal_data(): void
+    {
+        $data = $this->registrationData();
+        $data['email'] = 'private-invalid-email';
+        $data['phone'] = 'private-phone';
+        $data['company'] = 'Private company';
+
+        $this->postJson('/api/v1/registration', $data)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email'])
+            ->assertDontSee($data['email'], false)
+            ->assertDontSee($data['phone'], false)
+            ->assertDontSee($data['company'], false);
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('registrations', 0);
     }
 
     public function test_rate_limited_registration_returns_only_ko_and_preserves_retry_headers(): void
@@ -161,7 +203,7 @@ class PublicRegistrationSecurityTest extends TestCase
 
         for ($attempt = 0; $attempt < 30; $attempt++) {
             $this->postJson('/api/v1/registration', [])
-                ->assertUnprocessable()->assertContent('"KO"');
+                ->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
         }
 
         $this->postJson('/api/v1/registration', [])
@@ -192,7 +234,7 @@ class PublicRegistrationSecurityTest extends TestCase
         $data['promo'] = 'INVITATION';
 
         $this->postJson('/api/v1/registration', $data)->assertOk()
-            ->assertContent('"OK"');
+            ->assertContent('');
 
         $user = User::query()->where('email', $data['email'])->firstOrFail();
         $checkout = $user->checkouts()->sole();
@@ -222,7 +264,7 @@ class PublicRegistrationSecurityTest extends TestCase
         $response = $this->postJson('/api/v1/registration', $data)->assertOk();
 
         $user = User::query()->where('email', $data['email'])->firstOrFail();
-        $response->assertContent('"OK"');
+        $response->assertContent('');
         $this->assertSame(1, $user->registrations()->count());
         $this->assertSame($user->id, $user->checkouts()->sole()->user_id);
         $this->assertSame(0, $other->registrations()->count());
@@ -253,7 +295,7 @@ class PublicRegistrationSecurityTest extends TestCase
         $this->postJson('/api/v1/registration', [
             'user_id' => $user->id,
             'products' => $data['products'],
-        ])->assertUnprocessable()->assertContent('"KO"');
+        ])->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
 
         $this->assertSame(1, User::query()->count());
         $this->assertSame(0, $user->registrations()->count());
@@ -266,7 +308,7 @@ class PublicRegistrationSecurityTest extends TestCase
         $data['products'] = $products;
 
         $this->postJson('/api/v1/registration', $data)
-            ->assertUnprocessable()->assertContent('"KO"');
+            ->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
 
         $this->assertDatabaseMissing('users', ['email' => $data['email']]);
         $this->assertDatabaseCount('checkouts', 0);
@@ -291,7 +333,7 @@ class PublicRegistrationSecurityTest extends TestCase
         $data['products'][] = $this->product(-60)->id;
 
         $this->postJson('/api/v1/registration', $data)
-            ->assertUnprocessable()->assertContent('"KO"');
+            ->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
 
         $this->assertDatabaseMissing('users', ['email' => $data['email']]);
         $this->assertDatabaseCount('registrations', 0);
@@ -307,7 +349,8 @@ class PublicRegistrationSecurityTest extends TestCase
         $data['company'] = 'Must not be saved';
 
         $this->postJson('/api/v1/registration', $data)
-            ->assertUnprocessable()->assertContent('"KO"');
+            ->assertUnprocessable()->assertJsonValidationErrors(['products'])
+            ->assertJsonPath('errors.products.0', 'No se puede registrar dos veces al mismo evento.');
 
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseCount('registrations', 1);
@@ -322,7 +365,7 @@ class PublicRegistrationSecurityTest extends TestCase
         $data['products'][] = $data['products'][0];
 
         $this->postJson('/api/v1/registration', $data)
-            ->assertUnprocessable()->assertContent('"KO"');
+            ->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
 
         $this->assertDatabaseMissing('users', ['email' => $data['email']]);
         $this->assertDatabaseCount('registrations', 0);

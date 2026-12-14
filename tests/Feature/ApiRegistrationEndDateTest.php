@@ -61,12 +61,12 @@ class ApiRegistrationEndDateTest extends TestCase
         }
 
         if ($seconds < 0) {
-            $response->assertUnprocessable()->assertContent('"KO"');
+            $response->assertUnprocessable()->assertJsonValidationErrors(['products.0']);
             $this->assertDatabaseCount('checkouts', 0);
             $this->assertDatabaseCount('registrations', 0);
             Notification::assertNothingSent();
         } else {
-            $response->assertOk()->assertContent('"OK"');
+            $response->assertOk()->assertContent('');
             $this->assertSame(1, $user->registrations()->count());
         }
     }
@@ -93,7 +93,7 @@ class ApiRegistrationEndDateTest extends TestCase
         ]);
 
         if ($endpoint === '/api/v1/registration') {
-            $response->assertUnprocessable()->assertContent('"KO"');
+            $response->assertUnprocessable()->assertJsonValidationErrors(['products.1']);
         } else {
             $response->assertNotFound();
         }
@@ -106,7 +106,7 @@ class ApiRegistrationEndDateTest extends TestCase
     /**
      * @dataProvider automaticActions
      */
-    public function test_successful_registration_returns_only_ok(?string $action): void
+    public function test_successful_registration_returns_an_empty_200(?string $action): void
     {
         Notification::fake();
         Event::fake([CheckoutCreated::class]);
@@ -119,7 +119,7 @@ class ApiRegistrationEndDateTest extends TestCase
             'last_name' => 'Test',
             'email' => $user->email,
             'products' => [$product->id],
-        ])->assertOk()->assertHeader('Content-Type', 'application/json')->assertContent('"OK"');
+        ])->assertOk()->assertContent('');
 
         $this->assertDatabaseHas('registrations', ['user_id' => $user->id, 'product_id' => $product->id]);
         if ($action === 'pay') {
@@ -161,7 +161,7 @@ class ApiRegistrationEndDateTest extends TestCase
 
         for ($attempt = 0; $attempt < 30; $attempt++) {
             $this->postJson('/api/v1/registration', [])
-                ->assertUnprocessable()->assertContent('"KO"');
+                ->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
         }
 
         $this->postJson('/api/v1/registration', [])

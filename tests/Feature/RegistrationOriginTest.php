@@ -31,7 +31,7 @@ class RegistrationOriginTest extends TestCase
         $this->postJson('/api/v1/registration', $this->payload([$product->id]), [
             'User-Agent' => 'Registration browser',
             'Referer' => $referer,
-        ])->assertOk()->assertContent('"OK"');
+        ])->assertOk()->assertContent('');
 
         $user = User::where('email', 'origin@example.test')->firstOrFail();
         $this->assertSame(1, $user->registrations()->count());
@@ -164,7 +164,7 @@ class RegistrationOriginTest extends TestCase
         $this->postJson('/api/v1/registration', $this->payload([$first->id, $second->id]), [
             'User-Agent' => 'Registration browser',
             'Referer' => 'https://events.example.test/form',
-        ])->assertOk()->assertContent('"OK"');
+        ])->assertOk()->assertContent('');
 
         $this->assertDatabaseCount('registrations', 2);
         $this->assertDatabaseCount('checkouts', 1);

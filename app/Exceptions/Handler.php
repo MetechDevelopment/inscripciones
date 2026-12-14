@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -33,6 +34,10 @@ class Handler extends ExceptionHandler
         $response = parent::render($request, $e);
 
         if ($request->isMethod('POST') && $request->is('api/v1/registration', 'api/v1/login', 'api/v1/verify/*')) {
+            if ($e instanceof ValidationException && $request->is('api/v1/registration')) {
+                return $this->invalidJson($request, $e);
+            }
+
             return response()->json('KO', $response->getStatusCode(), $response->headers->all())
                 ->header('Content-Type', 'application/json');
         }

@@ -9,14 +9,14 @@ use App\Models\Checkout;
 use App\Models\Product;
 use App\Models\User;
 use App\Notifications\CheckoutCreated;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
 
 class RegistrationController extends Controller
 {
-    public function store(RegistrationRequest $request): JsonResponse
+    public function store(RegistrationRequest $request): Response
     {
-        return (new Checkout)->getConnection()->transaction(function () use ($request): JsonResponse {
+        return (new Checkout)->getConnection()->transaction(function () use ($request): Response {
             $user = $this->resolveUser($request);
             /** @var non-empty-array<array-key, int|string> $productIds */
             $productIds = $request->validated('products');
@@ -90,7 +90,7 @@ class RegistrationController extends Controller
                 });
             }
 
-            return response()->json('OK');
+            return response()->noContent(200);
         });
     }
 

@@ -9,7 +9,7 @@ All notable changes to this project will be documented in this file.
 - Remove public API product details and registration counts. Require a non-empty User-Agent and a Referer matching the exact scheme, host and port of every requested product URL before registration, rejecting other origins with HTTP 403.
 - Remove Trackit API registration. Return only "OK"/"KO" from verification, and an "OK" status with the access token from login (or "KO" on failure), without user profiles or registrations.
 - Register products together with user data through `/api/v1/registration`: require email, update existing profiles or create customers, and remove standalone `/api/v1/register` and `user_id` input.
-- Return only the JSON string "OK" or "KO" from `/api/v1/registration`, without registration, checkout, personal data or error details, preserving HTTP status codes.
+- Return HTTP 200 with an empty body after successful `/api/v1/registration`, without registration, checkout or personal data; return Laravel-standard HTTP 422 validation responses with `message` and field-specific `errors`.
 - Remove API endpoints for reading product/campaign registrations and looking up campaign registrations by user email.
 - Create customers without passwords, reject customer login and historical authenticated access, and take existing buyers directly to billing.
 - Remove public web registration, preusers and email password recovery, including obsolete customer password instructions.

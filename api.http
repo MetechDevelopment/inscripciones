@@ -33,6 +33,7 @@ Accept: application/json
 Authorization: Bearer {{token}}
 
 ### Register User And Products
+# Success: HTTP 200 with an empty body. Validation: HTTP 422 with Laravel message/errors.
 # Set product_url to the registration page URL.
 # Referer must share scheme, host and effective port with every requested product.url.
 # User-Agent is required; these headers are an additional restriction, not authentication.
