@@ -74,6 +74,14 @@ trait CreatesApplication
         return $app;
     }
 
+    protected function removeLegacyCheckoutProductColumn(): void
+    {
+        Schema::connection('tenant')->table('checkouts', function (Blueprint $table): void {
+            $table->dropUnique(['product_id', 'user_id', 'amount']);
+            $table->dropColumn('product_id');
+        });
+    }
+
     private function normalizeTestSchema(): void
     {
         $schema = Schema::connection('tenant');

@@ -19,6 +19,8 @@ class RegistrationOriginTest extends TestCase
     {
         parent::setUp();
 
+        $this->removeLegacyCheckoutProductColumn();
+
         Notification::fake();
         Event::fake([CheckoutCreated::class]);
     }

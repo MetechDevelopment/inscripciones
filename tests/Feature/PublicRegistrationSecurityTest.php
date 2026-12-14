@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -23,6 +24,8 @@ class PublicRegistrationSecurityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->removeLegacyCheckoutProductColumn();
 
         $this->withHeaders([
             'User-Agent' => 'Registration test browser',
@@ -220,7 +223,7 @@ class PublicRegistrationSecurityTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => $data['email']]);
     }
 
-    public function test_user_and_multiple_products_are_registered_together(): void
+    public function test_user_and_multiple_products_are_registered_together_without_a_checkout_product_column(): void
     {
         $data = $this->registrationData();
         $first = Product::query()->findOrFail($data['products'][0]);
@@ -238,6 +241,10 @@ class PublicRegistrationSecurityTest extends TestCase
 
         $user = User::query()->where('email', $data['email'])->firstOrFail();
         $checkout = $user->checkouts()->sole();
+        $this->assertFalse(Schema::connection('tenant')->hasColumn('checkouts', 'product_id'));
+        $this->assertArrayNotHasKey('product_id', $checkout->getAttributes());
+        $this->assertEquals($data['products'], $checkout->products()->orderBy('products.id')->pluck('products.id')->all());
+        $this->assertSame($first->campaign_id, $checkout->campaign->id);
         $this->assertSame(2, $checkout->registrations()->count());
         $this->assertSame($user->id, $checkout->user_id);
         $this->assertEquals(50, $checkout->amount);

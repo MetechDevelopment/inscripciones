@@ -29,7 +29,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
 
         $this->post('/login', $credentials)->assertSessionHasErrors('email');
         $this->assertGuest();
-        $this->postJson('/api/v1/login', $credentials)->assertUnprocessable()->assertContent('"KO"');
+        $this->postJson('/api/v1/login', $credentials)->assertUnprocessable()->assertJsonValidationErrors(['email']);
 
         $this->assertSame($originalHash, $user->fresh()->password);
         $this->assertSame(0, $user->tokens()->count());
@@ -42,7 +42,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
         $this->postJson('/api/v1/login', [
             'email' => $user->email,
             'password' => 'password',
-        ])->assertUnprocessable()->assertContent('"KO"');
+        ])->assertUnprocessable()->assertJsonValidationErrors(['email']);
 
         $this->assertGuest();
     }

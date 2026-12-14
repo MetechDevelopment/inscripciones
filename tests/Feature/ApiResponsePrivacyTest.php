@@ -46,7 +46,7 @@ class ApiResponsePrivacyTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/products')->assertOk();
     }
 
-    public function test_login_validation_and_invalid_credentials_return_only_ko(): void
+    public function test_login_validation_and_invalid_credentials_return_laravel_errors(): void
     {
         $user = User::factory()->create(['role' => 'staff']);
 
@@ -56,10 +56,40 @@ class ApiResponsePrivacyTest extends TestCase
             ['email' => 'missing@example.test', 'password' => 'password'],
         ] as $payload) {
             $this->postJson('/api/v1/login', $payload)
-                ->assertUnprocessable()->assertHeader('Content-Type', 'application/json')->assertContent('"KO"');
+                ->assertUnprocessable()->assertHeader('Content-Type', 'application/json')->assertJsonStructure(['message', 'errors']);
         }
 
         $this->assertSame(0, $user->tokens()->count());
+    }
+
+    public function test_login_credentials_errors_do_not_disclose_whether_an_account_exists(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        $customer = User::factory()->create(['role' => 'customer']);
+        $existingToken = $staff->createToken('existing');
+
+        foreach ([
+            ['email' => $staff->email, 'password' => 'incorrect'],
+            ['email' => 'missing@example.test', 'password' => 'password'],
+            ['email' => $customer->email, 'password' => 'password'],
+        ] as $payload) {
+            $this->postJson('/api/v1/login', $payload)->assertUnprocessable()->assertExactJson([
+                'message' => 'The provided credentials are incorrect.',
+                'errors' => ['email' => ['The provided credentials are incorrect.']],
+            ]);
+        }
+
+        $this->assertTrue($staff->tokens()->whereKey($existingToken->accessToken->id)->exists());
+        $this->assertSame(1, $staff->tokens()->count());
+        $this->assertSame(0, $customer->tokens()->count());
+    }
+
+    public function test_login_validation_identifies_missing_fields_without_json_accept(): void
+    {
+        $this->post('/api/v1/login', [])->assertUnprocessable()
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJsonValidationErrors(['email', 'password'])
+            ->assertJsonStructure(['message', 'errors']);
     }
 
     public function test_internal_login_errors_return_only_ko_even_with_debug_enabled(): void
@@ -93,7 +123,9 @@ class ApiResponsePrivacyTest extends TestCase
         $this->assertSame('verified', $registration->fresh()->status);
         $this->assertSame('verified', $registration->checkout->fresh()->status);
 
-        $this->postJson($url, $payload)->assertUnprocessable()->assertContent('"KO"');
+        $this->postJson($url, $payload)->assertUnprocessable()
+            ->assertJsonValidationErrors(['unique_id'])
+            ->assertJsonPath('errors.unique_id.0', 'Acceso realizado anteriormente');
         $this->postJson($url, $payload + ['allow-duplicates' => true])->assertOk()->assertContent('"OK"');
     }
 
@@ -129,17 +161,36 @@ class ApiResponsePrivacyTest extends TestCase
         $this->assertSame('paid', $registration->checkout->fresh()->status);
     }
 
-    public function test_invalid_verification_requests_return_only_ko(): void
+    public function test_invalid_verification_requests_return_laravel_errors(): void
     {
         $registration = $this->registration();
         Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
 
         $this->postJson('/api/v1/verify/'.$registration->unique_id, [])
-            ->assertUnprocessable()->assertContent('"KO"');
+            ->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
         $this->postJson('/api/v1/verify/unknown', ['product_id' => $registration->product_id])
-            ->assertUnprocessable()->assertContent('"KO"');
+            ->assertUnprocessable()->assertExactJson([
+                'message' => 'Registro no existente.',
+                'errors' => ['unique_id' => ['Registro no existente.']],
+            ]);
 
         $this->assertSame('paid', $registration->fresh()->status);
+    }
+
+    public function test_verification_lookup_failure_is_not_exposed_as_a_validation_error(): void
+    {
+        $registration = $this->registration();
+        Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
+        config(['app.debug' => true]);
+        Registration::retrieved(function (): void {
+            throw new RuntimeException('Private lookup details including SQL');
+        });
+
+        $this->postJson('/api/v1/verify/'.$registration->unique_id, [
+            'product_id' => $registration->product_id,
+        ])->assertStatus(500)->assertContent('"KO"');
+
+        $this->assertDatabaseHas('registrations', ['id' => $registration->id, 'status' => 'paid']);
     }
 
     public function test_internal_verification_errors_return_only_ko_even_with_debug_enabled(): void
@@ -166,7 +217,7 @@ class ApiResponsePrivacyTest extends TestCase
                 Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
             }
             for ($attempt = 0; $attempt < 30; $attempt++) {
-                $this->postJson($endpoint, [])->assertContent('"KO"');
+                $this->postJson($endpoint, [])->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
             }
 
             $this->postJson($endpoint, [])

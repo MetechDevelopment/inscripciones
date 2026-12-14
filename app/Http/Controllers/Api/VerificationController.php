@@ -5,15 +5,15 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Checkout;
 use App\Models\Registration;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class VerificationController extends Controller
 {
     /**
      * Display the specified resource.
-     *
-     * @return JsonResponse
      */
     public function update(Request $request, string $uniqueId): JsonResponse
     {
@@ -27,8 +27,10 @@ class VerificationController extends Controller
 
         try {
             $registration = $this->getFirstRegistration($request, $uniqueId, $checkout);
-        } catch (\Throwable $th) {
-            abort(422, 'Registro no existente: ' . $th->getMessage());
+        } catch (ModelNotFoundException) {
+            throw ValidationException::withMessages([
+                'unique_id' => ['Registro no existente.'],
+            ]);
         }
 
         if (! $checkout) {
@@ -86,8 +88,10 @@ class VerificationController extends Controller
         if ($guard) {
             try {
                 $registration->guardAgainstAlreadyVerifiedRegistration();
-            } catch (\Throwable $th) {
-                abort(422, $th->getMessage());
+            } catch (\Throwable) {
+                throw ValidationException::withMessages([
+                    'unique_id' => ['Acceso realizado anteriormente'],
+                ]);
             }
         }
 
@@ -100,8 +104,10 @@ class VerificationController extends Controller
         if ($guard) {
             try {
                 $checkout->guardAgainstAlreadyVerified();
-            } catch (\Throwable $th) {
-                abort(422, $th->getMessage());
+            } catch (\Throwable) {
+                throw ValidationException::withMessages([
+                    'unique_id' => ['Acceso realizado anteriormente'],
+                ]);
             }
         }
 

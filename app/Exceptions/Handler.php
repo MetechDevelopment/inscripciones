@@ -34,7 +34,7 @@ class Handler extends ExceptionHandler
         $response = parent::render($request, $e);
 
         if ($request->isMethod('POST') && $request->is('api/v1/registration', 'api/v1/login', 'api/v1/verify/*')) {
-            if ($e instanceof ValidationException && $request->is('api/v1/registration')) {
+            if ($e instanceof ValidationException) {
                 return $this->invalidJson($request, $e);
             }
 

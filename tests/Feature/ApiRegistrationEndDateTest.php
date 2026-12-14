@@ -20,6 +20,8 @@ class ApiRegistrationEndDateTest extends TestCase
     {
         parent::setUp();
 
+        $this->removeLegacyCheckoutProductColumn();
+
         $this->withHeaders([
             'User-Agent' => 'Registration test browser',
             'Referer' => 'https://events.example.test/form',

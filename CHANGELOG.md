@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - Restrict API login to HTTPS Referers from trackit.expomark.es, trackit.metech.es, trackit-2.pages.dev and trackit-unified.metech.workers.dev, requiring a non-empty User-Agent and returning HTTP 403 with only "KO" for blocked requests.
 - Remove public API product details and registration counts. Require a non-empty User-Agent and a Referer matching the exact scheme, host and port of every requested product URL before registration, rejecting other origins with HTTP 403.
-- Remove Trackit API registration. Return only "OK"/"KO" from verification, and an "OK" status with the access token from login (or "KO" on failure), without user profiles or registrations.
+- Remove Trackit API registration. Return only "OK" from successful verification and an "OK" status with the access token from successful login, without user profiles or registrations; expose Laravel-standard HTTP 422 errors for invalid credentials, invalid inputs, missing registrations and duplicate verification, without internal exception details.
 - Register products together with user data through `/api/v1/registration`: require email, update existing profiles or create customers, and remove standalone `/api/v1/register` and `user_id` input.
 - Return HTTP 200 with an empty body after successful `/api/v1/registration`, without registration, checkout or personal data; return Laravel-standard HTTP 422 validation responses with `message` and field-specific `errors`.
 - Remove API endpoints for reading product/campaign registrations and looking up campaign registrations by user email.
@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 - Explain one annual subscription per registration in the Luxury paid email and share one activation link across all codes.
 
 ### Fixed
+- Prevent HTTP 500 during API registration on tenant databases without the legacy checkout product column; link products through registrations.
 - Reject normal and Trackit API registrations for events whose product end date has passed, before creating checkouts or registrations.
 - Restrict financial user management to customer data, without role or password changes, and hide password fields for customers.
 - Preserve staff profiles during public registration and reject session-based staff API access.

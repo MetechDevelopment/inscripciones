@@ -38,7 +38,6 @@ class RegistrationController extends Controller
 
             $checkout = Checkout::query()->create([
                 'user_id' => $user->id,
-                'product_id' => $productIds[array_key_first($productIds)],
                 'method' => '',
                 'amount' => $request->promo ? 0.00 : $amount,
                 'token' => uniqid(),

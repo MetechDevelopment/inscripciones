@@ -1,6 +1,7 @@
 @url = inscripciones.expansion.com
 
 ### login
+# Validation/credentials: HTTP 422 with Laravel message/errors; no account details.
 # Requires credentials, a non-empty User-Agent and an HTTPS Referer from exactly:
 # trackit.expomark.es, trackit.metech.es, trackit-2.pages.dev,
 # trackit-unified.metech.workers.dev. Blocked requests return HTTP 403 with "KO".
@@ -54,6 +55,7 @@ Referer: {{product_url}}
 }
 
 ### Verify Registration
+# Validation/missing registration/already verified: HTTP 422 with Laravel message/errors.
 POST https://{{url}}/api/v1/verify/67d2cd7b590aa?campaign_id=34 HTTP/1.1
 Accept: application/json
 Content-Type: application/json
