@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - Add bulk verification for registrations and campaign-specific transactional email templates.
 
 ### Changed
+- Require PHP 8.5 and replace the abandoned ticket QR generator with DefectiveCode QR Code, preserving ticket identifiers, colours and sizes.
 - Use public ULIDs in API resources, filters and public web links while retaining internal numeric keys; invalidate previous public links and QR codes by rotating checkout and ticket access credentials.
 - Require checkout credentials throughout billing, discounts and payment, accept only the buyer's billing addresses, and prevent caching or referrer leakage from private links.
 - Allow activating or deactivating API registrations from product forms, showing their status in the backoffice without hiding inactive events or preventing existing ticket verification.
@@ -53,6 +54,7 @@ All notable changes to this project will be documented in this file.
 - Explain one annual subscription per registration in the Luxury paid email and share one activation link across all codes.
 
 ### Fixed
+- Avoid deprecated MySQL SSL configuration constants on PHP 8.5 without changing connection options.
 - Reject signed payment callbacks whose order, amount, currency or merchant does not match the checkout.
 - Verify only registrations belonging to the requested campaign, track duplicate access independently per campaign, and roll back partial verification on failure.
 - Fix API logout to revoke only the current Sanctum access token without failing for session-authenticated requests or deleting other tokens.

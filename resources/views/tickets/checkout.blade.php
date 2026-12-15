@@ -45,7 +45,7 @@
                                 <div class="mt-2 flex flex-col justify-center text-sm">
                                     @if ($checkout->products[0]->mode === 'presencial')
                                         <div class="qr mx-auto w-48 text-center">
-                                            {{ SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(200)->backgroundColor(243, 244, 246)->generate($checkout->token) }}
+                                            {{ DefectiveCode\QrCode\Laravel\Facades\QrCode::format('svg')->size(200)->backgroundColor(243, 244, 246)->generate($checkout->token) }}
                                             <p class="mt-2">{{ $checkout->token }}</p>
                                         </div>
                                     @else

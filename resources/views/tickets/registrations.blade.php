@@ -161,7 +161,7 @@
                                 </svg>
                                 {{ $registration->unique_id }}</a>
                         @else
-                            {{ SimpleSoftwareIO\QrCode\Facades\QrCode::color(...$brand['color'])->format('svg')->generate($registration->unique_id) }}
+                            {{ DefectiveCode\QrCode\Laravel\Facades\QrCode::color(...$brand['color'])->format('svg')->generate($registration->unique_id) }}
                             <p>{{ $registration->unique_id }}</p>
                         @endif
                     </div>

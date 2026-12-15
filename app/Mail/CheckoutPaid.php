@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\Campaign;
 use App\Models\Checkout;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
@@ -83,7 +84,7 @@ class CheckoutPaid extends Mailable
             }
 
             $registrations = $this->checkout->registrations()
-                ->whereHas('product', function ($query) use ($lockedCampaign): void {
+                ->whereHas('product', function (Builder $query) use ($lockedCampaign): void {
                     $query->where('campaign_id', $lockedCampaign->id);
                 })
                 ->orderBy('id')
@@ -108,7 +109,7 @@ class CheckoutPaid extends Mailable
             }
 
             return $this->checkout->registrations()
-                ->whereHas('product', function ($query) use ($lockedCampaign): void {
+                ->whereHas('product', function (Builder $query) use ($lockedCampaign): void {
                     $query->where('campaign_id', $lockedCampaign->id);
                 })
                 ->orderBy('id')
