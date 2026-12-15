@@ -1,0 +1,115 @@
+/* Tailwind */
+@import 'tailwindcss';
+
+/* Flux UI */
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+/* Dark theme variant support */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: Inter, sans-serif;
+
+    --color-zinc-50: var(--color-neutral-50);
+    --color-zinc-100: var(--color-neutral-100);
+    --color-zinc-200: var(--color-neutral-200);
+    --color-zinc-300: var(--color-neutral-300);
+    --color-zinc-400: var(--color-neutral-400);
+    --color-zinc-500: var(--color-neutral-500);
+    --color-zinc-600: var(--color-neutral-600);
+    --color-zinc-700: var(--color-neutral-700);
+    --color-zinc-800: var(--color-neutral-800);
+    --color-zinc-900: var(--color-neutral-900);
+    --color-zinc-950: var(--color-neutral-950);
+
+    --color-accent: oklch(0.846 0.183 114.5);
+    --color-accent-content: oklch(0.653 0.14 114.4);
+    --color-accent-foreground: oklch(0.363 0.074 114.7);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: oklch(0.892 0.152 113.2);
+        --color-accent-content: oklch(0.892 0.152 113.2);
+        --color-accent-foreground: oklch(0.192 0.034 114.5);
+    }
+    .telva {
+        --color-accent: var(--color-pink-600);
+    }
+
+    .marca {
+        --color-accent: var(--color-red-600);
+    }
+
+    .diariomedico {
+        --color-accent: var(--color-sky-700);
+    }
+
+    .expansion {
+        --color-accent: var(--color-blue-600);
+    }
+
+    [data-tenant="unidadeditorial.es"] {
+        --color-accent: #027487;
+        --color-accent-content: #026575;
+        --color-accent-foreground: #ffffff;
+    }
+
+    [data-tenant="unidadeditorial.es"].dark {
+        --color-accent: #03b4ce;
+        --color-accent-content: #67e8f9;
+        --color-accent-foreground: #042f36;
+    }
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+    :root {
+        --cobra-svg-fill-primary: #003573;
+        --cobra-svg-fill-secondary: #2765aa;
+
+        @variant dark {
+            --cobra-svg-fill-primary: #fff;
+            --cobra-svg-fill-secondary: #fff;
+        }
+    }
+}
+
+/* Laravel 12 defaults */
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+/* fluxUI */
+@source "../../vendor/livewire/flux-pro/stubs/**/*.blade.php";
+@source "../../vendor/livewire/flux/stubs/**/*.blade.php";
+
+@source inline("{text-,bg-,border-}{yellow,indigo,rose,teal,violet,stone,pink.slate,fuchsia.neutral,lime,amber,cyan,fuchsia,red,zinc}-400");
+@source inline("{dark:text-,text-}{yellow,indigo,rose,teal,violet,stone,pink.slate,fuchsia.neutral,lime,amber,cyan,fuchsia,red,zinc}-{400/10,200/50}");
+
+[data-flux-field] {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply ring-accent ring-offset-accent-foreground ring-2 ring-offset-2 outline-hidden;
+}
+
+/* Brand */
+#logo svg {
+    width: 100%;
+    height: 100%;
+}

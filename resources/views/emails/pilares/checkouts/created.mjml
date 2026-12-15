@@ -34,7 +34,7 @@
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         >Gracias por su interés en asistir a
-                        <strong>{{ $checkout->campaign->name }}</strong>.</mj-text
+                        <strong>{{ $acknowledgementEventNames ?? $checkout->campaign->name }}</strong>.</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         >Próximamente recibirá un correo con la confirmación de su plaza.</mj-text

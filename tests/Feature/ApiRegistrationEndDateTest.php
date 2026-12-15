@@ -3,15 +3,15 @@
 namespace Tests\Feature;
 
 use App\Events\CheckoutCreated;
-use App\Models\Checkout;
+use App\Models\Campaign;
 use App\Models\Product;
 use App\Models\User;
-use App\Notifications\CheckoutPaid;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ApiRegistrationEndDateTest extends TestCase
@@ -28,9 +28,7 @@ class ApiRegistrationEndDateTest extends TestCase
         ]);
     }
 
-    /**
-     * @dataProvider registrationDates
-     */
+    #[DataProvider('registrationDates')]
     public function test_registration_checks_the_product_end_date(string $endpoint, bool $singleProduct, int $seconds): void
     {
         $this->travelTo(now()->startOfSecond());
@@ -38,11 +36,13 @@ class ApiRegistrationEndDateTest extends TestCase
         Event::fake([CheckoutCreated::class]);
         Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
         $user = User::factory()->create(['role' => 'customer']);
-        $product = $this->product($seconds);
+        $campaign = $this->campaign();
+        $product = $this->product($campaign, $seconds);
         $payload = ['user_id' => $user->id];
-        $payload[$singleProduct ? 'product_id' : 'products'] = $singleProduct ? $product->id : [$product->id];
+        $payload[$singleProduct ? 'product_id' : 'products'] = $singleProduct ? $product->public_id : [$product->public_id];
 
         if ($endpoint === '/api/v1/registration') {
+            $this->authenticateCampaign($campaign);
             $payload = array_merge($payload, [
                 'name' => $user->name,
                 'last_name' => 'Test',
@@ -73,9 +73,7 @@ class ApiRegistrationEndDateTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider batchEndpoints
-     */
+    #[DataProvider('batchEndpoints')]
     public function test_one_expired_product_rejects_the_entire_batch(string $endpoint): void
     {
         $this->travelTo(now()->startOfSecond());
@@ -83,15 +81,20 @@ class ApiRegistrationEndDateTest extends TestCase
         Event::fake([CheckoutCreated::class]);
         Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
         $user = User::factory()->create(['role' => 'customer']);
-        $open = $this->product(60);
-        $expired = $this->product(-1);
+        $campaign = $this->campaign();
+        $open = $this->product($campaign, 60);
+        $expired = $this->product($campaign, -1);
+
+        if ($endpoint === '/api/v1/registration') {
+            $this->authenticateCampaign($campaign);
+        }
 
         $response = $this->postJson($endpoint, [
             'user_id' => $user->id,
             'name' => $user->name,
             'last_name' => 'Test',
             'email' => $user->email,
-            'products' => [$open->id, $expired->id],
+            'products' => [$open->public_id, $expired->public_id],
         ]);
 
         if ($endpoint === '/api/v1/registration') {
@@ -103,72 +106,6 @@ class ApiRegistrationEndDateTest extends TestCase
         $this->assertDatabaseCount('checkouts', 0);
         $this->assertDatabaseCount('registrations', 0);
         Notification::assertNothingSent();
-    }
-
-    /**
-     * @dataProvider automaticActions
-     */
-    public function test_successful_registration_returns_an_empty_200(?string $action): void
-    {
-        Notification::fake();
-        Event::fake([CheckoutCreated::class]);
-        $user = User::factory()->create(['role' => 'customer']);
-        $product = $this->product(3600);
-        $product->update(['first_action' => $action]);
-
-        $this->postJson('/api/v1/registration', [
-            'name' => $user->name,
-            'last_name' => 'Test',
-            'email' => $user->email,
-            'products' => [$product->id],
-        ])->assertOk()->assertContent('');
-
-        $this->assertDatabaseHas('registrations', ['user_id' => $user->id, 'product_id' => $product->id]);
-        if ($action === 'pay') {
-            $this->assertSame('paid', $user->checkouts()->sole()->status);
-            Notification::assertSentTo($user, CheckoutPaid::class);
-        } else {
-            Event::assertDispatched(CheckoutCreated::class);
-            Notification::assertSentTo($user, \App\Notifications\CheckoutCreated::class);
-        }
-    }
-
-    public static function automaticActions(): array
-    {
-        return [
-            'no automatic action' => [null],
-            'automatic payment' => ['pay'],
-        ];
-    }
-
-    public function test_internal_registration_failure_returns_only_ko(): void
-    {
-        $user = User::factory()->create(['role' => 'customer']);
-        $product = $this->product(3600);
-        Checkout::creating(function (): void {
-            throw new \RuntimeException('Sensitive internal error details');
-        });
-
-        $this->postJson('/api/v1/registration', [
-            'name' => $user->name,
-            'last_name' => 'Test',
-            'email' => $user->email,
-            'products' => [$product->id],
-        ])->assertStatus(500)->assertHeader('Content-Type', 'application/json')->assertContent('"KO"');
-    }
-
-    public function test_rate_limited_registration_returns_only_ko_with_retry_headers(): void
-    {
-        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.123']);
-
-        for ($attempt = 0; $attempt < 30; $attempt++) {
-            $this->postJson('/api/v1/registration', [])
-                ->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
-        }
-
-        $this->postJson('/api/v1/registration', [])
-            ->assertStatus(429)->assertHeader('Retry-After')
-            ->assertHeader('Content-Type', 'application/json')->assertContent('"KO"');
     }
 
     public static function registrationDates(): array
@@ -192,9 +129,16 @@ class ApiRegistrationEndDateTest extends TestCase
         return [['/api/v1/registration'], ['/api/v1/trackit/registration']];
     }
 
-    private function product(int $seconds): Product
+    private function authenticateCampaign(Campaign $campaign): void
     {
-        $campaignId = DB::table('campaigns')->insertGetId([
+        $token = $campaign->plainTextRegistrationToken;
+        $this->assertNotNull($token);
+        $this->withToken($token);
+    }
+
+    private function campaign(): Campaign
+    {
+        return Campaign::query()->create([
             'name' => 'End date test event',
             'folder' => 'luxury',
             'partner_id' => DB::table('partners')->where('slug', 'expansion')->value('id'),
@@ -205,12 +149,13 @@ class ApiRegistrationEndDateTest extends TestCase
             'short_name' => 'Test',
             'conditions' => 'Test conditions',
             'legal' => 'Test legal',
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
+    }
 
-        return Product::create([
-            'campaign_id' => $campaignId,
+    private function product(Campaign $campaign, int $seconds): Product
+    {
+        return Product::query()->create([
+            'campaign_id' => $campaign->id,
             'product_id' => (string) Str::uuid(),
             'url' => 'https://events.example.test',
             'name' => 'End date test product',

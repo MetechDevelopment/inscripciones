@@ -2,23 +2,24 @@
 
 namespace App\Mail;
 
+use App\Models\Checkout;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Checkout;
 use Illuminate\Support\Facades\URL;
 
 class CheckoutDenied extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
+    /**
+     * @var Checkout
+     */
     public $checkout;
 
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(Checkout $checkout)
     {
@@ -34,9 +35,9 @@ class CheckoutDenied extends Mailable
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        $rootUrl = "$protocol://{$this->checkout->campaign->partner->url}$local";
-        URL::forceRootUrl($rootUrl);
-        config(['app.url' => $rootUrl . '/']);
+        $rootUrl = sprintf('%s://%s%s', $protocol, $this->checkout->campaign->partner->url, $local);
+        URL::useOrigin($rootUrl);
+        config(['app.url' => $rootUrl.'/']);
 
         $folder = $this->checkout->campaign->folder;
         $fromAddress = $this->checkout->campaign->from_address;
@@ -44,7 +45,7 @@ class CheckoutDenied extends Mailable
 
         return $this->subject('Aforo completo')
             ->from($fromAddress, $fromName)
-            ->view('emails.' . $folder . '.checkouts.denied')
-            ->text('emails.' . $folder . '.checkouts.denied_plain');
+            ->view('emails.'.$folder.'.checkouts.denied')
+            ->text('emails.'.$folder.'.checkouts.denied_plain');
     }
 }

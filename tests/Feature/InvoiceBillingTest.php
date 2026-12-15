@@ -4,17 +4,24 @@ namespace Tests\Feature;
 
 use App\Http\Middleware\Admin;
 use App\Http\Requests\UpdateInvoiceBillingRequest;
+use App\Livewire\Invoices\Table as InvoiceTable;
 use App\Models\Address;
+use App\Models\Checkout;
 use App\Models\Invoice;
 use App\Models\User;
+use App\View\Components\Invoices\Table;
+use DOMDocument;
+use DOMXPath;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Livewire\Livewire;
 use Spatie\Multitenancy\Models\Tenant;
+use Tests\TestCase;
 use Throwable;
 
 /**
@@ -55,9 +62,9 @@ class InvoiceBillingTest extends TestCase
                 'tax_id' => $taxId,
             ]));
 
-            $this->assertTrue(
-                $validator->passes(),
-                "Expected valid billing payload with tax_type {$taxType} to pass: ".$this->errorsFor($validator)
+            $this->assertFalse(
+                $validator->fails(),
+                sprintf('Expected valid billing payload with tax_type %s to pass: ', $taxType).$this->errorsFor($validator)
             );
         }
     }
@@ -71,7 +78,7 @@ class InvoiceBillingTest extends TestCase
         foreach (['name', 'tax_type', 'tax_id', 'street', 'street_number', 'zip', 'city', 'country', 'state'] as $field) {
             $this->assertTrue(
                 $validator->errors()->has($field),
-                "Expected a validation error for missing required field [{$field}]."
+                sprintf('Expected a validation error for missing required field [%s].', $field)
             );
         }
     }
@@ -111,14 +118,14 @@ class InvoiceBillingTest extends TestCase
         foreach (['admin', 'financial', 'superadmin'] as $role) {
             $this->actingAs(new User(['role' => $role]));
 
-            $response = (new Admin)->handle(Request::create('/invoices'), function () {
+            $response = (new Admin)->handle(Request::create('/invoices'), function (): Response {
                 return new Response('passed-through');
             });
 
             $this->assertSame(
                 'passed-through',
                 $response->getContent(),
-                "Expected the [{$role}] role to be allowed through the admin gate."
+                sprintf('Expected the [%s] role to be allowed through the admin gate.', $role)
             );
         }
     }
@@ -127,7 +134,7 @@ class InvoiceBillingTest extends TestCase
     {
         $this->actingAs(new User(['role' => 'customer']));
 
-        $response = (new Admin)->handle(Request::create('/invoices'), function () {
+        $response = (new Admin)->handle(Request::create('/invoices'), function (): Response {
             return new Response('passed-through');
         });
 
@@ -142,18 +149,18 @@ class InvoiceBillingTest extends TestCase
     public function test_invoice_table_displays_verified_purchases_as_paid(): void
     {
         foreach ([
-            'paid' => ['Pagada', 'table-success'],
-            'verified' => ['Pagada', 'table-success'],
-            'pending' => ['Pendiente', 'table-warning'],
-            'processing' => ['Pendiente', 'table-warning'],
-            'cancelled' => ['Cancelada', 'table-danger'],
+            'paid' => ['Pagada', 'text-green-800'],
+            'verified' => ['Pagada', 'text-green-800'],
+            'pending' => ['Pendiente', 'text-amber-700'],
+            'processing' => ['Pendiente', 'text-amber-700'],
+            'cancelled' => ['Cancelada', 'text-red-700'],
         ] as $status => [$label, $class]) {
             foreach ([true, false] as $editable) {
                 $invoice = $this->inMemoryInvoice(['id' => 5]);
                 $invoice->checkout->status = $status;
 
                 $html = $this->renderInvoicesTable(
-                    \Illuminate\Database\Eloquent\Collection::make([$invoice]),
+                    Collection::make([$invoice]),
                     $editable
                 );
 
@@ -161,9 +168,31 @@ class InvoiceBillingTest extends TestCase
                 $this->assertStringContainsString($class, $html);
                 if (in_array($status, ['paid', 'verified'], true)) {
                     $this->assertStringNotContainsString('Cancelada', $html);
-                    $this->assertStringNotContainsString('table-danger', $html);
+                    $this->assertStringNotContainsString('text-red-700', $html);
                 }
             }
+        }
+    }
+
+    public function test_invoice_controls_use_flux_and_server_side_livewire_bindings(): void
+    {
+        foreach ([true, false] as $editable) {
+            $html = Livewire::actingAs(User::factory()->create(['role' => 'financial']))
+                ->test(InvoiceTable::class, ['billed' => ! $editable])->html();
+            $document = new DOMDocument;
+            @$document->loadHTML('<?xml encoding="UTF-8">'.$html);
+            $xpath = new DOMXPath($document);
+
+            $this->assertSame(1, $xpath->query('//*[@data-flux-input]//input[@type="search"]')->length);
+            $this->assertSame(1, $xpath->query('//select[@data-flux-select-native]')->length);
+            foreach (['25', '50', '100'] as $value) {
+                $this->assertSame(1, $xpath->query('//select/option[@value="'.$value.'"]')->length);
+            }
+            $this->assertSame(0, $xpath->query('//select/option[@value="all"]')->length);
+            $this->assertStringContainsString('wire:model.live.debounce.300ms="search"', $html);
+            $this->assertStringContainsString('wire:model.live="perPage"', $html);
+            $this->assertStringContainsString('Buscar facturas', $html);
+            $this->assertStringContainsString('Filas por página', $html);
         }
     }
 
@@ -176,12 +205,14 @@ class InvoiceBillingTest extends TestCase
         ]);
 
         $pendingHtml = $this->renderInvoicesTable(
-            \Illuminate\Database\Eloquent\Collection::make([$pending]),
+            Collection::make([$pending]),
             true
         );
 
         $this->assertStringContainsString('Editar', $pendingHtml);
         $this->assertStringContainsString('/invoices/5/edit', $pendingHtml);
+        $this->assertStringContainsString('data-flux-table', $pendingHtml);
+        $this->assertStringNotContainsString('data-invoice-table', $pendingHtml);
 
         $billed = $this->inMemoryInvoice([
             'id' => 6,
@@ -191,7 +222,7 @@ class InvoiceBillingTest extends TestCase
 
         // The index renders the billed table exactly like this: no editable column.
         $billedHtml = $this->renderInvoicesTable(
-            \Illuminate\Database\Eloquent\Collection::make([$billed]),
+            Collection::make([$billed]),
             false
         );
 
@@ -223,13 +254,13 @@ class InvoiceBillingTest extends TestCase
         $this->requireTenantDatabase();
 
         foreach (['admin', 'financial', 'superadmin'] as $role) {
-            $this->actingAs(User::factory()->create(['role' => $role]));
+            $this->actingAsWebUser(User::factory()->create(['role' => $role]));
 
             $this->get(route('invoices.index'))->assertOk();
         }
 
         // A plain customer is logged out and redirected to login instead.
-        $this->actingAs(User::factory()->create(['role' => 'customer']));
+        $this->actingAsWebUser(User::factory()->create(['role' => 'customer']));
 
         $response = $this->get(route('invoices.index'));
 
@@ -242,7 +273,7 @@ class InvoiceBillingTest extends TestCase
         $this->requireTenantDatabase();
 
         $invoice = $this->createPendingInvoice();
-        $this->actingAs(User::factory()->create(['role' => 'superadmin']));
+        $this->actingAsWebUser(User::factory()->create(['role' => 'superadmin']));
 
         $response = $this->get(route('invoices.edit', ['invoice' => $invoice]));
 
@@ -277,7 +308,7 @@ class InvoiceBillingTest extends TestCase
         $otherCheckout = $this->createCheckout($user, 50);
         $otherInvoice = $this->createInvoice($otherCheckout->id, $address->id);
 
-        $this->actingAs(User::factory()->create(['role' => 'financial']));
+        $this->actingAsWebUser(User::factory()->create(['role' => 'financial']));
 
         $response = $this->put(route('invoices.update', ['invoice' => $invoice]), $this->billingPayload());
 
@@ -293,7 +324,7 @@ class InvoiceBillingTest extends TestCase
         $this->assertSame('NIF', $reloadedAddress->tax_type);
         $this->assertSame('87654321X', $reloadedAddress->tax_id);
         $this->assertSame('Calle Nueva', $reloadedAddress->street);
-        $this->assertSame('22', $reloadedAddress->street_number);
+        $this->assertSame('22', $reloadedAddress->getAttribute('street_number'));
         $this->assertSame('28002', $reloadedAddress->zip);
         $this->assertSame('ES', $reloadedAddress->country);
         $this->assertSame('A1', $reloadedAddress->ofcont);
@@ -313,8 +344,9 @@ class InvoiceBillingTest extends TestCase
         // The invoice sharing the address sees the update.
         $otherFresh = $otherInvoice->fresh();
         $this->assertSame($address->id, $otherFresh->address_id);
-        $this->assertSame('Pagador Actualizado', $otherFresh->address->name);
-        $this->assertSame('87654321X', $otherFresh->address->tax_id);
+        $otherAddress = $otherFresh->address()->firstOrFail();
+        $this->assertSame('Pagador Actualizado', $otherAddress->name);
+        $this->assertSame('87654321X', $otherAddress->tax_id);
     }
 
     public function test_invalid_billing_data_returns_errors_and_leaves_the_address_unchanged(): void
@@ -325,7 +357,7 @@ class InvoiceBillingTest extends TestCase
         $address = $this->createAddress($user);
         $invoice = $this->createInvoice($this->createCheckout($user, 100)->id, $address->id);
 
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAsWebUser(User::factory()->create(['role' => 'admin']));
 
         $response = $this->put(route('invoices.update', ['invoice' => $invoice]), $this->billingPayload([
             'name' => '', // required
@@ -343,7 +375,7 @@ class InvoiceBillingTest extends TestCase
 
         $user = User::factory()->create(['role' => 'customer']);
         $address = $this->createAddress($user);
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAsWebUser(User::factory()->create(['role' => 'admin']));
 
         $cases = [
             'billed' => ['billed_at' => now()],
@@ -351,14 +383,12 @@ class InvoiceBillingTest extends TestCase
             'not to bill' => ['to_bill' => false],
         ];
 
-        foreach ($cases as $case => $attributes) {
+        foreach ($cases as $attributes) {
             $invoice = $this->createInvoice($this->createCheckout($user, 100)->id, $address->id, $attributes);
 
-            $this->get(route('invoices.edit', ['invoice' => $invoice]))
-                ->assertNotFound("Expected GET invoices.edit for a {$case} invoice to abort.");
+            $this->get(route('invoices.edit', ['invoice' => $invoice]))->assertNotFound();
 
-            $this->put(route('invoices.update', ['invoice' => $invoice]), $this->billingPayload())
-                ->assertNotFound("Expected PUT invoices.update for a {$case} invoice to abort.");
+            $this->put(route('invoices.update', ['invoice' => $invoice]), $this->billingPayload())->assertNotFound();
         }
 
         // A pending invoice whose checkout amount is zero is not editable either.
@@ -382,8 +412,6 @@ class InvoiceBillingTest extends TestCase
             self::markTestSkipped(
                 'Tenant database unavailable; the isolated test tenant was not bound.'
             );
-
-            return;
         }
 
         $this->withServerVariables([
@@ -396,18 +424,18 @@ class InvoiceBillingTest extends TestCase
                     'Tenant database unavailable; isolated tenant migrations did not run.'
                 );
             }
-        } catch (Throwable $exception) {
+        } catch (Throwable $throwable) {
             self::markTestSkipped(sprintf(
                 'Tenant database unavailable; isolated MySQL setup failed. %s: %s',
-                get_class($exception),
-                $exception->getMessage()
+                get_class($throwable),
+                $throwable->getMessage()
             ));
         }
     }
 
     private function createAddress(User $user): Address
     {
-        return Address::forceCreate(array_merge($this->addressOriginalAttributes(), [
+        return Address::query()->forceCreate(array_merge($this->addressOriginalAttributes(), [
             'user_id' => $user->id,
         ]));
     }
@@ -439,7 +467,7 @@ class InvoiceBillingTest extends TestCase
         $this->assertSame($attributes['tax_type'], $address->tax_type);
         $this->assertSame($attributes['tax_id'], $address->tax_id);
         $this->assertSame($attributes['street'], $address->street);
-        $this->assertSame($attributes['street_number'], $address->street_number);
+        $this->assertSame($attributes['street_number'], $address->getAttribute('street_number'));
         $this->assertSame($attributes['zip'], $address->zip);
         $this->assertSame($attributes['city'], $address->city);
         $this->assertSame($attributes['state'], $address->state);
@@ -455,7 +483,7 @@ class InvoiceBillingTest extends TestCase
         return $this->createInvoice($checkout->id, $address->id);
     }
 
-    private function createCheckout(User $user, float $amount): \App\Models\Checkout
+    private function createCheckout(User $user, float $amount): Checkout
     {
         $attributes = [
             'user_id' => $user->id,
@@ -472,12 +500,12 @@ class InvoiceBillingTest extends TestCase
             $attributes['product_id'] = $this->testProductId++;
         }
 
-        return \App\Models\Checkout::forceCreate($attributes);
+        return Checkout::query()->forceCreate($attributes);
     }
 
     private function createInvoice(int $checkoutId, int $addressId, array $attributes = []): Invoice
     {
-        return Invoice::forceCreate(array_merge([
+        return Invoice::query()->forceCreate(array_merge([
             'checkout_id' => $checkoutId,
             'address_id' => $addressId,
             'to_bill' => true,
@@ -521,11 +549,10 @@ class InvoiceBillingTest extends TestCase
      */
     private function renderInvoicesTable($invoices, bool $editable): string
     {
-        $component = new \App\View\Components\Invoices\Table($invoices, true, $editable);
+        $component = new Table($invoices, $editable);
 
         return $component->resolveView()->with([
             'invoices' => $invoices,
-            'toggle' => true,
             'editable' => $editable,
         ])->render();
     }
@@ -546,7 +573,7 @@ class InvoiceBillingTest extends TestCase
 
         $products = collect([]);
 
-        $checkout = new \App\Models\Checkout([
+        $checkout = new Checkout([
             'amount' => 150.00,
             'method' => 'card',
             'status' => 'paid',

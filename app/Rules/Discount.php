@@ -3,17 +3,18 @@
 namespace App\Rules;
 
 use App\Models\Checkout;
-use App\Models\Deal;
 use App\Models\Discount as DiscountModel;
-use Carbon\Carbon;
 use Illuminate\Contracts\Validation\Rule;
 
 class Discount implements Rule
 {
     /**
+     * @var Checkout
+     */
+    public $checkout;
+
+    /**
      * Create a new rule instance.
-     *
-     * @return void
      */
     public function __construct(Checkout $checkout)
     {
@@ -29,14 +30,10 @@ class Discount implements Rule
      */
     public function passes($attribute, $value)
     {
-        $discount = DiscountModel::where('code', $value)
+        $discount = DiscountModel::query()->where('code', $value)
             ->first();
 
-        if ($discount && $discount->applicable($this->checkout)) {
-            return true;
-        }
-
-        return false;
+        return $discount && $discount->applicable($this->checkout);
     }
 
     /**

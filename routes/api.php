@@ -1,6 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Middleware\EnsureRoleIsValid;
+use App\Http\Middleware\LimitRegistrationRequests;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,9 +17,10 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::prefix('v1')->group(function () {
+Route::prefix('v1')->group(function (): void {
     Route::post('/login', 'App\Http\Controllers\Api\AuthController@login');
-    Route::post('/registration', 'App\Http\Controllers\Api\RegistrationController@store');
+    Route::post('/registration', 'App\Http\Controllers\Api\RegistrationController@store')
+        ->middleware(LimitRegistrationRequests::class);
 
     // Específico de Productos sin AUTH
     // Route::get('/iii-foro/streaming-noauth', 'App\Http\Controllers\Api\IIIForoController@streamingNoAuth');
@@ -24,13 +28,13 @@ Route::prefix('v1')->group(function () {
     // Route::get('/iii-congreso-telva', 'App\Http\Controllers\Api\IIICongresoTelvaController@index');
 
     // Necesita AUTH
-    Route::middleware(['auth:sanctum'])->group(function () {
+    Route::middleware(['auth:sanctum'])->group(function (): void {
         Route::post('/logout', 'App\Http\Controllers\Api\AuthController@logout');
 
-        Route::middleware([EnsureRoleIsValid::class])->group(function () {
+        Route::middleware([EnsureRoleIsValid::class])->group(function (): void {
             Route::get('/products', 'App\Http\Controllers\Api\ProductController@index');
             Route::get('/campaigns', 'App\Http\Controllers\Api\CampaignController@index');
-            Route::post('/verify/{uniqueId}', 'App\Http\Controllers\Api\VerificationController@update');
+            Route::post('/verify/{uniqueId}', 'App\Http\Controllers\Api\VerificationController@update')->name('api.verify');
         });
 
         // Específico de Productos

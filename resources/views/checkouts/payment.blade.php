@@ -1,121 +1,70 @@
 @extends('layouts.public')
 
 @section('content')
-    <div class="container">
-        <div class="row justify-content-center mb-4">
-            <div class="col-md-8">
-                <h2>Compra número: {{ $checkout->id }}<br>
-                    Importe {{ $checkout->amount }}€
-                </h2>
-                <div class="card bg-white">
-                    <div class="card-body">
-                        <h5 class="card-title">Productos</h5>
-                        <div class="table-responsive">
-                            <table class="table ">
-                                <thead>
-                                    <tr>
-                                        <th>Cantidad</th>
-                                        <th>Evento</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($checkout->products->groupBy('id') as $product)
-                                        @if (!empty($product[0]) && $product[0]->name && $product[0]->mode)
-                                            <tr>
-                                                <td>{{ $product->count() }}</td>
-                                                <td>{{ $product[0]->name }} <span
-                                                        class="text-uppercase">{{ $product[0]->mode }}</span></td>
-                                            </tr>
-                                        @endif
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
+    <section class="mx-auto w-full max-w-5xl space-y-8 px-4 py-10">
+        <div class="space-y-2">
+            <flux:badge color="blue">Checkout</flux:badge>
+            <flux:heading size="xl" level="1">
+                Compra número: {{ $checkout->public_id }}<br>
+                Importe {{ number_format((float) $checkout->amount, 2, ',', '.') }} EUR
+            </flux:heading>
         </div>
 
-        {{-- @if (!$discount) --}}
-        {{-- <div class="row justify-content-center mb-4"> --}}
-        {{--     <div class="col-md-8"> --}}
-        {{--         <div class="card bg-white"> --}}
-        {{--             <div class="card-body"> --}}
-        {{--                 <form method="POST" action="{{ route('deals.store', ['checkout_id' => $checkout->id]) }}" id="discount_data"> --}}
-        {{--                     @csrf --}}
-        {{--                     <p>¿Tienes un código de descuento?</p> --}}
-        {{--                     <div class="form-group row"> --}}
-        {{--                         <label for="code" class="col-md-4 col-form-label text-md-right">{{ __('Código') }}</label> --}}
-        {{-- --}}
-        {{--                         <div class="col-md-8"> --}}
-        {{--                             <input id="code" type="text" class="form-control @error('code') is-invalid @enderror" name="code" value="{{ old('code') }}"> --}}
-        {{--                             @error('code') --}}
-        {{--                             <span class="invalid-feedback" role="alert"> --}}
-        {{--                                 <strong>{{ $message }}</strong> --}}
-        {{--                             </span> --}}
-        {{--                             @enderror --}}
-        {{--                         </div> --}}
-        {{--                     </div> --}}
-        {{--                     <button type="submit" class="btn btn-primary float-right">Usar código</button> --}}
-        {{--                 </form> --}}
-        {{--             </div> --}}
-        {{--         </div> --}}
-        {{--     </div> --}}
-        {{-- </div> --}}
-        {{-- @endif --}}
+        <flux:card class="space-y-4">
+            <flux:heading size="lg">Productos</flux:heading>
+            <flux:table>
+                <flux:table.columns>
+                    <flux:table.column>Cantidad</flux:table.column>
+                    <flux:table.column>Evento</flux:table.column>
+                </flux:table.columns>
+                <flux:table.rows>
+                    @foreach ($checkout->products->groupBy('id') as $product)
+                        @if (!empty($product[0]) && $product[0]->name && $product[0]->mode)
+                            <flux:table.row>
+                                <flux:table.cell>{{ $product->count() }}</flux:table.cell>
+                                <flux:table.cell>{{ $product[0]->name }} {{ strtoupper($product[0]->mode) }}</flux:table.cell>
+                            </flux:table.row>
+                        @endif
+                    @endforeach
+                </flux:table.rows>
+            </flux:table>
+        </flux:card>
 
         @if ($message = Session::get('message'))
-            <div class="row justify-content-center mb-4">
-                <div class="col-md-8">
-                    <div class="alert alert-success">
-                        <p>{{ $message }}</p>
-                    </div>
-                </div>
-            </div>
+            <flux:callout color="green" icon="check-circle">
+                <p>{{ $message }}</p>
+            </flux:callout>
         @endif
 
-        <div class="row justify-content-center">
-            <div class="col-lg-6">
-                <div class="card bg-white">
-                    <div class="card-body">
-                        <p class="text-center">
-                            <strong>MEDIANTE TARJETA DE DÉBITO/CRÉDITO</strong>
-                        </p>
-                        <p><img src="{{ asset('img/tarjetas.png') }}" class="img-fluid"></p>
-                    </div>
-                    <div class="card-footer">
-                        <a href="{{ route('checkouts.purchase', ['checkout' => $checkout]) }}"
-                            class="btn btn-primary btn-block btn-lg">Pagar con Tarjeta</a>
-                    </div>
+        <div class="grid gap-6 lg:grid-cols-2">
+            <flux:card class="space-y-4">
+                <div class="space-y-2 text-center">
+                    <flux:heading size="lg">Mediante tarjeta de débito/crédito</flux:heading>
+                    <img src="{{ asset('img/tarjetas.png') }}" alt="Tarjetas" class="mx-auto h-auto max-w-full">
                 </div>
-            </div>
+                <form method="POST" action="{{ route('checkouts.purchase', ['checkout' => $checkout, 't' => $checkout->token]) }}">
+                    @csrf
+                    <flux:button type="submit" variant="primary" class="w-full">
+                        Pagar con tarjeta
+                    </flux:button>
+                </form>
+            </flux:card>
+
             @if ($checkout->campaign->partner->slug !== 'marca' && $checkout->campaign->partner->slug !== 'grupogmp')
                 @if (($checkout->amount > 99 && $checkout->campaign->partner->slug !== 'telva') || $checkout->amount > 999)
-                    <div class="col-lg-6">
-                        <div class="card bg-white">
-                            <div class="card-body">
-                                <p class="text-center"><strong>MEDIANTE TRANSFERENCIA</strong></p>
-                                {{-- <p> --}}
-                                {{--     <strong>Beneficiario</strong>: {{ $checkout->campaign->partner->legal_name }}<br> --}}
-                                {{--     <strong>Nombre del Banco</strong>: {{ $checkout->campaign->partner->bank_name }}<br> --}}
-                                {{--     <strong>Cuenta</strong>: {{ $checkout->campaign->partner->bank_account }}<br> --}}
-                                {{--     <strong>IBAN</strong>: {{ $checkout->campaign->partner->iban }}<br> --}}
-                                {{--     <strong>BIC</strong>: {{ $checkout->campaign->partner->bic }}<br> --}}
-                                {{--     <strong>Concepto de transferencia</strong>: Asistencia {{ $checkout->campaign->from_name }} {{ $checkout->id }}<br> --}}
-                                {{-- </p> --}}
-                            </div>
-                            <div class="card-footer">
-                                <a id="transfer_payment"
-                                    href="{{ route('tpv.return', ['checkout' => $checkout, 'method' => 'transfer']) }}"
-                                    class="btn btn-success btn-block btn-lg">Pagar por transferencia</a>
-                            </div>
+                    <flux:card class="space-y-4">
+                        <div class="space-y-2 text-center">
+                            <flux:heading size="lg">Mediante transferencia</flux:heading>
                         </div>
-                    </div>
+                        <flux:button id="transfer_payment" variant="subtle"
+                            href="{{ route('tpv.return', ['checkout' => $checkout, 'method' => 'transfer', 't' => $checkout->token]) }}" class="w-full">
+                            Pagar por transferencia
+                        </flux:button>
+                    </flux:card>
                 @endif
             @endif
         </div>
-    </div>
+    </section>
 @endsection
 
 @if (isset($checkout))

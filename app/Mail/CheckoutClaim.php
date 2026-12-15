@@ -11,14 +11,18 @@ use Illuminate\Support\Facades\URL;
 
 class CheckoutClaim extends Mailable implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
+    public int $tries = 1;
+
+    /**
+     * @var Checkout
+     */
     public $checkout;
 
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(Checkout $checkout)
     {
@@ -36,9 +40,9 @@ class CheckoutClaim extends Mailable implements ShouldQueue
 
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        $rootUrl = "$protocol://{$partner->url}$local";
-        URL::forceRootUrl($rootUrl);
-        config(['app.url' => $rootUrl . '/']);
+        $rootUrl = sprintf('%s://%s%s', $protocol, $partner->url, $local);
+        URL::useOrigin($rootUrl);
+        config(['app.url' => $rootUrl.'/']);
 
         $folder = $this->checkout->campaign->folder;
 

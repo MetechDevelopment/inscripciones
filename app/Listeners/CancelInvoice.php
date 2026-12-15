@@ -4,15 +4,12 @@ namespace App\Listeners;
 
 use App\Events\CheckoutCancelled;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
 class CancelInvoice implements ShouldQueue, TenantAware
 {
     /**
      * Create the event listener.s
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -21,11 +18,8 @@ class CancelInvoice implements ShouldQueue, TenantAware
 
     /**
      * Handle the event.
-     *
-     * @param  CheckoutCancelled  $event
-     * @return void
      */
-    public function handle(CheckoutCancelled $event)
+    public function handle(CheckoutCancelled $event): void
     {
         $checkout = $event->checkout;
         $invoice = $checkout->invoice;
@@ -43,7 +37,7 @@ class CancelInvoice implements ShouldQueue, TenantAware
                 }
 
                 $negativeCheckout->invoice()->create([
-                    'address_id' => $invoice->address_id
+                    'address_id' => $invoice->address_id,
                 ]);
             } else {
                 $invoice->delete();

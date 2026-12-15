@@ -2,39 +2,28 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Date;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
+#[Fillable([
+    'code',
+    'due_at',
+    'value',
+    'uses',
+    'type',
+    'automatic',
+    'min_amount',
+    'min_quantity',
+    'cumulable',
+])]
 class Discount extends Model
 {
-    use HasFactory, UsesTenantConnection;
-
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'due_at' => 'datetime:Y-m-d H:i:s',
-    ];
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'code',
-        'due_at',
-        'value',
-        'uses',
-        'type',
-        'automatic',
-        'min_amount',
-        'min_quantity',
-        'cumulable',
-    ];
+    use HasFactory;
+    use UsesTenantConnection;
 
     /**
      * Get the parent discountable model (campaign or product).
@@ -52,9 +41,9 @@ class Discount extends Model
         return $this->hasMany(Deal::class);
     }
 
-    public function applicable(Checkout $checkout)
+    public function applicable(Checkout $checkout): bool
     {
-        if ($this->discountable_type === 'App\Models\Campaign') {
+        if ($this->discountable_type === Campaign::class) {
             if ($checkout->campaign->id !== $this->discountable_id) {
                 return false;
             }
@@ -65,9 +54,9 @@ class Discount extends Model
             }
         }
 
-        if ($this->discountable_type === 'App\Models\Product') {
+        if ($this->discountable_type === Product::class) {
             $productIds = $checkout->products->pluck('id')->toArray();
-            if (!in_array($this->discountable_id, $productIds)) {
+            if (! in_array($this->discountable_id, $productIds)) {
                 return false;
             }
 
@@ -77,7 +66,12 @@ class Discount extends Model
             }
         }
 
-        if ($this->due_at && $this->due_at->isPast()) {
+        $dueAt = $this->due_at;
+        if ($dueAt) {
+            $dueAt = $dueAt instanceof CarbonInterface ? $dueAt : Date::parse((string) $dueAt);
+        }
+
+        if ($dueAt?->isPast()) {
             return false;
         }
 
@@ -87,11 +81,7 @@ class Discount extends Model
         }
 
         // Si ya se ha aplicado el descuento
-        if ($this->deals()->where('deals.checkout_id', $checkout->id)->count()) {
-            return false;
-        }
-
-        return true;
+        return ! $this->deals()->where('deals.checkout_id', $checkout->id)->count();
     }
 
     public function amount(Checkout $checkout)
@@ -99,26 +89,26 @@ class Discount extends Model
         $amount = 0;
 
         if ($this->type === 'percentage') {
-            if ($this->discountable_type === 'App\Models\Campaign') {
+            if ($this->discountable_type === Campaign::class) {
                 $initialAmount = $checkout->initialAmount();
             }
-    
-            if ($this->discountable_type === 'App\Models\Product') {
+
+            if ($this->discountable_type === Product::class) {
                 $initialAmount = $this->discountable->price;
-                $initialAmount = $initialAmount * $checkout->productQuantity($this->discountable_id);
+                $initialAmount *= $checkout->productQuantity($this->discountable_id);
             }
 
             $amount = ($this->value / 100) * $initialAmount;
         }
 
         if ($this->type === 'fixed') {
-            $amount = $this->value;
+            return $this->value;
         }
 
         return $amount;
     }
 
-    public function apply(Checkout $checkout)
+    public function apply(Checkout $checkout): Checkout
     {
         $discountAmount = $this->amount($checkout);
 
@@ -128,10 +118,10 @@ class Discount extends Model
             $checkout->amount = 0;
         } else {
             $initialAmount = $checkout->initialAmount();
-        
+
             $checkout->amount = $initialAmount - $discountAmount;
         }
-        
+
         $checkout->save();
 
         $checkout->deals()->create([
@@ -140,5 +130,15 @@ class Discount extends Model
         ]);
 
         return $checkout;
+    }
+
+    /**
+     * The attributes that should be cast.
+     */
+    protected function casts(): array
+    {
+        return [
+            'due_at' => 'datetime:Y-m-d H:i:s',
+        ];
     }
 }

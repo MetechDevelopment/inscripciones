@@ -15,7 +15,7 @@
             <strong>{{ $checkout->user->full_name }}</strong>
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Su solicitud para asistir a la
-            <strong>{{ $checkout->campaign->name }}</strong> ha sido
+            <strong>{{ $acknowledgementEventNames ?? $checkout->campaign->name }}</strong> ha sido
             registrada correctamente.
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">En breve nos pondremos en contacto con usted para

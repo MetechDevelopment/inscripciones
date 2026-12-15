@@ -1,0 +1,1031 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Actions/AcceptCheckoutAction.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Actions/CancelCheckoutAction.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Actions/DenyCheckoutAction.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Actions/HangCheckoutAction.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Actions/InviteCheckoutAction.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$invoice\\.$#"
+			count: 1
+			path: app/Actions/PayCheckoutAction.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 2
+			path: app/Actions/PayCheckoutAction.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Exceptions\\\\Handler\\:\\:\\$dontFlash is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\\:\\:\\$dontFlash\\.$#"
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Exceptions\\\\Handler\\:\\:\\$dontReport is not covariant with PHPDoc type array\\<int, class\\-string\\<Throwable\\>\\> of overridden property Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\\:\\:\\$dontReport\\.$#"
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\AddressController\\:\\:create\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/AddressController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\AddressController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/AddressController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\AddressController\\:\\:edit\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/AddressController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\AddressController\\:\\:index\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/AddressController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\AddressController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/AddressController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\AddressController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/AddressController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\AddressController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/AddressController.php
+
+		-
+			message: "#^Call to an undefined method App\\\\Models\\\\User\\:\\:token\\(\\)\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: "#^Relation 'registrations' is not found in App\\\\Models\\\\User model\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Campaign\\:\\:\\$products\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/EtmController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$registrations\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/IICongresoController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Campaign\\:\\:\\$products\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/IIICongresoTelvaController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Registration\\:\\:\\$user\\.$#"
+			count: 4
+			path: app/Http/Controllers/Api/IIIForoController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$registrations\\.$#"
+			count: 2
+			path: app/Http/Controllers/Api/IIIForoController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$registrations\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/ImbfController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$registrations\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/JornadaCfController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/RegistrationController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Api\\\\RegistrationController\\:\\:campaign\\(\\) should return Illuminate\\\\Http\\\\Response but returns App\\\\Http\\\\Resources\\\\RegistrationCollection\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/RegistrationController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Api\\\\RegistrationController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but returns App\\\\Http\\\\Resources\\\\RegistrationCollection\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/RegistrationController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Api\\\\RegistrationController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\JsonResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/RegistrationController.php
+
+		-
+			message: "#^Relation 'product' is not found in App\\\\Models\\\\Registration model\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/RegistrationController.php
+
+		-
+			message: "#^Relation 'user' is not found in App\\\\Models\\\\Registration model\\.$#"
+			count: 3
+			path: app/Http/Controllers/Api/RegistrationController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$registrations\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/VerificationController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Api\\\\VerificationController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but returns App\\\\Http\\\\Resources\\\\RegistrationResource\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/VerificationController.php
+
+		-
+			message: "#^Relation 'checkout' is not found in App\\\\Models\\\\Registration model\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/VerificationController.php
+
+		-
+			message: "#^Relation 'product' is not found in App\\\\Models\\\\Registration model\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/VerificationController.php
+
+		-
+			message: "#^Relation 'user' is not found in App\\\\Models\\\\Registration model\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/VerificationController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Auth\\\\EmailVerificationNotificationController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 2
+			path: app/Http/Controllers/Auth/EmailVerificationNotificationController.php
+
+		-
+			message: "#^Parameter \\#1 \\$user of class Illuminate\\\\Auth\\\\Events\\\\Verified constructor expects Illuminate\\\\Contracts\\\\Auth\\\\MustVerifyEmail, App\\\\Models\\\\User\\|null given\\.$#"
+			count: 1
+			path: app/Http/Controllers/Auth/VerifyEmailController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\CampaignController\\:\\:create\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\CampaignController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\CampaignController\\:\\:edit\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\CampaignController\\:\\:index\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\CampaignController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\CampaignController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\CampaignController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 3
+			path: app/Http/Controllers/CheckoutController.php
+
+		-
+			message: "#^Relation 'checkout' is not found in App\\\\Models\\\\Invoice model\\.$#"
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DealController\\:\\:create\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DealController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DealController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DealController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DealController\\:\\:edit\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DealController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DealController\\:\\:index\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DealController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DealController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DealController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DealController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 2
+			path: app/Http/Controllers/DealController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DealController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DealController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DiscountController\\:\\:create\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DiscountController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DiscountController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DiscountController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DiscountController\\:\\:edit\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DiscountController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DiscountController\\:\\:index\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DiscountController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DiscountController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DiscountController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DiscountController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DiscountController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\DiscountController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/DiscountController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Invoice\\:\\:\\$address\\.$#"
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Invoice\\:\\:\\$checkout\\.$#"
+			count: 4
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Comparison operation \"\\>\" between 21\\.0 and 0 is always true\\.$#"
+			count: 2
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Else branch is unreachable because ternary operator condition is always true\\.$#"
+			count: 2
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\InvoiceController\\:\\:export\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\InvoiceController\\:\\:export\\(\\) should return Illuminate\\\\Http\\\\Response but returns Symfony\\\\Component\\\\HttpFoundation\\\\StreamedResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\InvoiceController\\:\\:import\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 2
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\InvoiceController\\:\\:index\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Property App\\\\Models\\\\Invoice\\:\\:\\$billed_at \\(Carbon\\\\Carbon\\|null\\) does not accept string\\.$#"
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Relation 'checkout' is not found in App\\\\Models\\\\Invoice model\\.$#"
+			count: 3
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Relation 'products' is not found in App\\\\Models\\\\Campaign model\\.$#"
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Variable \\$type might not be defined\\.$#"
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\PartnerController\\:\\:create\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/PartnerController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\PartnerController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/PartnerController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\PartnerController\\:\\:edit\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/PartnerController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\PartnerController\\:\\:index\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/PartnerController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\PartnerController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/PartnerController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\PartnerController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/PartnerController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\PartnerController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/PartnerController.php
+
+		-
+			message: "#^Relation 'products' is not found in App\\\\Models\\\\Partner model\\.$#"
+			count: 1
+			path: app/Http/Controllers/PartnerController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\PreUserController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/PreUserController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\PreUserController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\|Illuminate\\\\Routing\\\\Redirector\\.$#"
+			count: 1
+			path: app/Http/Controllers/PreUserController.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$id$#"
+			count: 2
+			path: app/Http/Controllers/PreUserController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\ProductController\\:\\:create\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\ProductController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\ProductController\\:\\:edit\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\ProductController\\:\\:index\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\ProductController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\ProductController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\ProductController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Http/Controllers/RegistrationController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Registration\\:\\:\\$checkout\\.$#"
+			count: 5
+			path: app/Http/Controllers/RegistrationController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Registration\\:\\:\\$user\\.$#"
+			count: 2
+			path: app/Http/Controllers/RegistrationController.php
+
+		-
+			message: "#^Relation 'product' is not found in App\\\\Models\\\\Registration model\\.$#"
+			count: 1
+			path: app/Http/Controllers/RegistrationController.php
+
+		-
+			message: "#^Relation 'products' is not found in App\\\\Models\\\\Checkout model\\.$#"
+			count: 1
+			path: app/Http/Controllers/RegistrationController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$registrations\\.$#"
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 2
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Registration\\:\\:\\$checkout\\.$#"
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Registration\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\TicketController\\:\\:assign\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\TicketController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\TicketController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\TicketController\\:\\:showCheckout\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\TicketController\\:\\:showRegistrations\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\TicketController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$request$#"
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\User\\\\TokenController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/User/TokenController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\User\\\\TokenController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/User/TokenController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\UserController\\:\\:create\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\UserController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\UserController\\:\\:edit\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\UserController\\:\\:index\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\UserController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\View\\\\View\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\UserController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\UserController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but returns Illuminate\\\\Http\\\\RedirectResponse\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$id$#"
+			count: 4
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Http\\\\Kernel\\:\\:\\$middleware is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Foundation\\\\Http\\\\Kernel\\:\\:\\$middleware\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Http\\\\Kernel\\:\\:\\$middlewareGroups is not covariant with PHPDoc type array\\<string, array\\<int, string\\>\\> of overridden property Illuminate\\\\Foundation\\\\Http\\\\Kernel\\:\\:\\$middlewareGroups\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Http\\\\Kernel\\:\\:\\$routeMiddleware is not covariant with PHPDoc type array\\<string, string\\> of overridden property Illuminate\\\\Foundation\\\\Http\\\\Kernel\\:\\:\\$routeMiddleware\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Registration\\:\\:\\$checkout\\.$#"
+			count: 5
+			path: app/Livewire/Registration/Table.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Registration\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Livewire/Registration/Table.php
+
+		-
+			message: "#^Relation 'checkout' is not found in App\\\\Models\\\\Registration model\\.$#"
+			count: 4
+			path: app/Livewire/Registration/Table.php
+
+		-
+			message: "#^Relation 'user' is not found in App\\\\Models\\\\Registration model\\.$#"
+			count: 1
+			path: app/Livewire/Registration/Table.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Http\\\\Middleware\\\\EncryptCookies\\:\\:\\$except is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Cookie\\\\Middleware\\\\EncryptCookies\\:\\:\\$except\\.$#"
+			count: 1
+			path: app/Http/Middleware/EncryptCookies.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\\:\\:\\$except is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\\:\\:\\$except\\.$#"
+			count: 1
+			path: app/Http/Middleware/PreventRequestsDuringMaintenance.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Http\\\\Middleware\\\\TrimStrings\\:\\:\\$except is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\\:\\:\\$except\\.$#"
+			count: 1
+			path: app/Http/Middleware/TrimStrings.php
+
+		-
+			message: "#^PHPDoc type array\\|string\\|null of property App\\\\Http\\\\Middleware\\\\TrustProxies\\:\\:\\$proxies is not covariant with PHPDoc type array\\<int, string\\>\\|string\\|null of overridden property Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\\:\\:\\$proxies\\.$#"
+			count: 1
+			path: app/Http/Middleware/TrustProxies.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Http\\\\Middleware\\\\VerifyCsrfToken\\:\\:\\$except is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\VerifyCsrfToken\\:\\:\\$except\\.$#"
+			count: 1
+			path: app/Http/Middleware/VerifyCsrfToken.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\RegistrationResource\\:\\:\\$id\\.$#"
+			count: 1
+			path: app/Http/Resources/RegistrationResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\RegistrationResource\\:\\:\\$metadata\\.$#"
+			count: 1
+			path: app/Http/Resources/RegistrationResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\RegistrationResource\\:\\:\\$product\\.$#"
+			count: 1
+			path: app/Http/Resources/RegistrationResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\RegistrationResource\\:\\:\\$product_id\\.$#"
+			count: 1
+			path: app/Http/Resources/RegistrationResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\RegistrationResource\\:\\:\\$status\\.$#"
+			count: 1
+			path: app/Http/Resources/RegistrationResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\RegistrationResource\\:\\:\\$type\\.$#"
+			count: 1
+			path: app/Http/Resources/RegistrationResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\RegistrationResource\\:\\:\\$unique_id\\.$#"
+			count: 1
+			path: app/Http/Resources/RegistrationResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\RegistrationResource\\:\\:\\$user\\.$#"
+			count: 8
+			path: app/Http/Resources/RegistrationResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\RegistrationResource\\:\\:\\$user_id\\.$#"
+			count: 1
+			path: app/Http/Resources/RegistrationResource.php
+
+		-
+			message: "#^Method App\\\\Mail\\\\RegistrationDenied\\:\\:build\\(\\) should return \\$this\\(App\\\\Mail\\\\RegistrationDenied\\) but return statement is missing\\.$#"
+			count: 1
+			path: app/Mail/RegistrationDenied.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Address\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/Address.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Campaign\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: "#^Relation 'products' is not found in App\\\\Models\\\\Checkout model\\.$#"
+			count: 2
+			path: app/Models/Campaign.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$products\\.$#"
+			count: 6
+			path: app/Models/Checkout.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Models/Checkout.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Checkout\\:\\:\\$casts is not covariant with PHPDoc type array\\<string, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$casts\\.$#"
+			count: 1
+			path: app/Models/Checkout.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Checkout\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/Checkout.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Client\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/Client.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Deal\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/Deal.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Checkout\\:\\:\\$products\\.$#"
+			count: 1
+			path: app/Models/Discount.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Discount\\:\\:\\$discountable\\.$#"
+			count: 1
+			path: app/Models/Discount.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Discount\\:\\:\\$quantity\\.$#"
+			count: 1
+			path: app/Models/Discount.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Discount\\:\\:\\$casts is not covariant with PHPDoc type array\\<string, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$casts\\.$#"
+			count: 1
+			path: app/Models/Discount.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Discount\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/Discount.php
+
+		-
+			message: "#^Right side of && is always true\\.$#"
+			count: 1
+			path: app/Models/Discount.php
+
+		-
+			message: "#^Variable \\$initialAmount might not be defined\\.$#"
+			count: 1
+			path: app/Models/Discount.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Invoice\\:\\:\\$casts is not covariant with PHPDoc type array\\<string, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$casts\\.$#"
+			count: 1
+			path: app/Models/Invoice.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Invoice\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/Invoice.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Partner\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/Partner.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Product\\:\\:getNewRegistrationsCountAttribute\\(\\) should return string but returns int\\.$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Product\\:\\:getRegistrationsAcceptedCountAttribute\\(\\) should return string but returns int\\.$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Product\\:\\:getRegistrationsCancelledCountAttribute\\(\\) should return string but returns int\\.$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Product\\:\\:getRegistrationsDeniedCountAttribute\\(\\) should return string but returns int\\.$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Product\\:\\:getRegistrationsEntourageCountAttribute\\(\\) should return string but returns int\\<0, max\\>\\.$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Product\\:\\:getRegistrationsPaidCountAttribute\\(\\) should return string but returns int\\.$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Product\\:\\:getRegistrationsPendingCountAttribute\\(\\) should return string but returns int\\.$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Product\\:\\:getRegistrationsVerifiedCountAttribute\\(\\) should return string but returns int\\.$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$value$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Product\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Product\\:\\:\\$hidden is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$hidden\\.$#"
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Registration\\:\\:\\$product\\.$#"
+			count: 1
+			path: app/Models/Registration.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Registration\\:\\:\\$casts is not covariant with PHPDoc type array\\<string, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$casts\\.$#"
+			count: 1
+			path: app/Models/Registration.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Registration\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/Registration.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\Registration\\:\\:\\$hidden is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$hidden\\.$#"
+			count: 1
+			path: app/Models/Registration.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\User\\:\\:\\$casts is not covariant with PHPDoc type array\\<string, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$casts\\.$#"
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\User\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\User\\:\\:\\$hidden is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$hidden\\.$#"
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: "#^Method App\\\\Notifications\\\\CheckoutAccepted\\:\\:toMail\\(\\) should return Illuminate\\\\Notifications\\\\Messages\\\\MailMessage but returns App\\\\Mail\\\\CheckoutAccepted\\.$#"
+			count: 1
+			path: app/Notifications/CheckoutAccepted.php
+
+		-
+			message: "#^Method App\\\\Notifications\\\\CheckoutCancelled\\:\\:toMail\\(\\) should return Illuminate\\\\Notifications\\\\Messages\\\\MailMessage but returns App\\\\Mail\\\\CheckoutCancelled\\.$#"
+			count: 1
+			path: app/Notifications/CheckoutCancelled.php
+
+		-
+			message: "#^Method App\\\\Notifications\\\\CheckoutClaim\\:\\:toMail\\(\\) should return Illuminate\\\\Notifications\\\\Messages\\\\MailMessage but returns App\\\\Mail\\\\CheckoutClaim\\.$#"
+			count: 1
+			path: app/Notifications/CheckoutClaim.php
+
+		-
+			message: "#^Method App\\\\Notifications\\\\CheckoutCreated\\:\\:toMail\\(\\) should return Illuminate\\\\Notifications\\\\Messages\\\\MailMessage but returns App\\\\Mail\\\\CheckoutCreated\\.$#"
+			count: 1
+			path: app/Notifications/CheckoutCreated.php
+
+		-
+			message: "#^Method App\\\\Notifications\\\\CheckoutDenied\\:\\:toMail\\(\\) should return Illuminate\\\\Notifications\\\\Messages\\\\MailMessage but returns App\\\\Mail\\\\CheckoutDenied\\.$#"
+			count: 1
+			path: app/Notifications/CheckoutDenied.php
+
+		-
+			message: "#^Method App\\\\Notifications\\\\CheckoutPaid\\:\\:toMail\\(\\) should return Illuminate\\\\Notifications\\\\Messages\\\\MailMessage but returns App\\\\Mail\\\\CheckoutPaid\\.$#"
+			count: 1
+			path: app/Notifications/CheckoutPaid.php
+
+		-
+			message: "#^Method App\\\\Notifications\\\\CheckoutPending\\:\\:toMail\\(\\) should return Illuminate\\\\Notifications\\\\Messages\\\\MailMessage but returns App\\\\Mail\\\\CheckoutPending\\.$#"
+			count: 1
+			path: app/Notifications/CheckoutPending.php
+
+		-
+			message: "#^Method App\\\\Notifications\\\\InvoiceCreated\\:\\:toMail\\(\\) should return Illuminate\\\\Notifications\\\\Messages\\\\MailMessage but returns App\\\\Mail\\\\InvoiceCreated\\.$#"
+			count: 1
+			path: app/Notifications/InvoiceCreated.php
+
+		-
+			message: "#^Method App\\\\Notifications\\\\RegistrationAsigned\\:\\:toMail\\(\\) should return Illuminate\\\\Notifications\\\\Messages\\\\MailMessage but returns App\\\\Mail\\\\RegistrationPaid\\.$#"
+			count: 1
+			path: app/Notifications/RegistrationAsigned.php
+
+		-
+			message: "#^Method App\\\\Notifications\\\\RegistrationDenied\\:\\:toMail\\(\\) should return Illuminate\\\\Notifications\\\\Messages\\\\MailMessage but returns App\\\\Mail\\\\RegistrationDenied\\.$#"
+			count: 1
+			path: app/Notifications/RegistrationDenied.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Providers\\\\AuthServiceProvider\\:\\:\\$policies is not covariant with PHPDoc type array\\<class\\-string, class\\-string\\> of overridden property Illuminate\\\\Foundation\\\\Support\\\\Providers\\\\AuthServiceProvider\\:\\:\\$policies\\.$#"
+			count: 1
+			path: app/Providers/AuthServiceProvider.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Providers\\\\EventServiceProvider\\:\\:\\$listen is not covariant with PHPDoc type array\\<string, array\\<int, string\\>\\> of overridden property Illuminate\\\\Foundation\\\\Support\\\\Providers\\\\EventServiceProvider\\:\\:\\$listen\\.$#"
+			count: 1
+			path: app/Providers/EventServiceProvider.php
+
+		-
+			message: "#^PHPDoc tag @var above a method has no effect\\.$#"
+			count: 1
+			path: app/Providers/RouteServiceProvider.php
+
+		-
+			message: "#^PHPDoc tag @var does not specify variable name\\.$#"
+			count: 1
+			path: app/Providers/RouteServiceProvider.php
+
+		-
+			message: "#^Binary operation \"\\+\" between non\\-empty\\-string and 0\\|non\\-empty\\-string results in an error\\.$#"
+			count: 1
+			path: app/Rules/Cif.php
+
+		-
+			message: "#^Binary operation \"\\-\" between 10 and string results in an error\\.$#"
+			count: 1
+			path: app/Rules/Cif.php
+
+		-
+			message: """
+				#^Class App\\\\Rules\\\\Cif implements deprecated interface Illuminate\\\\Contracts\\\\Validation\\\\Rule\\:
+				see ValidationRule$#
+			"""
+			count: 1
+			path: app/Rules/Cif.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Rules\\\\Discount\\:\\:\\$checkout\\.$#"
+			count: 2
+			path: app/Rules/Discount.php
+
+		-
+			message: """
+				#^Class App\\\\Rules\\\\Discount implements deprecated interface Illuminate\\\\Contracts\\\\Validation\\\\Rule\\:
+				see ValidationRule$#
+			"""
+			count: 1
+			path: app/Rules/Discount.php
+
+		-
+			message: """
+				#^Class App\\\\Rules\\\\MaxRegistrations implements deprecated interface Illuminate\\\\Contracts\\\\Validation\\\\Rule\\:
+				see ValidationRule$#
+			"""
+			count: 1
+			path: app/Rules/MaxRegistrations.php
+
+		-
+			message: """
+				#^Class App\\\\Rules\\\\Nie implements deprecated interface Illuminate\\\\Contracts\\\\Validation\\\\Rule\\:
+				see ValidationRule$#
+			"""
+			count: 1
+			path: app/Rules/Nie.php
+
+		-
+			message: """
+				#^Class App\\\\Rules\\\\Nif implements deprecated interface Illuminate\\\\Contracts\\\\Validation\\\\Rule\\:
+				see ValidationRule$#
+			"""
+			count: 1
+			path: app/Rules/Nif.php
+
+		-
+			message: "#^PHPDoc type string of property Database\\\\Factories\\\\UserFactory\\:\\:\\$model is not covariant with PHPDoc type class\\-string\\<Illuminate\\\\Database\\\\Eloquent\\\\Model\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Factories\\\\Factory\\<Illuminate\\\\Database\\\\Eloquent\\\\Model\\>\\:\\:\\$model\\.$#"
+			count: 1
+			path: database/factories/UserFactory.php
+
+		-
+			message: "#^Call to an undefined method Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:hasVerifiedEmail\\(\\)\\.$#"
+			count: 2
+			path: tests/Feature/EmailVerificationTest.php
+
+		-
+			message: "#^Parameter \\#1 \\$user of method Illuminate\\\\Foundation\\\\Testing\\\\TestCase\\:\\:actingAs\\(\\) expects Illuminate\\\\Contracts\\\\Auth\\\\Authenticatable, Illuminate\\\\Database\\\\Eloquent\\\\Model given\\.$#"
+			count: 3
+			path: tests/Feature/EmailVerificationTest.php
+
+		-
+			message: "#^Parameter \\#1 \\$user of method Illuminate\\\\Foundation\\\\Testing\\\\TestCase\\:\\:actingAs\\(\\) expects Illuminate\\\\Contracts\\\\Auth\\\\Authenticatable, Illuminate\\\\Database\\\\Eloquent\\\\Model given\\.$#"
+			count: 3
+			path: tests/Feature/PasswordConfirmationTest.php

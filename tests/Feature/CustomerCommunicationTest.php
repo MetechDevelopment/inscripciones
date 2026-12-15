@@ -7,29 +7,44 @@ use App\Models\Checkout;
 use App\Models\Partner;
 use App\Models\Product;
 use App\Models\User;
-use Mockery;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class CustomerCommunicationTest extends TestCase
 {
-    /**
-     * @dataProvider paidTemplates
-     */
+    #[DataProvider('paidTemplates')]
     public function test_paid_emails_preserve_event_links_without_password_instructions(string $folder, string $format, string $mode): void
     {
-        $partner = new Partner(['name' => 'Fixture publisher', 'image' => 'publisher.png']);
-        $campaign = new Campaign(['name' => 'Fixture event', 'image' => 'event.png']);
-        $campaign->setRelation('partner', $partner);
-        $product = new Product(['mode' => $mode]);
-        $product->setAttribute('id', 123);
+        $partner = Partner::query()->where('slug', 'expansion')->firstOrFail();
+        $campaign = Campaign::query()->forceCreate([
+            'partner_id' => $partner->id,
+            'folder' => $folder,
+            'name' => 'Fixture event',
+            'image' => 'event.png',
+            'short_name' => 'Fixture',
+            'url' => 'https://inscripciones.expansion.com.test',
+            'conditions' => 'Fixture conditions',
+            'legal' => 'Fixture legal',
+            'from_name' => 'Fixture publisher',
+            'from_address' => 'fixture@example.test',
+            'mailer' => 'array',
+        ]);
+        $product = Product::query()->create([
+            'campaign_id' => $campaign->id,
+            'product_id' => 'fixture-product',
+            'name' => 'Fixture event',
+            'mode' => $mode,
+            'start_date' => now()->addDay(),
+            'end_date' => now()->addDays(2),
+        ]);
         $user = new User(['name' => 'Fixture', 'last_name' => 'Attendee', 'role' => 'customer']);
-        $checkout = Mockery::mock(Checkout::class)->makePartial();
-        $checkout->forceFill(['id' => 456, 'token' => 'fixture-checkout-token']);
+        $checkout = new Checkout;
+        $checkout->forceFill(['id' => 456, 'public_id' => strtolower((string) Str::ulid()), 'token' => 'fixture-checkout-token']);
         $checkout->setRelation('user', $user);
         $checkout->setRelation('products', collect([$product]));
-        $checkout->shouldReceive('getCampaignAttribute')->andReturn($campaign);
 
-        $html = view('emails.' . $folder . '.checkouts.' . $format, ['checkout' => $checkout])->render();
+        $html = view('emails.'.$folder.'.checkouts.'.$format, ['checkout' => $checkout])->render();
 
         $this->assertStringContainsString('Fixture Attendee', $html);
         $this->assertStringContainsString(route('calendar.show', $product), $html);
@@ -47,7 +62,7 @@ class CustomerCommunicationTest extends TestCase
         foreach (['jornadacf', 'ennova', 'pilares', 'gmp', 'superacion', 'beauty', 'marcaforum', 'energiayfelicidad'] as $folder) {
             foreach (['paid', 'paid_plain'] as $format) {
                 foreach (['online', 'presencial'] as $mode) {
-                    $cases[$folder . ' ' . $format . ' ' . $mode] = [$folder, $format, $mode];
+                    $cases[$folder.' '.$format.' '.$mode] = [$folder, $format, $mode];
                 }
             }
         }

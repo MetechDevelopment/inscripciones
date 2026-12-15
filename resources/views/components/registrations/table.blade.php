@@ -1,325 +1,296 @@
-<div class="table-responsive">
-    <div class="toolbar">
-        <button type="button" class="btn btn-info" data-toggle="modal" data-target="#importModal">
-            Importar <i class="lni lni-upload"></i>
-        </button>
-        <div class="dropdown d-inline">
-            <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" aria-expanded="false">
-                Estado
-            </button>
-            <div class="dropdown-menu">
-                <button type="button" class="dropdown-item" wire:click="setStatus('')">Todos</button>
-                <button type="button" class="dropdown-item" wire:click="setStatus('new')">Nuevos</button>
-                <button type="button" class="dropdown-item" wire:click="setStatus('paid')">Pagada</button>
-                <button type="button" class="dropdown-item" wire:click="setStatus('denied')">Denegada</button>
-            </div>
+@php
+    $claimableProduct = $product ?? $registrations->first()?->product;
+@endphp
+
+<div class="space-y-5">
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div class="space-y-1">
+            <flux:heading size="lg">Listado de inscripciones</flux:heading>
+            <flux:text>{{ $registrations->total() }} registros visibles en esta consulta.</flux:text>
         </div>
-        @if (count($selectedRegistrations))
-            <div class="dropdown d-inline">
-                <button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown"
-                    aria-expanded="false">
-                    Acciones
-                </button>
-                <div class="dropdown-menu">
-                    <button type="button" class="dropdown-item" wire:click="confirmRegistrations">Confirmar
-                        {{ count($selectedRegistrations) }}
-                        solicitudes</button>
-                    <button type="button" class="dropdown-item" wire:click="denyRegistrations">Denegar
-                        {{ count($selectedRegistrations) }}
-                        solicitudes</button>
-                </div>
-            </div>
-        @endif
-        @if (!$showProduct && $product->registrations->count() > 0)
-            <a href="#0" class="btn btn-danger" data-toggle="modal" data-target="#claim">Reclamar no pagados</a>
-            <x-modal :id="'claim'" :title="'Reclamar pendientes de pago'" :footer="''">
-                <p>¿Seguro que quieres mandar un email para reclamar el pago a TODOS los pendientes?</p>
-                <p class="text-danger"><strong>Recuerda completar las invitaciones antes de usar esta función.</strong>
-                </p>
-                <p><a href="{{ route('emails.claim', ['product' => $registrations[0]->product]) }}"
-                        class="btn btn-success">Enviar reclamacion de pago</a></p>
-            </x-modal>
-        @endif
+
+        <div class="flex flex-wrap gap-2">
+            <flux:button variant="subtle" href="{{ route('registrations.create') }}" icon="plus">
+                Nueva inscripción
+            </flux:button>
+
+            @if ($claimableProduct && !$showProduct && $claimableProduct->registrations->count() > 0)
+                <flux:modal.trigger name="claim-registrations">
+                    <flux:button variant="danger" icon="envelope">Reclamar no pagados</flux:button>
+                </flux:modal.trigger>
+            @endif
+        </div>
     </div>
-    <div class="my-4">
-        {{ $registrations->links() }}
-    </div>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>
-                    <input type="checkbox" class="form-check-input" wire:model="selectedAllRegistrations">
-                </th>
+
+    @if ($registrations->isEmpty())
+        <div class="rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
+            <flux:heading size="base">No hay inscripciones para mostrar</flux:heading>
+            <flux:text class="mt-2">Cuando entren registros en esta vista aparecerán aquí automáticamente.</flux:text>
+        </div>
+    @else
+        <flux:table :paginate="$registrations">
+            <flux:table.columns>
                 @if ($showProduct)
-                    <th>Producto</th>
+                    <flux:table.column>Producto</flux:table.column>
                 @else
-                    <th>Status</th>
+                    <flux:table.column>Estado</flux:table.column>
                 @endif
-                <th>Fecha Insc./Pago</th>
-                <th>Precio</th>
-                <th>Nombre</th>
-                <th>Empresa</th>
-                <th>Contacto</th>
-                <th>Otros</th>
+                <flux:table.column>Fecha</flux:table.column>
+                <flux:table.column>Asistente</flux:table.column>
+                <flux:table.column class="hidden 2xl:table-cell">Empresa</flux:table.column>
+                <flux:table.column class="hidden xl:table-cell">Contacto</flux:table.column>
+                <flux:table.column class="hidden 2xl:table-cell">Detalles</flux:table.column>
                 @if (!$showProduct)
-                    <th></th>
+                    <flux:table.column class="text-right">Acciones</flux:table.column>
                 @endif
-            </tr>
-        </thead>
-        <tbody>
-            @foreach ($registrations as $index => $registration)
-                <tr>
-                    <td>
-                        <input type="checkbox" class="form-check-input" wire:model="selectedRegistration"
-                            value="{{ $registration->id }}">
-                    </td>
-                    @if ($showProduct)
-                        <td>
-                            {{ $registration->product->name }} <span
-                                class="badge badge-info">{{ $registration->product->mode }}</span>
-                        </td>
-                    @else
-                        <td
-                            class="alert {{ $registration->status === 'accepted' ? 'alert-info' : ($registration->status === 'paid' ? 'alert-success' : ($registration->status === 'denied' ? 'alert-danger' : ($registration->status === 'cancelled' ? 'alert-warning' : ($registration->status === 'pending' ? 'alert-info' : '')))) }}">
-                            {{-- <i class="ion {{ $registration->status === 'accepted' ? 'ion-thumbsup' : ($registration->status === 'paid' ? 'ion-cash' : ($registration->status === 'denied' ? 'ion-thumbsdown' : ($registration->status === 'cancelled' ? 'ion-close-circled' : ''))) }}" aria-hidden="true"></i> --}}
-                            {{ __($registration->status) }}
-                        </td>
-                    @endif
-                    <td>
-{{ $registration->created_at->format('d-m-Y H:i') }}<br>
-{{ !empty($registration->checkout->paid_at)
-                        ? $registration->checkout->paid_at->format('d-m-Y H:i')
-                            : ''  }}
-                    </td>
-                    <td>{{ !empty($registration->checkout->amount) ? $registration->checkout->amount . '€' : '' }}</td>
-                    <td>{{ $registration->user->full_name }}</td>
-                    <td>{{ $registration->user->company }}<br><small>{{ $registration->user->position }}</small></td>
-                    <td>{{ $registration->user->email }}<br>{{ $registration->user->phone }}</td>
-                    <td>
-                        {{ $registration->promo }}
-                        {{ !empty($registration->metadata['entourage']) ? count($registration->metadata['entourage']) . ' acompañates' : '' }}
-                        @if ($registration->checkout->invoice && $registration->checkout->invoice->number)
-                            factura: {{ $registration->checkout->invoice->number }}
+            </flux:table.columns>
+
+            <flux:table.rows>
+                @foreach ($registrations as $index => $registration)
+                    @php
+                        $statusColor = match ($registration->status) {
+                            'accepted' => 'blue',
+                            'paid' => 'green',
+                            'denied' => 'red',
+                            'cancelled' => 'zinc',
+                            'pending' => 'amber',
+                            'verified' => 'purple',
+                            default => 'zinc',
+                        };
+                    @endphp
+
+                    <flux:table.row>
+                        @if ($showProduct)
+                            <flux:table.cell class="align-top">
+                                <div class="space-y-1">
+                                    <flux:heading size="sm">{{ $registration->product->name }}</flux:heading>
+                                    <flux:badge color="blue" size="sm">{{ ucfirst($registration->product->mode) }}</flux:badge>
+                                </div>
+                            </flux:table.cell>
+                        @else
+                            <flux:table.cell class="align-top">
+                                <flux:badge color="{{ $statusColor }}">{{ __('registration.'.$registration->status) }}</flux:badge>
+                            </flux:table.cell>
                         @endif
-                    </td>
-                    @if (!$showProduct)
-                        <td>
-                            <a href="#0" data-toggle="modal" data-target="#actionsModal{{ $index }}"><i
-                                    class="ion ion-gear-a" aria-hidden="true"></i>&ensp;acciones</a>
-                            <x-modal :id="'actionsModal' . $index" :title="'Acciones sobre la inscripción'" :footer="''" :size="'modal-lg'">
-                                <div class="row mb-3">
-                                    <div class="col-sm">
-                                        <a href="{{ route('registrations.resend-email', ['registration' => $registration]) }}"
-                                            class="btn btn-success btn-block"
-                                            onsubmit="return confirm('Seguro que quieres reenviar el email?');">
-                                            Reenviar email
-                                        </a>
-                                    </div>
-                                    @if ($registration->status === 'paid')
-                                        @if ($registration->checkout->invoice && $registration->checkout->invoice->number)
-                                            <div class="col-sm">
-                                                <a href="{{ route('invoices.resend', ['invoice' => $registration->checkout->invoice]) }}"
-                                                    class="btn btn-info btn-block"
-                                                    onsubmit="return confirm('Seguro que quieres reenviar la factura?');">
+
+                        <flux:table.cell class="align-top">
+                            <div class="space-y-1">
+                                <flux:text size="sm">
+                                    {{ !empty($registration->checkout->paid_at)
+                                        ? $registration->checkout->paid_at->translatedFormat('d M Y H:i')
+                                        : $registration->created_at->translatedFormat('d M Y H:i') }}
+                                </flux:text>
+                                @if (!empty($registration->checkout->amount))
+                                    <flux:text size="sm">
+                                        {{ number_format((float) $registration->checkout->amount, 2, ',', '.') }} EUR
+                                    </flux:text>
+                                @endif
+                            </div>
+                        </flux:table.cell>
+
+                        <flux:table.cell class="align-top">
+                            <div class="space-y-1">
+                                <flux:heading size="sm">{{ $registration->user->full_name }}</flux:heading>
+                                @if ($registration->type)
+                                    <flux:text size="sm">{{ ucfirst($registration->type) }}</flux:text>
+                                @endif
+                            </div>
+                        </flux:table.cell>
+
+                        <flux:table.cell class="hidden align-top 2xl:table-cell">
+                            <div class="space-y-1">
+                                <flux:text size="sm">{{ $registration->user->company ?: 'Sin empresa' }}</flux:text>
+                                <flux:text size="sm">{{ $registration->user->position ?: 'Sin cargo' }}</flux:text>
+                            </div>
+                        </flux:table.cell>
+
+                        <flux:table.cell class="hidden align-top xl:table-cell">
+                            <div class="space-y-1">
+                                <flux:text size="sm">{{ $registration->user->email }}</flux:text>
+                                <flux:text size="sm">{{ $registration->user->phone ?: 'Sin teléfono' }}</flux:text>
+                            </div>
+                        </flux:table.cell>
+
+                        <flux:table.cell class="hidden align-top 2xl:table-cell">
+                            <div class="space-y-1">
+                                @if ($registration->promo)
+                                    <flux:text size="sm">Promo: {{ $registration->promo }}</flux:text>
+                                @endif
+
+                                @if (!empty($registration->metadata['entourage']))
+                                    <flux:text size="sm">{{ count($registration->metadata['entourage']) }} acompañantes</flux:text>
+                                @endif
+
+                                @if ($registration->checkout->invoice && $registration->checkout->invoice->number)
+                                    <flux:text size="sm">Factura: {{ $registration->checkout->invoice->number }}</flux:text>
+                                @endif
+                            </div>
+                        </flux:table.cell>
+
+                        @if (!$showProduct)
+                            <flux:table.cell class="text-right align-top">
+                                <div class="flex justify-end">
+                                    <flux:modal.trigger name="registration-actions-{{ $index }}">
+                                        <flux:button variant="subtle" size="sm" icon="cog-6-tooth">Gestionar</flux:button>
+                                    </flux:modal.trigger>
+                                </div>
+
+                                <flux:modal name="registration-actions-{{ $index }}">
+                                    <div class="space-y-6">
+                                        <div class="space-y-2">
+                                            <flux:heading size="lg">Acciones sobre la inscripción</flux:heading>
+                                            <flux:text>{{ $registration->user->full_name }} · {{ $registration->product->name }}</flux:text>
+                                        </div>
+
+                                        <div class="grid gap-3 md:grid-cols-2">
+                                            <flux:button variant="primary"
+                                                href="{{ route('registrations.resend-email', ['registration' => $registration]) }}"
+                                                icon="paper-airplane">
+                                                Reenviar email
+                                            </flux:button>
+
+                                            @if ($registration->status === 'paid' && $registration->checkout->invoice && $registration->checkout->invoice->number)
+                                                <flux:button variant="subtle"
+                                                    href="{{ route('invoices.resend', ['invoice' => $registration->checkout->invoice]) }}"
+                                                    icon="document-text">
                                                     Reenviar factura
-                                                </a>
-                                            </div>
-                                        @endif
-                                        <div class="col-sm">
-                                            <button type="button" data-toggle="collapse"
-                                                data-target="#reassignRegistration" aria-expanded="false"
-                                                aria-controls="reassignRegistration"
-                                                class="btn btn-primary btn-block">Reasignar entrada
-                                            </button>
+                                                </flux:button>
+                                            @endif
                                         </div>
-                                    @endif
-                                </div>
-                                <div class="row">
-                                    <div class="col">
-                                        <div class="collapse" id="reassignRegistration">
-                                            <div class="card border-primary mb-3" style="border: 1px solid">
-                                                <div class="card-body">
-                                                    <form
-                                                        action="{{ route('registrations.reassign', ['registration' => $registration]) }}"
-                                                        method="POST"
-                                                        onsubmit="return confirm('Seguro que quieres reasignar la inscripción?');">
-                                                        @csrf
-                                                        <div class="form-row mb-4">
-                                                            <div class="col-sm">
-                                                                <label for="name">Nombre *</label>
-                                                                <input type="text" id="name" name="name"
-                                                                    autofocus required
-                                                                    class="form-control {{ $errors->has('name') ? 'is-invalid' : '' }}"
-                                                                    value="{{ old('name') }}">
-                                                                @if ($errors->has('name'))
-                                                                    <div class="invalid-feedback">
-                                                                        {{ $errors->first('name') }}</div>
-                                                                @endif
-                                                            </div>
-                                                            <div class="col-sm">
-                                                                <label for="last_name">Apellidos *</label>
-                                                                <input type="text" id="last_name" name="last_name"
-                                                                    required
-                                                                    class="form-control {{ $errors->has('last_name') ? 'is-invalid' : '' }}"
-                                                                    value="{{ old('last_name') }}">
-                                                                @if ($errors->has('last_name'))
-                                                                    <div class="invalid-feedback">
-                                                                        {{ $errors->first('last_name') }}</div>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-row mb-4">
-                                                            <div class="col">
-                                                                <label for="email">Email *</label>
-                                                                <input type="email" id="email" name="email"
-                                                                    required
-                                                                    class="form-control {{ $errors->has('email') ? 'is-invalid' : '' }}"
-                                                                    value="{{ old('email') }}">
-                                                                @if ($errors->has('email'))
-                                                                    <div class="invalid-feedback">
-                                                                        {{ $errors->first('email') }}</div>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-row mb-4">
-                                                            <div class="col-sm">
-                                                                <label for="company">Empresa</label>
-                                                                <input type="text" id="company" name="company"
-                                                                    class="form-control {{ $errors->has('company') ? 'is-invalid' : '' }}"
-                                                                    value="{{ old('company') }}">
-                                                                @if ($errors->has('company'))
-                                                                    <div class="invalid-feedback">
-                                                                        {{ $errors->first('company') }}</div>
-                                                                @endif
-                                                            </div>
-                                                            <div class="col-sm">
-                                                                <label for="position">Cargo</label>
-                                                                <input type="text" id="position" name="position"
-                                                                    class="form-control {{ $errors->has('position') ? 'is-invalid' : '' }}"
-                                                                    value="{{ old('position') }}">
-                                                                @if ($errors->has('position'))
-                                                                    <div class="invalid-feedback">
-                                                                        {{ $errors->first('position') }}</div>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                        <button type="submit"
-                                                            class="btn btn-secondary">Reasignar</button>
-                                                    </form>
+
+                                        <flux:separator />
+
+                                        <div class="space-y-3">
+                                            <flux:heading size="base">Reasignar entrada</flux:heading>
+
+                                            <form action="{{ route('registrations.reassign', ['registration' => $registration]) }}" method="POST"
+                                                class="space-y-4" onsubmit="return confirm('Seguro que quieres reasignar la inscripción?');">
+                                                @csrf
+
+                                                <div class="grid gap-4 md:grid-cols-2">
+                                                    <flux:field>
+                                                        <flux:label for="name-{{ $registration->id }}">Nombre</flux:label>
+                                                        <flux:input id="name-{{ $registration->id }}" name="name" value="{{ old('name') }}"
+                                                            required />
+                                                        <flux:error name="name" />
+                                                    </flux:field>
+
+                                                    <flux:field>
+                                                        <flux:label for="last_name-{{ $registration->id }}">Apellidos</flux:label>
+                                                        <flux:input id="last_name-{{ $registration->id }}" name="last_name"
+                                                            value="{{ old('last_name') }}" required />
+                                                        <flux:error name="last_name" />
+                                                    </flux:field>
                                                 </div>
-                                            </div>
+
+                                                <flux:field>
+                                                    <flux:label for="email-{{ $registration->id }}">Email</flux:label>
+                                                    <flux:input id="email-{{ $registration->id }}" name="email" type="email"
+                                                        value="{{ old('email') }}" required />
+                                                    <flux:error name="email" />
+                                                </flux:field>
+
+                                                <div class="grid gap-4 md:grid-cols-2">
+                                                    <flux:field>
+                                                        <flux:label for="company-{{ $registration->id }}">Empresa</flux:label>
+                                                        <flux:input id="company-{{ $registration->id }}" name="company"
+                                                            value="{{ old('company') }}" />
+                                                        <flux:error name="company" />
+                                                    </flux:field>
+
+                                                    <flux:field>
+                                                        <flux:label for="position-{{ $registration->id }}">Cargo</flux:label>
+                                                        <flux:input id="position-{{ $registration->id }}" name="position"
+                                                            value="{{ old('position') }}" />
+                                                        <flux:error name="position" />
+                                                    </flux:field>
+                                                </div>
+
+                                                <flux:button type="submit" variant="primary">Reasignar</flux:button>
+                                            </form>
+                                        </div>
+
+                                        <flux:separator />
+
+                                        <div class="grid gap-3 md:grid-cols-2">
+                                            @if ($registration->status !== 'paid' && $registration->status !== 'accepted' && $registration->status !== 'pending')
+                                                <form action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
+                                                    method="POST" onsubmit="return confirm('Seguro que quieres aceptar la inscripción?');">
+                                                    @csrf
+                                                    <input type="hidden" name="action"
+                                                        value="{{ $claimableProduct && $claimableProduct->price > 0 ? 'accept' : 'pay' }}">
+                                                    <flux:button type="submit" variant="primary" class="w-full">Confirmar solicitud</flux:button>
+                                                </form>
+                                            @endif
+
+                                            @if ($registration->status === 'new' || $registration->status === 'accepted')
+                                                <form action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
+                                                    method="POST" onsubmit="return confirm('Seguro que quieres invitar al usuario?');">
+                                                    @csrf
+                                                    <input type="hidden" name="action" value="invite">
+                                                    <flux:button type="submit" variant="subtle" class="w-full">Invitar asistente</flux:button>
+                                                </form>
+                                            @endif
+
+                                            @if ($registration->status === 'new')
+                                                <form action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
+                                                    method="POST" onsubmit="return confirm('Seguro que quieres denegar la inscripción?');">
+                                                    @csrf
+                                                    <input type="hidden" name="action" value="deny">
+                                                    <flux:button type="submit" variant="danger" class="w-full">Denegar solicitud</flux:button>
+                                                </form>
+                                            @endif
+
+                                            @if ($registration->status === 'pending')
+                                                <form action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
+                                                    method="POST" onsubmit="return confirm('Seguro que quieres confirmar el pago?');">
+                                                    @csrf
+                                                    <input type="hidden" name="action" value="pay">
+                                                    <flux:button type="submit" variant="primary" class="w-full">Confirmar pago</flux:button>
+                                                </form>
+                                            @endif
+
+                                            @if ($registration->status === 'pending' && $registration->checkout->invoice)
+                                                <form
+                                                    action="{{ route('registrations.force-bill', ['invoice' => $registration->checkout->invoice]) }}"
+                                                    method="POST" onsubmit="return confirm('Seguro que quieres facturar esta compra?');">
+                                                    @csrf
+                                                    <flux:button type="submit" variant="subtle" class="w-full">Facturar compra</flux:button>
+                                                </form>
+                                            @endif
+
+                                            @if (in_array($registration->status, ['paid', 'pending', 'accepted'], true))
+                                                <form action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
+                                                    method="POST" onsubmit="return confirm('Seguro que quieres cancelar la compra?');">
+                                                    @csrf
+                                                    <input type="hidden" name="action" value="cancel">
+                                                    <flux:button type="submit" variant="danger" class="w-full">Cancelar compra</flux:button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </div>
-                                </div>
-                                <hr>
-                                <div class="row">
-                                    @if ($registration->status !== 'paid' && $registration->status !== 'accepted' && $registration->status !== 'pending')
-                                        <div class="col-sm">
-                                            <form
-                                                action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Seguro que quieres aceptar la inscripción?');">
-                                                @if ($product->price > 0)
-                                                    <input type="hidden" name="action" value="accept">
-                                                @else
-                                                    <input type="hidden" name="action" value="pay">
-                                                @endif
-                                                @csrf
-                                                <button type="submit" class="btn btn-success btn-block">Confirmar
-                                                    solicitud</button>
-                                            </form>
-                                        </div>
-                                    @endif
-                                    @if ($registration->status === 'new' || $registration->status === 'accepted')
-                                        <div class="col-sm">
-                                            <form
-                                                action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Seguro que quieres invitar al usuario?');">
-                                                <input type="hidden" name="action" value="invite">
-                                                @csrf
-                                                <button type="submit" class="btn btn-info btn-block">Invitar
-                                                    Asistente</button>
-                                            </form>
-                                        </div>
-                                    @endif
-                                    @if ($registration->status === 'new')
-                                        <div class="col-sm">
-                                            <form
-                                                action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Seguro que quieres denegar la inscripción?');">
-                                                <input type="hidden" name="action" value="deny">
-                                                @csrf
-                                                <button type="submit" class="btn btn-danger btn-block">Denegar
-                                                    solicitud</button>
-                                            </form>
-                                        </div>
-                                    @endif
-                                    @if ($registration->status === 'paid' || $registration->status === 'pending' || $registration->status === 'accepted')
-                                        @if ($registration->status === 'pending')
-                                            <div class="col-sm">
-                                                <form
-                                                    action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
-                                                    method="POST"
-                                                    onsubmit="return confirm('Seguro que quieres confirmar el pago?');">
-                                                    <input type="hidden" name="action" value="pay">
-                                                    @csrf
-                                                    <button type="submit" class="btn btn-success btn-block">Confirmar
-                                                        pago</button>
-                                                </form>
-                                            </div>
-                                        @endif
-                                        <div class="col-sm">
-                                            <form
-                                                action="{{ route('registrations.update-status', ['registration' => $registration]) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Seguro que quieres cancelar la compra?');">
-                                                <input type="hidden" name="action" value="cancel">
-                                                @csrf
-                                                <button type="submit" class="btn btn-danger btn-block">Cancelar
-                                                    compra</button>
-                                            </form>
-                                        </div>
-                                    @endif
-                                </div>
-                            </x-modal>
-                        </td>
-                    @endif
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
+                                </flux:modal>
+                            </flux:table.cell>
+                        @endif
+                    </flux:table.row>
+                @endforeach
+            </flux:table.rows>
+        </flux:table>
+    @endif
 
-    <div class="mt-4">
-        {{ $registrations->links() }}
-    </div>
+    @if ($claimableProduct && !$showProduct && $claimableProduct->registrations->count() > 0)
+        <flux:modal name="claim-registrations">
+            <div class="space-y-4">
+                <flux:heading size="lg">Reclamar pendientes de pago</flux:heading>
+                <flux:text>Se enviará un recordatorio a todos los registros pendientes de este producto.</flux:text>
+                <flux:text>Recuerda completar las invitaciones antes de usar esta función.</flux:text>
 
-    <div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="importModalLabel">Importar registros</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <p>Archivo csv con nombre, apellidos, email y tipo (asistente, invitado, ponente)</p>
-                    <form id="importForm" method="POST" action="{{ route('registrations.import') }}"
-                        enctype="multipart/form-data">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <div class="form-group">
-                            <label for="importBills">Archivo</label>
-                            <input type="file" class="form-control-file" id="importBills" name="import">
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" form="importForm" class="btn btn-primary pull-right">Importar</button>
+                <div class="flex justify-end">
+                    <flux:button variant="primary" href="{{ route('emails.claim', ['product' => $claimableProduct]) }}" icon="envelope">
+                        Enviar reclamación de pago
+                    </flux:button>
                 </div>
             </div>
-        </div>
-    </div>
+        </flux:modal>
+    @endif
 </div>

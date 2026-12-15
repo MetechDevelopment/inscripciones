@@ -10,20 +10,20 @@ class PasswordConfirmationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_confirm_password_screen_can_be_rendered()
+    public function test_confirm_password_screen_can_be_rendered(): void
     {
         $user = User::factory()->create(['role' => 'admin']);
 
-        $response = $this->actingAs($user)->get('/password/confirm');
+        $response = $this->actingAsWebUser($user)->get('/password/confirm');
 
-        $response->assertStatus(200);
+        $response->assertOk();
     }
 
-    public function test_password_can_be_confirmed()
+    public function test_password_can_be_confirmed(): void
     {
         $user = User::factory()->create(['role' => 'admin']);
 
-        $response = $this->actingAs($user)->post('/password/confirm', [
+        $response = $this->actingAsWebUser($user)->post('/password/confirm', [
             'password' => 'password',
         ]);
 
@@ -31,11 +31,11 @@ class PasswordConfirmationTest extends TestCase
         $response->assertSessionHasNoErrors();
     }
 
-    public function test_password_is_not_confirmed_with_invalid_password()
+    public function test_password_is_not_confirmed_with_invalid_password(): void
     {
         $user = User::factory()->create(['role' => 'admin']);
 
-        $response = $this->actingAs($user)->post('/password/confirm', [
+        $response = $this->actingAsWebUser($user)->post('/password/confirm', [
             'password' => 'wrong-password',
         ]);
 

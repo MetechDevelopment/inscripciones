@@ -1,20 +1,34 @@
-require("./bootstrap");
-// window.$ = window.jQuery = require("jquery");
+import './bootstrap';
 
-// require("alpinejs");
+document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!form.matches('form[data-billing-batch]')) return;
 
-var Cleave = require("cleave.js");
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    button.disabled = true;
 
-require("bootstrap-select");
-require("bootstrap-select/js/i18n/defaults-es_ES");
+    try {
+        const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+        if (response.redirected) {
+            window.location.assign(response.url);
+            return;
+        }
+        if (response.status === 409) {
+            window.alert('Las facturas pendientes han cambiado. Revisa el lote antes de generarlo.');
+            window.location.reload();
+            return;
+        }
+        if (!response.ok) throw new Error();
 
-// $(function () {
-//   $('[data-toggle="popover"]').popover();
-// });
-
-// require('bootstrap-table');
-// require('tableexport.jquery.plugin/tableExport.js');
-// require('bootstrap-table/dist/extensions/export/bootstrap-table-export.js');
-// require('bootstrap-table/dist/bootstrap-table-locale-all.js');
-// require('bootstrap-table/dist/extensions/filter-control/bootstrap-table-filter-control.js');
-// require("popper.js");
+        const download = document.createElement('a');
+        download.href = URL.createObjectURL(await response.blob());
+        download.download = response.headers.get('Content-Disposition')?.match(/filename="?([^";]+)/i)?.[1] ?? 'facturacion.txt';
+        download.click();
+        window.location.reload();
+    } catch {
+        button.disabled = false;
+        window.alert('No se pudo confirmar la descarga. Actualiza la lista para comprobar el estado del lote.');
+    }
+});

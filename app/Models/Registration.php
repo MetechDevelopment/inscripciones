@@ -2,102 +2,100 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicId;
 use Exception;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
+/**
+ * @property string $public_id
+ * @property-read Campaign $campaign
+ * @property-read Checkout $checkout
+ * @property-read Product $product
+ * @property-read User $user
+ */
+#[Fillable([
+    'user_id',
+    'product_id',
+    'checkout_id',
+    'unique_id',
+    'metadata',
+    'status',
+    'promo',
+    'asigned',
+    'type',
+])]
+#[Hidden([
+    'created_at',
+    'updated_at',
+    'asigned',
+    'checkout_id',
+    'promo',
+    'campaign_id',
+])]
 class Registration extends Model
 {
     use HasFactory;
+    use HasPublicId;
     use UsesTenantConnection;
 
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'user_id',
-        'product_id',
-        'checkout_id',
-        'unique_id',
-        'metadata',
-        'status',
-        'promo',
-        'asigned',
-        'type',
-    ];
-
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'metadata' => 'array',
-        'asigned' => 'boolean',
-    ];
-
-    /**
-     * The attributes that should be hidden for arrays.
-     *
-     * @var array
-     */
-    protected $hidden = [
-        'created_at',
-        'updated_at',
-        'asigned',
-        'checkout_id',
-        'promo',
-        'campaign_id',
-    ];
-
-    /**
      * The "booted" method of the model.
-     *
-     * @return void
      */
-    protected static function booted()
+    protected static function booted(): void
     {
-        static::creating(function ($model) {
-            $model->unique_id = uniqid();
+        static::creating(function (Registration $model): void {
+            $model->unique_id = Str::random(64);
         });
     }
 
     /**
      * Get the campaing tha owns the registration.
      */
-    public function getCampaignAttribute()
+    protected function campaign(): Attribute
     {
-        return Campaign::findOrFail($this->product->campaign_id);
+        return Attribute::make(get: function () {
+            return Campaign::query()->findOrFail($this->product->campaign_id);
+        });
     }
 
     /**
      * Get the checkout associated with the registration.
+     *
+     * @return BelongsTo<Checkout, $this>
      */
-    public function checkout()
+    public function checkout(): BelongsTo
     {
         return $this->belongsTo(Checkout::class);
     }
 
     /**
      * Get the product that owns the registration.
+     *
+     * @return BelongsTo<Product, $this>
      */
-    public function product()
+    public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
     /**
      * Get the user that owns the registration.
+     *
+     * @return BelongsTo<User, $this>
      */
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    private function changeStatus($status)
+    private function changeStatus(string $status): static
     {
         $this->status = $status;
         $this->save();
@@ -105,49 +103,49 @@ class Registration extends Model
         return $this;
     }
 
-    public function accept()
+    public function accept(): static
     {
         $this->changeStatus('accepted');
 
         return $this;
     }
 
-    public function invite()
+    public function invite(): static
     {
         $this->changeStatus('paid');
 
         return $this;
     }
 
-    public function cancel()
+    public function cancel(): static
     {
         $this->changeStatus('cancelled');
 
         return $this;
     }
 
-    public function pay()
+    public function pay(): static
     {
         $this->changeStatus('paid');
 
         return $this;
     }
 
-    public function hang()
+    public function hang(): static
     {
         $this->changeStatus('pending');
 
         return $this;
     }
 
-    public function deny()
+    public function deny(): static
     {
         $this->changeStatus('denied');
 
         return $this;
     }
 
-    public function verify()
+    public function verify(): static
     {
         $this->changeStatus('verified');
 
@@ -156,13 +154,20 @@ class Registration extends Model
 
     /**
      * Check if the registration has benn verified recently, we gave it a 60 seconds margin in case of accidental double validation
-     *
-     * @return mixed
      */
-    public function guardAgainstAlreadyVerifiedRegistration()
+    public function guardAgainstAlreadyVerifiedRegistration(): void
     {
-        if ($this->status === 'verified') {
-            throw new Exception('Acceso realizado anteriormente');
-        }
+        throw_if($this->status === 'verified', Exception::class, 'Acceso realizado anteriormente');
+    }
+
+    /**
+     * The attributes that should be cast.
+     */
+    protected function casts(): array
+    {
+        return [
+            'metadata' => 'array',
+            'asigned' => 'boolean',
+        ];
     }
 }

@@ -6,6 +6,7 @@ use App\Mail\CheckoutPaid as CheckoutPaidMailable;
 use App\Models\Checkout;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
@@ -13,12 +14,15 @@ class CheckoutPaid extends Notification implements ShouldQueue, TenantAware
 {
     use Queueable;
 
+    public int $tries = 1;
+
+    /**
+     * @var Checkout
+     */
     public $checkout;
 
     /**
      * Create a new notification instance.
-     *
-     * @return void
      */
     public function __construct(Checkout $checkout)
     {
@@ -29,9 +33,8 @@ class CheckoutPaid extends Notification implements ShouldQueue, TenantAware
      * Get the notification's delivery channels.
      *
      * @param  mixed  $notifiable
-     * @return array
      */
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail'];
     }
@@ -40,7 +43,7 @@ class CheckoutPaid extends Notification implements ShouldQueue, TenantAware
      * Get the mail representation of the notification.
      *
      * @param  mixed  $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return MailMessage
      */
     public function toMail($notifiable)
     {
@@ -53,9 +56,8 @@ class CheckoutPaid extends Notification implements ShouldQueue, TenantAware
      * Get the array representation of the notification.
      *
      * @param  mixed  $notifiable
-     * @return array
      */
-    public function toArray($notifiable)
+    public function toArray($notifiable): array
     {
         return [
             //

@@ -24,7 +24,7 @@
                         >Agradecemos su interés en el encuentro organizado por <strong>Expansión</strong>.</mj-text
                     >
                     <mj-text line-height="30px" font-size="24px" align="center" font-weight="bold" color="#204d38"
-                        >{{ $checkout->campaign->name }}</mj-text
+                        >{{ $acknowledgementEventNames ?? $checkout->campaign->name }}</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         >Dado que el aforo del encuentro es limitado, a la mayor brevedad posible le informaremos si ha sido posible, o no, tramitar su asistencia.</mj-text

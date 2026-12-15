@@ -1,24 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\View\Components\Registrations;
 
 use App\Models\Product;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\View\Component;
+use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\View\Component;
 
 class Table extends Component
 {
+    /**
+     * @var LengthAwarePaginator
+     */
     public $registrations;
-    public $product;
+
+    public ?Product $product;
+
+    /**
+     * @var bool
+     */
     public $showProduct;
 
     /**
      * Create a new component instance.
-     *
-     * @return void
      */
-    public function __construct(LengthAwarePaginator $registrations, Product $product, $showProduct = true)
+    public function __construct(LengthAwarePaginator $registrations, ?Product $product = null, bool $showProduct = true)
     {
         $this->registrations = $registrations;
         $this->product = $product;
@@ -28,7 +36,7 @@ class Table extends Component
     /**
      * Get the view / contents that represent the component.
      *
-     * @return \Illuminate\Contracts\View\View|string
+     * @return View|string
      */
     public function render()
     {

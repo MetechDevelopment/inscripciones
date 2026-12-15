@@ -1,4 +1,4 @@
-[post-switch]
+[post-create]
 opencode = """
 opencode run "/preflight"
 """
@@ -9,6 +9,3 @@ composer install
 [pre-merge]
 fix = "composer fix"
 test = "composer test"
-opencode = """
-opencode run "/ship"
-"""

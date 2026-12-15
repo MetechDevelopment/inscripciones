@@ -4,8 +4,8 @@ Adjunto enviamos el duplicado de su factura de inscripción al {{ $invoice->chec
 
 https://invoice.eventosue.com/{{ $invoice->number }}.pdf
 
-@if($invoice->checkout->status != 'paid')
-Rogamos haga efectivo el pago de la factura a treinta días fecha factura y cómo mínimo 24 horas antes del comienzo del evento.
+@if ($invoice->checkout->status != 'paid')
+    Rogamos haga efectivo el pago de la factura a treinta días fecha factura y cómo mínimo 24 horas antes del comienzo del evento.
 @endif
 
 Atentamente,

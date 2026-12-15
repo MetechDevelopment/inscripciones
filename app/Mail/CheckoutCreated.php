@@ -2,27 +2,31 @@
 
 namespace App\Mail;
 
+use App\Models\Checkout;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Checkout;
 use Illuminate\Support\Facades\URL;
 
 class CheckoutCreated extends Mailable
 {
-    use Queueable, SerializesModels;
-
-    public $checkout;
+    use Queueable;
+    use SerializesModels;
 
     /**
-     * Create a new message instance.
-     *
-     * @return void
+     * @var Checkout
      */
-    public function __construct(Checkout $checkout)
+    public $checkout;
+
+    /** @param list<int> $acknowledgementProductIds */
+    public function __construct(Checkout $checkout, public array $acknowledgementProductIds = [])
     {
-        $this->checkout = $checkout;
+        $this->checkout = clone $checkout;
+
+        if ($acknowledgementProductIds !== []) {
+            $this->checkout->setRelation('products', $checkout->products()->whereIn('products.id', $acknowledgementProductIds)->get());
+            $this->checkout->setRelation('registrations', $checkout->registrations()->whereIn('product_id', $acknowledgementProductIds)->get());
+        }
     }
 
     /**
@@ -36,9 +40,9 @@ class CheckoutCreated extends Mailable
 
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        $rootUrl = "$protocol://{$partner->url}$local";
-        URL::forceRootUrl($rootUrl);
-        config(['app.url' => $rootUrl . '/']);
+        $rootUrl = sprintf('%s://%s%s', $protocol, $partner->url, $local);
+        URL::useOrigin($rootUrl);
+        config(['app.url' => $rootUrl.'/']);
 
         $folder = $this->checkout->campaign->folder;
         $fromAddress = $this->checkout->campaign->from_address;
@@ -48,8 +52,9 @@ class CheckoutCreated extends Mailable
             ->from($fromAddress, $fromName)
             ->with([
                 'partner' => $partner,
+                'acknowledgementEventNames' => $this->checkout->products->unique('id')->pluck('name')->implode(', '),
             ])
-            ->view('emails.' . $folder . '.checkouts.created')
-            ->text('emails.' . $folder . '.checkouts.created_plain');
+            ->view('emails.'.$folder.'.checkouts.created')
+            ->text('emails.'.$folder.'.checkouts.created_plain');
     }
 }

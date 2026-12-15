@@ -2,7 +2,12 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
+use App\Models\Concerns\HasPublicId;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,51 +15,52 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
+/**
+ * @property string $public_id
+ * @property Carbon $start_date
+ * @property Carbon $end_date
+ * @property string|null $url
+ * @property-read int $new_registrations_count
+ * @property-read int $registrations_accepted_count
+ * @property-read int $registrations_verified_count
+ * @property-read int $registrations_pending_count
+ * @property-read int $registrations_paid_count
+ * @property-read int $registrations_denied_count
+ * @property-read int $registrations_cancelled_count
+ * @property-read int $registrations_entourage_count
+ */
+#[Fillable([
+    'product_id',
+    'name',
+    'status',
+    'url',
+    'description',
+    'price',
+    'mode',
+    'place',
+    'start_date',
+    'end_date',
+    'campaign_id',
+    'first_action',
+    'max_quantity',
+])]
+#[Hidden([
+    'image',
+    'remember_token',
+    'created_at',
+    'updated_at',
+    'max_quantity',
+    'first_action',
+])]
 class Product extends Model
 {
     use HasFactory;
+    use HasPublicId;
     use UsesTenantConnection;
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'product_id',
-        'name',
-        'url',
-        'description',
-        'price',
-        'mode',
-        'place',
-        'start_date',
-        'end_date',
-        'campaign_id',
-        'first_action',
-        'max_quantity',
-    ];
-
-    protected $casts = [
-        'start_date' => 'datetime:Y-m-d H:i:s',
-        'end_date' => 'datetime:Y-m-d H:i:s',
-    ];
-
-    /**
-     * The attributes that should be hidden for arrays.
-     *
-     * @var array
-     */
-    protected $hidden = [
-        'image',
-        'remember_token',
-        'created_at',
-        'updated_at',
-        'max_quantity',
-        'first_action',
-    ];
 
     /**
      * The "booted" method of the model.
@@ -63,7 +69,7 @@ class Product extends Model
      */
     protected static function booted()
     {
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             $model->price = $model->price ?: 0.00;
         });
     }
@@ -121,127 +127,135 @@ class Product extends Model
     /**
      * Scope a query to only include active products.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder<static>  $query
+     * @return Builder
      */
-    public function scopeActive($query)
+    #[Scope]
+    protected function active($query)
     {
-        return $query->where('end_date', '>', Carbon::now())
-            ->where('status', 'active');
+        return $query->where('end_date', '>', Date::now());
     }
 
-    /**
-     * Get the registrations count.
-     *
-     * @param  string  $value
-     * @return string
-     */
-    public function getNewRegistrationsCountAttribute($value)
+    protected function newRegistrationsCount(): Attribute
     {
-        return $this->registrations()
-            ->where('registrations.status', 'new')
-            ->count();
-    }
-
-    /**
-     * Get the registrations accepted count.
-     *
-     * @return string
-     */
-    public function getRegistrationsAcceptedCountAttribute()
-    {
-        return $this->registrations()
-            ->where('registrations.status', '!=', 'new')
-            ->where('registrations.status', '!=', 'cancelled')
-            ->where('registrations.status', '!=', 'denied')
-            ->count();
-    }
-
-    /**
-     * Get the registrations accepted count.
-     *
-     * @return string
-     */
-    public function getRegistrationsVerifiedCountAttribute()
-    {
-        return $this->registrations()
-            ->where('registrations.status', 'verified')
-            ->count();
-    }
-
-    /**
-     * Get the registrations not paid count.
-     *
-     * @return string
-     */
-    public function getRegistrationsPendingCountAttribute()
-    {
-        return $this->registrations()
-            ->where(function ($q) {
-                $q->where('registrations.status', 'accepted');
-                $q->orWhere('registrations.status', 'pending');
-            })
-            ->count();
-    }
-
-    /**
-     * Get paid registrations paid count.
-     *
-     * @param  string  $value
-     * @return string
-     */
-    public function getRegistrationsPaidCountAttribute()
-    {
-        return $this->registrations()
-            ->where('registrations.status', 'paid')
-            ->count();
-    }
-
-    /**
-     * Get the registrations count.
-     *
-     * @return string
-     */
-    public function getRegistrationsDeniedCountAttribute()
-    {
-        return $this->registrations()
-            ->where('registrations.status', 'denied')
-            ->count();
-    }
-
-    /**
-     * Get the registrations count.
-     *
-     * @return string
-     */
-    public function getRegistrationsCancelledCountAttribute()
-    {
-        return $this->checkouts()
-            ->where('checkouts.status', 'cancelled')
-            ->count();
-    }
-
-    /**
-     * Get the registrations count.
-     *
-     * @return string
-     */
-    public function getRegistrationsEntourageCountAttribute()
-    {
-        $count = 0;
-
-        $registrations = $this->registrations()
-            ->where('registrations.status', 'paid')
-            ->get();
-
-        foreach ($registrations as $registration) {
-            if (! empty($registration->metadata['entourage'])) {
-                $count += count($registration->metadata['entourage']) + 1;
-            } else {
-                $count += 1;
+        return Attribute::make(get: function ($value) {
+            if ($value !== null) {
+                return (int) $value;
             }
-        }
 
-        return $count;
+            return $this->registrations()
+                ->where('registrations.status', 'new')
+                ->count();
+        });
+    }
+
+    protected function registrationsAcceptedCount(): Attribute
+    {
+        return Attribute::make(get: function ($value) {
+            if ($value !== null) {
+                return (int) $value;
+            }
+
+            return $this->registrations()
+                ->where('registrations.status', '!=', 'new')
+                ->where('registrations.status', '!=', 'cancelled')
+                ->where('registrations.status', '!=', 'denied')
+                ->count();
+        });
+    }
+
+    protected function registrationsVerifiedCount(): Attribute
+    {
+        return Attribute::make(get: function ($value) {
+            if ($value !== null) {
+                return (int) $value;
+            }
+
+            return $this->registrations()
+                ->where('registrations.status', 'verified')
+                ->count();
+        });
+    }
+
+    protected function registrationsPendingCount(): Attribute
+    {
+        return Attribute::make(get: function ($value) {
+            if ($value !== null) {
+                return (int) $value;
+            }
+
+            return $this->registrations()
+                ->where(function (\Illuminate\Contracts\Database\Query\Builder $q): void {
+                    $q->where('registrations.status', 'accepted');
+                    $q->orWhere('registrations.status', 'pending');
+                })
+                ->count();
+        });
+    }
+
+    protected function registrationsPaidCount(): Attribute
+    {
+        return Attribute::make(get: function ($value) {
+            if ($value !== null) {
+                return (int) $value;
+            }
+
+            return $this->registrations()
+                ->where('registrations.status', 'paid')
+                ->count();
+        });
+    }
+
+    protected function registrationsDeniedCount(): Attribute
+    {
+        return Attribute::make(get: function ($value) {
+            if ($value !== null) {
+                return (int) $value;
+            }
+
+            return $this->registrations()
+                ->where('registrations.status', 'denied')
+                ->count();
+        });
+    }
+
+    protected function registrationsCancelledCount(): Attribute
+    {
+        return Attribute::make(get: function ($value) {
+            if ($value !== null) {
+                return (int) $value;
+            }
+
+            return $this->checkouts()
+                ->where('checkouts.status', 'cancelled')
+                ->count();
+        });
+    }
+
+    protected function registrationsEntourageCount(): Attribute
+    {
+        return Attribute::make(get: function (): int {
+            $count = 0;
+            $registrations = $this->registrations()
+                ->where('registrations.status', 'paid')
+                ->get();
+            foreach ($registrations as $registration) {
+                if (! empty($registration->metadata['entourage'])) {
+                    $count += count($registration->metadata['entourage']) + 1;
+                } else {
+                    $count += 1;
+                }
+            }
+
+            return $count;
+        });
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'datetime:Y-m-d H:i:s',
+            'end_date' => 'datetime:Y-m-d H:i:s',
+        ];
     }
 }

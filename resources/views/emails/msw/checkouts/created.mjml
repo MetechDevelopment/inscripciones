@@ -22,7 +22,7 @@
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"
                         >Su solicitud para asistir al
-                        <strong>{{ $checkout->campaign->name }}</strong> ha sido
+                        <strong>{{ $acknowledgementEventNames ?? $checkout->campaign->name }}</strong> ha sido
                         registrada correctamente.</mj-text
                     >
                     <mj-text line-height="22px" font-size="14px" color="#2a3a4a"

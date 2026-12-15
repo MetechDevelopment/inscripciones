@@ -1,6 +1,6 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-Gracias por su interés en asistir a {{ $checkout->campaign->name }}.
+Gracias por su interés en asistir a {{ $acknowledgementEventNames ?? $checkout->campaign->name }}.
 
 Próximamente recibirá un correo con la confirmación de su plaza.
 

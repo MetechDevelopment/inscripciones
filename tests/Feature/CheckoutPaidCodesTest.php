@@ -5,13 +5,19 @@ namespace Tests\Feature;
 use App\Mail\CheckoutPaid;
 use App\Models\Campaign;
 use App\Models\Checkout;
+use App\Models\Invoice;
 use App\Models\Partner;
 use App\Models\Product;
 use App\Models\Registration;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Mail\SendQueuedMailable;
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -163,14 +169,17 @@ class CheckoutPaidCodesTest extends TestCase
             (object) ['paid_code' => 'LUX_<02>'],
         ]);
         $url = 'https://compra.expansion.com/compras/lite/buy/offer/qQbzISAjDNA';
-        $data = compact('checkout', 'registrations');
+        $data = ['checkout' => $checkout, 'registrations' => $registrations];
 
         $html = view('emails.luxury.checkouts.paid', $data)->render();
         $text = view('emails.luxury.checkouts.paid_plain', $data)->render();
 
         $this->assertSame(2, substr_count($html, $url));
         $this->assertSame(1, substr_count($text, $url));
-        $this->assertStringContainsString('Cada inscripción incluye una suscripción anual a Expansión, valorada en 119 €.', $html);
+        $this->assertStringContainsString(
+            'Cada inscripción incluye una suscripción anual a Expansión, valorada en 119 €.',
+            Str::squish(strip_tags($html))
+        );
         $this->assertStringContainsString('Cada inscripción incluye una suscripción anual a Expansión, valorada en 119 €.', $text);
         $this->assertSame(2, substr_count($html, 'Código de activación:'));
         $this->assertSame(2, substr_count($text, 'Código de activación:'));
@@ -198,6 +207,85 @@ class CheckoutPaidCodesTest extends TestCase
         $this->assertStringNotContainsString($url, view('emails.luxury.checkouts.paid_plain', $empty)->render());
     }
 
+    public function test_ennova_payment_and_denial_emails_use_diario_medico(): void
+    {
+        $campaign = $this->createCampaign(null);
+        [$checkout, $registrations] = $this->createCheckout($campaign, 1);
+        $data = ['checkout' => $checkout, 'registration' => $registrations->first()];
+
+        foreach (['checkouts.paid', 'registrations.denied'] as $template) {
+            foreach (['', '_plain'] as $suffix) {
+                $rendered = view('emails.ennova.'.$template.$suffix, $data)->render();
+
+                $this->assertStringContainsString('Diario Médico', $rendered);
+                $this->assertStringNotContainsString('Diario Médicoo', $rendered);
+                $this->assertStringNotContainsString('Correo Farmacéutico', $rendered);
+            }
+        }
+    }
+
+    public function test_master_email_updates_render_in_html_and_plain_text(): void
+    {
+        $campaign = $this->createCampaign(null);
+        [$checkout] = $this->createCheckout($campaign, 1);
+
+        foreach (['', '_plain'] as $suffix) {
+            $paid = view('emails.pilares.checkouts.paid'.$suffix, ['checkout' => $checkout])->render();
+            $this->assertStringContainsString('15 de diciembre', $paid);
+            $this->assertStringContainsString('https://pilaresdelasalud.unidadeditorial.es/3-edicion/', $paid);
+            $this->assertStringNotContainsString('20 de enero', $paid);
+
+            $cancelled = view('emails.eia.checkouts.cancelled'.$suffix, ['checkout' => $checkout])->render();
+            $this->assertStringContainsString('cancelada debido a que no se ha recibido el pago correspondiente.', $cancelled);
+        }
+    }
+
+    public function test_a_queued_payment_email_checks_current_product_dates_when_sent(): void
+    {
+        $this->freezeSecond();
+        $campaign = $this->createCampaign(null);
+        [$checkout] = $this->createCheckout($campaign, 1);
+        $additionalProduct = $this->createProduct($campaign);
+        $this->createRegistration($checkout, $checkout->user, $additionalProduct);
+        $job = new SendQueuedMailable((new CheckoutPaid($checkout))->to('recipient@example.test')->mailer('array'));
+
+        $additionalProduct->update(['end_date' => now()]);
+        $job->handle(resolve(Factory::class));
+        $transport = Mail::mailer('array')->getSymfonyTransport();
+        $this->assertInstanceOf(ArrayTransport::class, $transport);
+        $this->assertCount(1, $transport->messages());
+
+        $this->travel(1)->seconds();
+        $job->handle(resolve(Factory::class));
+        $this->assertCount(1, $transport->messages());
+    }
+
+    public function test_invoice_and_registration_messages_respect_their_own_product_scope(): void
+    {
+        $campaign = $this->createCampaign(null);
+        [$checkout, $registrations] = $this->createCheckout($campaign, 1);
+        $expired = $this->createProduct($campaign);
+        $expired->update(['end_date' => now()->subDay()]);
+
+        $checkout->update(['product_id' => $expired->id]);
+        $invoice = new Invoice;
+        $invoice->setRelation('checkout', $checkout);
+
+        $expiredRegistration = $this->createRegistration($checkout, $checkout->user, $expired);
+        $mailer = Mail::mailer('array');
+        $send = fn (array $context) => $mailer->send(['raw' => 'Mensaje de prueba'], $context, fn ($message) => $message->to('recipient@example.test')->subject('Prueba'));
+
+        $this->assertNull($send(['invoice' => $invoice]));
+        $this->assertNull($send(['registration' => $expiredRegistration]));
+        $this->assertNotNull($send(['registration' => $registrations->first()]));
+        $this->assertNotNull($send([]));
+        $expiredRegistration->delete();
+        $this->assertNull($send(['checkout' => $checkout]));
+        $transport = $mailer->getSymfonyTransport();
+        $this->assertInstanceOf(ArrayTransport::class, $transport);
+        $this->assertCount(2, $transport->messages());
+    }
+
     private function createCampaign(?int $counter): Campaign
     {
         $partner = Partner::query()->firstOrFail();
@@ -205,6 +293,7 @@ class CheckoutPaidCodesTest extends TestCase
         $partner->save();
 
         $id = DB::connection('tenant')->table('campaigns')->insertGetId([
+            'public_id' => strtolower((string) Str::ulid()),
             'name' => 'Test Luxury Forum',
             'folder' => 'luxury',
             'image' => 'luxury.png',
@@ -237,7 +326,7 @@ class CheckoutPaidCodesTest extends TestCase
     }
 
     /**
-     * @return array{Checkout, \Illuminate\Support\Collection<int, Registration>}
+     * @return array{Checkout, Collection<int, Registration>}
      */
     private function createCheckout(
         Campaign $campaign,

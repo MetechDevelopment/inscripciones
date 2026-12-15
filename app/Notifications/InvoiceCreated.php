@@ -2,24 +2,27 @@
 
 namespace App\Notifications;
 
+use App\Mail\InvoiceCreated as InvoiceCreatedMailable;
 use App\Models\Invoice;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use App\Mail\InvoiceCreated as InvoiceCreatedMailable;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
 class InvoiceCreated extends Notification implements ShouldQueue, TenantAware
 {
     use Queueable;
 
+    public int $tries = 1;
+
+    /**
+     * @var Invoice
+     */
     public $invoice;
 
     /**
      * Create a new notification instance.
-     *
-     * @return void
      */
     public function __construct(Invoice $invoice)
     {
@@ -30,9 +33,8 @@ class InvoiceCreated extends Notification implements ShouldQueue, TenantAware
      * Get the notification's delivery channels.
      *
      * @param  mixed  $notifiable
-     * @return array
      */
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail'];
     }
@@ -41,22 +43,21 @@ class InvoiceCreated extends Notification implements ShouldQueue, TenantAware
      * Get the mail representation of the notification.
      *
      * @param  mixed  $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return MailMessage
      */
     public function toMail($notifiable)
     {
         return (new InvoiceCreatedMailable($this->invoice))
-        ->mailer($this->invoice->checkout->campaign->mailer)
-        ->to($this->invoice->checkout->user);
+            ->mailer($this->invoice->checkout->campaign->mailer)
+            ->to($this->invoice->checkout->user);
     }
 
     /**
      * Get the array representation of the notification.
      *
      * @param  mixed  $notifiable
-     * @return array
      */
-    public function toArray($notifiable)
+    public function toArray($notifiable): array
     {
         return [
             //

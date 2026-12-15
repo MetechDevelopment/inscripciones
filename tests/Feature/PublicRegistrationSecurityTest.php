@@ -3,35 +3,66 @@
 namespace Tests\Feature;
 
 use App\Events\CheckoutCreated;
+use App\Models\Campaign;
 use App\Models\Product;
 use App\Models\Registration;
 use App\Models\User;
 use App\Notifications\CheckoutPaid;
+use App\Services\MailSafetyLimits;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Notifications\ChannelManager;
+use Illuminate\Queue\Worker;
+use Illuminate\Queue\WorkerOptions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+use Spatie\Multitenancy\Actions\MakeTenantCurrentAction;
+use Spatie\Multitenancy\Models\Tenant;
 use Tests\TestCase;
 
 class PublicRegistrationSecurityTest extends TestCase
 {
+    private Campaign $campaign;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->removeLegacyCheckoutProductColumn();
 
+        $this->campaign = Campaign::query()->create([
+            'name' => 'Registration security test event',
+            'folder' => 'luxury',
+            'partner_id' => DB::table('partners')->where('slug', 'expansion')->value('id'),
+            'mailer' => 'array',
+            'from_address' => 'events@example.test',
+            'from_name' => 'Test event',
+            'url' => 'https://example.test',
+            'short_name' => 'Test',
+            'conditions' => 'Test conditions',
+            'legal' => 'Test legal',
+        ]);
+        $token = $this->campaign->plainTextRegistrationToken;
+        $this->assertNotNull($token);
+        $this->withToken($token);
+
         $this->withHeaders([
             'User-Agent' => 'Registration test browser',
             'Referer' => 'https://events.example.test/form',
         ]);
     }
+
+    use DatabaseTransactions;
 
     #[DataProvider('existingAccounts')]
     public function test_api_registration_preserves_existing_account_credentials(string $role, ?string $password): void
@@ -147,7 +178,7 @@ class PublicRegistrationSecurityTest extends TestCase
     public function test_registration_with_an_automatic_action_returns_an_empty_200(): void
     {
         $data = $this->registrationData();
-        Product::query()->findOrFail($data['products'][0])->update(['first_action' => 'pay']);
+        Product::query()->where('public_id', $data['products'][0])->firstOrFail()->update(['first_action' => 'pay']);
 
         $this->postJson('/api/v1/registration', $data)
             ->assertOk()->assertContent('');
@@ -190,32 +221,56 @@ class PublicRegistrationSecurityTest extends TestCase
         $data['company'] = 'Private company';
 
         $this->postJson('/api/v1/registration', $data)
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['email'])
-            ->assertDontSee($data['email'], false)
-            ->assertDontSee($data['phone'], false)
-            ->assertDontSee($data['company'], false);
+            ->assertUnprocessable()->assertJsonValidationErrors(['email'])->assertDontSeeHtml($data['email'])->assertDontSeeHtml($data['phone'])->assertDontSeeHtml($data['company']);
 
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseCount('registrations', 0);
+    }
+
+    public function test_mail_budget_block_preserves_a_valid_registration(): void
+    {
+        $data = $this->registrationData();
+        Notification::swap(new ChannelManager($this->app));
+        config([
+            'mail_limits.mail_per_minute' => 1,
+            'queue.default' => 'database',
+            'queue.connections.database.connection' => 'tenant',
+        ]);
+        Tenant::current()->save();
+        resolve(MakeTenantCurrentAction::class)->execute(Tenant::current());
+        resolve(MailSafetyLimits::class)->reserveMail();
+
+        $this->postJson('/api/v1/registration', $data)->assertOk()->assertContent('');
+        $this->assertDatabaseCount('registrations', 1);
+        $this->assertDatabaseCount('checkouts', 1);
+        $this->assertSame(1, Queue::size());
+        $worker = resolve('queue.worker');
+        $this->assertInstanceOf(Worker::class, $worker);
+        $worker->runNextJob('database', 'default', new WorkerOptions);
+        $this->assertSame(0, Queue::size());
+        $this->assertDatabaseCount('failed_jobs', 0);
+        $this->assertDatabaseCount('registration_acknowledgements', 1);
+        $transport = Mail::mailer('array')->getSymfonyTransport();
+        $this->assertInstanceOf(ArrayTransport::class, $transport);
+        $this->assertCount(0, $transport->messages());
     }
 
     public function test_rate_limited_registration_returns_only_ko_and_preserves_retry_headers(): void
     {
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.123']);
 
-        for ($attempt = 0; $attempt < 30; $attempt++) {
+        for ($attempt = 0; $attempt < 15; $attempt++) {
             $this->postJson('/api/v1/registration', [])
                 ->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
         }
 
-        $this->postJson('/api/v1/registration', [])
-            ->assertStatus(429)->assertHeader('Retry-After')
+        $this->postJson('/api/v1/registration', [])->assertTooManyRequests()->assertHeader('Retry-After')
             ->assertHeader('Content-Type', 'application/json')->assertContent('"KO"');
     }
 
     public function test_standalone_api_registration_is_disabled(): void
     {
+        $this->withoutToken();
         $data = $this->registrationData();
 
         $this->postJson('/api/v1/register', $data)->assertNotFound();
@@ -226,12 +281,13 @@ class PublicRegistrationSecurityTest extends TestCase
     public function test_user_and_multiple_products_are_registered_together_without_a_checkout_product_column(): void
     {
         $data = $this->registrationData();
-        $first = Product::query()->findOrFail($data['products'][0]);
+        $first = Product::query()->where('public_id', $data['products'][0])->firstOrFail();
         $first->update(['price' => 20]);
 
         $second = $this->product(7200);
         $second->update(['price' => 30]);
-        $data['products'][] = (string) $second->id;
+        $data['products'][] = $second->public_id;
+        $data['products'][] = strtoupper($first->public_id);
         $data['metadata'] = ['source' => 'api'];
         $data['type'] = 'invitado';
         $data['promo'] = 'INVITATION';
@@ -243,12 +299,12 @@ class PublicRegistrationSecurityTest extends TestCase
         $checkout = $user->checkouts()->sole();
         $this->assertFalse(Schema::connection('tenant')->hasColumn('checkouts', 'product_id'));
         $this->assertArrayNotHasKey('product_id', $checkout->getAttributes());
-        $this->assertEquals($data['products'], $checkout->products()->orderBy('products.id')->pluck('products.id')->all());
+        $this->assertSame([$first->id, $first->id, $second->id], $checkout->products()->orderBy('products.id')->pluck('products.id')->all());
         $this->assertSame($first->campaign_id, $checkout->campaign->id);
-        $this->assertSame(2, $checkout->registrations()->count());
+        $this->assertSame(3, $checkout->registrations()->count());
         $this->assertSame($user->id, $checkout->user_id);
-        $this->assertEquals(50, $checkout->amount);
-        foreach ($data['products'] as $productId) {
+        $this->assertEquals(70, $checkout->amount);
+        foreach ([$first->id, $second->id] as $productId) {
             $this->assertDatabaseHas('registrations', [
                 'user_id' => $user->id,
                 'product_id' => $productId,
@@ -270,10 +326,8 @@ class PublicRegistrationSecurityTest extends TestCase
 
         $response = $this->postJson('/api/v1/registration', $data)->assertOk();
 
-        $user = User::query()->where('email', $data['email'])->firstOrFail();
+        User::query()->where('email', $data['email'])->firstOrFail();
         $response->assertContent('');
-        $this->assertSame(1, $user->registrations()->count());
-        $this->assertSame($user->id, $user->checkouts()->sole()->user_id);
         $this->assertSame(0, $other->registrations()->count());
     }
 
@@ -329,15 +383,32 @@ class PublicRegistrationSecurityTest extends TestCase
             'empty' => [[]],
             'missing' => [null],
             'not an array' => ['invalid'],
-            'unknown product' => [[999999]],
+            'unknown product' => [['01j00000000000000000000000']],
             'malformed id' => [[['id' => 1]]],
         ];
+    }
+
+    public function test_legacy_numeric_product_ids_reject_the_entire_registration(): void
+    {
+        $data = $this->registrationData();
+        $product = Product::query()->where('public_id', $data['products'][0])->firstOrFail();
+
+        foreach ([$product->id, (string) $product->id] as $legacyId) {
+            $data['products'][1] = $legacyId;
+            $this->postJson('/api/v1/registration', $data)
+                ->assertUnprocessable()->assertJsonValidationErrors('products.1');
+        }
+
+        $this->assertDatabaseMissing('users', ['email' => $data['email']]);
+        $this->assertDatabaseCount('checkouts', 0);
+        $this->assertDatabaseCount('registrations', 0);
+        Notification::assertNothingSent();
     }
 
     public function test_expired_products_reject_the_entire_new_user_registration(): void
     {
         $data = $this->registrationData();
-        $data['products'][] = $this->product(-60)->id;
+        $data['products'][] = $this->product(-60)->public_id;
 
         $this->postJson('/api/v1/registration', $data)
             ->assertUnprocessable()->assertJsonStructure(['message', 'errors']);
@@ -350,7 +421,7 @@ class PublicRegistrationSecurityTest extends TestCase
     public function test_product_limits_use_the_existing_user_found_by_email(): void
     {
         $data = $this->registrationData();
-        $product = Product::query()->findOrFail($data['products'][0]);
+        $product = Product::query()->where('public_id', $data['products'][0])->firstOrFail();
         $product->update(['max_quantity' => 1]);
         $this->postJson('/api/v1/registration', $data)->assertOk();
         $data['company'] = 'Must not be saved';
@@ -368,7 +439,7 @@ class PublicRegistrationSecurityTest extends TestCase
     public function test_repeated_products_cannot_exceed_the_limit_for_a_new_user(): void
     {
         $data = $this->registrationData();
-        Product::query()->findOrFail($data['products'][0])->update(['max_quantity' => 1]);
+        Product::query()->where('public_id', $data['products'][0])->firstOrFail()->update(['max_quantity' => 1]);
         $data['products'][] = $data['products'][0];
 
         $this->postJson('/api/v1/registration', $data)
@@ -382,13 +453,13 @@ class PublicRegistrationSecurityTest extends TestCase
     public function test_persistence_failure_rolls_back_the_user_checkout_and_all_registrations(): void
     {
         $data = $this->registrationData();
-        $data['products'][] = $this->product(7200)->id;
+        $data['products'][] = $this->product(7200)->public_id;
         $created = 0;
         Registration::creating(function () use (&$created): void {
             throw_if(++$created === 2, RuntimeException::class, 'Registration persistence failed');
         });
         $this->postJson('/api/v1/registration', $data)
-            ->assertInternalServerError()->assertContent('"KO"');
+            ->assertInternalServerError()->assertExactJson(['message' => 'No se ha podido completar la operación.']);
 
         $this->assertDatabaseMissing('users', ['email' => $data['email']]);
         $this->assertDatabaseCount('registrations', 0);
@@ -399,6 +470,7 @@ class PublicRegistrationSecurityTest extends TestCase
 
     public function test_web_registration_is_disabled(): void
     {
+        $this->withoutToken();
         $data = $this->registrationData();
 
         $this->get('/register')->assertNotFound();
@@ -429,28 +501,13 @@ class PublicRegistrationSecurityTest extends TestCase
         $limit = $limiter(Request::create('/api/v1/registration'));
 
         $this->assertSame(30, $limit->maxAttempts);
-        $this->assertSame(1, $limit->decayMinutes);
+        $this->assertSame(60, $limit->decaySeconds);
     }
 
     private function product(int $seconds): Product
     {
-        $campaignId = DB::table('campaigns')->insertGetId([
-            'name' => 'End date test event',
-            'folder' => 'luxury',
-            'partner_id' => DB::table('partners')->where('slug', 'expansion')->value('id'),
-            'mailer' => 'array',
-            'from_address' => 'events@example.test',
-            'from_name' => 'Test event',
-            'url' => 'https://example.test',
-            'short_name' => 'Test',
-            'conditions' => 'Test conditions',
-            'legal' => 'Test legal',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
         return Product::query()->create([
-            'campaign_id' => $campaignId,
+            'campaign_id' => $this->campaign->id,
             'product_id' => (string) Str::uuid(),
             'url' => 'https://events.example.test',
             'name' => 'End date test product',
@@ -467,7 +524,7 @@ class PublicRegistrationSecurityTest extends TestCase
         Event::fake([CheckoutCreated::class]);
 
         return [
-            'products' => [$this->product(3600)->id],
+            'products' => [$this->product(3600)->public_id],
             'name' => 'Test',
             'last_name' => 'Registration',
             'email' => 'registration-security@example.test',

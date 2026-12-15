@@ -10,14 +10,16 @@ use Illuminate\Support\Facades\URL;
 
 class RegistrationDenied extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
+    /**
+     * @var Registration
+     */
     public $registration;
 
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(Registration $registration)
     {
@@ -33,9 +35,9 @@ class RegistrationDenied extends Mailable
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        $rootUrl = "$protocol://{$this->registration->campaign->partner->url}$local";
-        URL::forceRootUrl($rootUrl);
-        config(['app.url' => $rootUrl . '/']);
+        $rootUrl = sprintf('%s://%s%s', $protocol, $this->registration->campaign->partner->url, $local);
+        URL::useOrigin($rootUrl);
+        config(['app.url' => $rootUrl.'/']);
 
         $folder = $this->registration->campaign->folder;
         $fromAddress = $this->registration->campaign->from_address;

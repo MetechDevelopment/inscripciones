@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit;
 
 use App\Models\Checkout;
@@ -11,7 +13,7 @@ class CheckoutTest extends TestCase
     public function test_invoice_gross_amount_uses_the_persisted_checkout_amount(): void
     {
         $checkout = new Checkout(['amount' => 500]);
-        $checkout->setRelation('deals', new Collection());
+        $checkout->setRelation('deals', new Collection);
 
         $this->assertSame(500.0, $checkout->grossAmountForInvoice());
     }

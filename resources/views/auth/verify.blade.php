@@ -1,28 +1,26 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Verify Your Email Address') }}</div>
-
-                <div class="card-body">
-                    @if (session('resent'))
-                        <div class="alert alert-success" role="alert">
-                            {{ __('A fresh verification link has been sent to your email address.') }}
-                        </div>
-                    @endif
-
-                    {{ __('Before proceeding, please check your email for a verification link.') }}
-                    {{ __('If you did not receive the email') }},
-                    <form class="d-inline" method="POST" action="{{ route('verification.resend') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-link p-0 m-0 align-baseline">{{ __('click here to request another') }}</button>.
-                    </form>
-                </div>
+    <section class="mx-auto w-full max-w-2xl px-4 py-10">
+        <flux:card class="space-y-6">
+            <div class="space-y-2">
+                <flux:badge color="blue">Verificación</flux:badge>
+                <flux:heading size="xl" level="1">{{ __('Verify Your Email Address') }}</flux:heading>
             </div>
-        </div>
-    </div>
-</div>
+
+            @if (session('resent'))
+                <flux:callout color="green" icon="check-circle">
+                    {{ __('A fresh verification link has been sent to your email address.') }}
+                </flux:callout>
+            @endif
+
+            <flux:text>{{ __('Before proceeding, please check your email for a verification link.') }}</flux:text>
+            <flux:text>{{ __('If you did not receive the email') }},</flux:text>
+
+            <form method="POST" action="{{ route('verification.send') }}">
+                @csrf
+                <flux:button type="submit" variant="subtle">{{ __('click here to request another') }}</flux:button>
+            </form>
+        </flux:card>
+    </section>
 @endsection

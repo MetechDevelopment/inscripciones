@@ -6,27 +6,22 @@ use App\Models\Checkout;
 use App\Models\Registration;
 use App\Models\User;
 use App\Notifications\RegistrationAsigned as RegistrationAsignedNotification;
-use Carbon\Carbon;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 
 class TicketController extends Controller
 {
     public function __construct()
     {
-        Carbon::setLocale('es');
+        Date::setLocale('es');
         setlocale(LC_TIME, 'es_ES');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function showCheckout(Checkout $checkout, $token)
+    public function showCheckout(Checkout $checkout, $token): Factory|View
     {
-        if ($checkout->token != $token) {
-            abort(403, 'Unauthorized action.');
-        }
+        abort_unless(is_string($token) && hash_equals($checkout->token, $token), 404);
 
         $user = $checkout->user;
 
@@ -37,16 +32,9 @@ class TicketController extends Controller
         ]);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function showRegistrations(Checkout $checkout, $token)
+    public function showRegistrations(Checkout $checkout, $token): Factory|View
     {
-        if ($checkout->token != $token) {
-            abort(403, 'Unauthorized action.');
-        }
+        abort_unless(is_string($token) && hash_equals($checkout->token, $token), 404);
 
         $user = $checkout->user;
 
@@ -58,19 +46,12 @@ class TicketController extends Controller
         ]);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function show(Registration $registration, $id)
     {
-        if ($registration->unique_id != $id) {
-            abort(403, 'Unauthorized action.');
-        }
+        abort_unless(is_string($id) && hash_equals($registration->unique_id, $id), 404);
 
         if (! $registration->asigned) {
-            return redirect()->route('tickets.assign', ['registration' => $registration, 'id' => $registration->unique_id]);
+            return to_route('tickets.assign', ['registration' => $registration, 'id' => $registration->unique_id]);
         }
 
         return view('tickets.show', [
@@ -79,43 +60,22 @@ class TicketController extends Controller
         ]);
     }
 
-    /**
-     * Show assign form.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  string  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function assign(Registration $registration, $id)
+    public function assign(Registration $registration, $id): Factory|View
     {
-        if ($registration->unique_id != $id) {
-            abort(403, 'Unauthorized action.');
-        }
+        abort_unless(is_string($id) && hash_equals($registration->unique_id, $id), 404);
 
         return view('tickets.assign', [
             'registration' => $registration,
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  string  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, Registration $registration, $id)
     {
-        if ($registration->unique_id != $id) {
-            abort(403, 'Unauthorized action.');
-        }
+        abort_unless(is_string($id) && hash_equals($registration->unique_id, $id), 404);
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::query()->where('email', $request->email)->first();
 
-        if (! $user) {
-            $unique = 'unique:users';
-        } else {
-            $unique = null;
-        }
+        $unique = $user ? null : 'unique:users';
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -125,7 +85,7 @@ class TicketController extends Controller
         ]);
 
         if (! $user) {
-            $user = User::create([
+            $user = User::query()->create([
                 'name' => $request->name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
@@ -151,13 +111,13 @@ class TicketController extends Controller
 
         $registration->user->notify(new RegistrationAsignedNotification($registration));
 
-        return redirect()->route('tickets.show', [
+        return to_route('tickets.show', [
             'registration' => $registration,
             'id' => $registration->unique_id,
         ]);
     }
 
-    private function getBrand(Checkout $checkout)
+    private function getBrand(Checkout $checkout): array
     {
         $domain = $checkout->campaign->partner->slug;
 

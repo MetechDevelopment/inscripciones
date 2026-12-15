@@ -1,23 +1,19 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid">
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            <div class="space-y-2">
+                <flux:badge color="blue">Inscripciones</flux:badge>
+                <flux:heading size="xl" level="1">Inscripciones</flux:heading>
+                <flux:text>Consulta y control de inscripciones del sistema.</flux:text>
+            </div>
 
-    <div class="card bg-white">
-        <div class="card-body">
-            <h4 class="card-title">Inscripciones
-                <a class="btn btn-white text-primary border border-primary pull-right d-block mb-1"
-                   data-toggle="tooltip"
-                   data-placement="bottom"
-                   title="Crear nueva"
-                   href="{{ route('registrations.create') }}">
-                    Nuevo <i class="ion ion-plus"></i>
-                </a>
-            </h4>
-            <div class="clearfix"></div>
-            <x-registrations.table :registrations="$registrations" />
+            <flux:button variant="primary" href="{{ route('registrations.create') }}" icon="plus">Crear inscripción</flux:button>
         </div>
-    </div>
 
-</div>
+        <flux:card>
+            <x-registrations.table :registrations="$registrations" />
+        </flux:card>
+    </section>
 @endsection

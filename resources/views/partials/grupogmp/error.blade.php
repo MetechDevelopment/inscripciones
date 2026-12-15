@@ -1,8 +1,8 @@
 @section('scripts_before')
-{{--
+    {{--
 <x-analytics :campaign="$checkout->campaign" /> --}}
 @endsection
 
 @section('scripts')
-{{-- SCRIPTS VARIOS --}}
+    {{-- SCRIPTS VARIOS --}}
 @endsection

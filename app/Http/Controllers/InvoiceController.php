@@ -2,72 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FilterInvoicesRequest;
 use App\Http\Requests\UpdateInvoiceBillingRequest;
 use App\Models\Campaign;
 use App\Models\Invoice;
 use App\Notifications\InvoiceCreated as InvoiceCreatedNotification;
-use Carbon\Carbon;
+use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use RuntimeException;
 
 class InvoiceController extends Controller
 {
-    public const PARTNERS_UE = [1, 2, 3, 4, 5];
-
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Request $request)
+    public function index(FilterInvoicesRequest $request): Factory|View
     {
-        $campaignId = $request->campaign;
+        $campaignId = $request->integer('campaign') ?: null;
 
-        $invoices = Invoice::whereNull('billed_at')
-            ->whereNull('number')
-            ->where('to_bill', true)
-            ->whereHas('checkout', function ($q) use ($campaignId) {
-                $q->where('amount', '!=', 0);
-                if ($campaignId) {
-                    $q->where(function ($q) use ($campaignId) {
-                        $q->whereHas('products', function ($q) use ($campaignId) {
-                            $q->where('campaign_id', $campaignId);
-                            $q->whereHas('campaign', function ($q) {
-                                $q->whereIn('partner_id', self::PARTNERS_UE);
-                            });
-                        });
-                    });
-                }
-            })
-            ->get();
-
-        $billed = Invoice::whereNotNull('billed_at')
-            ->whereNotNull('number')
-            ->whereHas('checkout', function ($q) use ($campaignId) {
-                if ($campaignId) {
-                    $q->whereHas('products', function ($q) use ($campaignId) {
-                        $q->where('campaign_id', $campaignId);
-                        $q->whereHas('campaign', function ($q) {
-                            $q->whereIn('partner_id', self::PARTNERS_UE);
-                        });
-                    });
-                }
-            })
-            ->orderBy('billed_at', 'DESC')
-            ->get();
-
-        $campaigns = Campaign::whereIn('partner_id', self::PARTNERS_UE)
-            ->whereHas('products', function ($q) {
+        $campaigns = Campaign::query()->whereIn('partner_id', Invoice::PARTNERS_UE)
+            ->whereHas('products', function (Builder $q): void {
                 $q->where('price', '>', 0);
             })
-            ->orderBy('created_at', 'DESC')
+            ->orderBy('created_at', 'desc')
             ->get();
 
         return view('invoices.index', [
-            'invoices' => $invoices,
-            'billed' => $billed,
             'campaigns' => $campaigns,
             'campaignId' => $campaignId,
         ]);
@@ -85,9 +49,7 @@ class InvoiceController extends Controller
             && $invoice->to_bill === true
             && (float) $invoice->checkout->amount !== 0.0;
 
-        if (! $isEditable) {
-            abort(404);
-        }
+        abort_unless($isEditable, 404);
     }
 
     /**
@@ -95,15 +57,13 @@ class InvoiceController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function edit(Invoice $invoice)
+    public function edit(Invoice $invoice): View
     {
         $this->assertEditable($invoice);
 
         $invoice->load(['checkout.user', 'address']);
 
-        if (! $invoice->address) {
-            abort(404);
-        }
+        abort_unless($invoice->address !== null, 404);
 
         return view('invoices.edit', [
             'invoice' => $invoice,
@@ -113,12 +73,10 @@ class InvoiceController extends Controller
     /**
      * Update the billing data attached to a pending invoice, in place
      * on its existing address (which may be shared by other invoices).
-     *
-     * @return \Illuminate\Http\RedirectResponse
      */
-    public function update(UpdateInvoiceBillingRequest $request, Invoice $invoice)
+    public function update(UpdateInvoiceBillingRequest $request, Invoice $invoice): RedirectResponse
     {
-        $updated = DB::transaction(function () use ($invoice, $request) {
+        $updated = DB::transaction(function () use ($invoice, $request): bool {
             $invoice = Invoice::query()
                 ->whereKey($invoice->getKey())
                 ->lockForUpdate()
@@ -151,38 +109,25 @@ class InvoiceController extends Controller
             return true;
         });
 
-        if (! $updated) {
-            abort(404);
-        }
+        abort_unless($updated, 404);
 
-        return redirect()
-            ->route('invoices.index')
+        return to_route('invoices.index')
             ->with('success', '<strong>Datos de facturación actualizados correctamente</strong>');
     }
 
-    /**
-     * Export all paid invoices
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function export()
+    public function export(Request $request)
     {
-        $invoices = Invoice::whereNull('billed_at')
-            ->whereNull('number')
-            ->where('to_bill', true)
-            ->whereHas('checkout', function ($q) {
-                $q->whereHas('products', function ($q) {
-                    $q->whereHas('campaign', function ($q) {
-                        $q->whereIn('partner_id', self::PARTNERS_UE);
-                    });
-                });
-            })
-            ->get();
+        return (new Invoice)->getConnection()->transaction(function () use ($request) {
+            $invoices = Invoice::billingBatch()->orderBy('id')->lockForUpdate()->get();
+            if ($invoices->isEmpty() || $request->input('batch') !== hash('sha256', $invoices->pluck('id')->implode(','))) {
+                abort_if($request->ajax(), 409);
 
-        if ($invoices) {
+                return to_route('invoices.index')->with('warning', 'Las facturas pendientes han cambiado. Revisa el lote antes de generarlo.');
+            }
+
             $counter = 1;
-            $fileName = 'bills-'.date('YmdHM', time()).'.txt';
-            Storage::put('invoices/'.$fileName, "\xEF\xBB\xBF");
+            $fileName = 'bills-'.now()->format('Ymd-His').'-'.Str::uuid().'.txt';
+            $contents = "\xEF\xBB\xBF";
 
             foreach ($invoices as $invoice) {
                 $checkout = $invoice->checkout;
@@ -216,6 +161,7 @@ class InvoiceController extends Controller
                 if (strlen($address->zip) > 5) {
                     $address->zip = substr($address->zip, 0, 5);
                 }
+
                 if (strlen($address->zip) < 9) {
                     $address->zip = str_pad($address->zip, 5, '0', STR_PAD_LEFT);
                 }
@@ -223,16 +169,12 @@ class InvoiceController extends Controller
                 if ($taxType == 'CIF') {
                     $clientCode = '@'.$taxId;
                 } elseif ($taxType == 'Pasaporte' || $taxType == 'Extranjero') {
-                    $clientCode = 'CEX9'.str_pad($checkout->user->id, 6, '0', STR_PAD_LEFT);
+                    $clientCode = 'CEX9'.str_pad((string) $checkout->user->id, 6, '0', STR_PAD_LEFT);
                 } else {
                     $clientCode = '0'.$taxId;
                 }
 
-                if ($checkout->method === 'transfer') {
-                    $method = 7;
-                } else {
-                    $method = 6;
-                }
+                $method = $checkout->method === 'transfer' ? 7 : 6;
 
                 $conditions = 'ZU01';
 
@@ -240,24 +182,13 @@ class InvoiceController extends Controller
                 $productsGrossAmount = $checkout->grossAmountForInvoice();
 
                 foreach ($products as $product) {
-                    // TODO
                     $concept = substr(strip_tags(trim(preg_replace('/\t+/', '', $product->name))), 0, 132);
                     $quantity = $checkout->productQuantity($product->id);
-
-                    // A single-product checkout has no ambiguity: its persisted amount is the
-                    // historical product total, regardless of later product price changes.
                     $productGrossAmount = $products->count() === 1
                         ? $productsGrossAmount / $quantity
                         : $product->price;
 
-                    $class = '';
-                    if ($product->order) {
-                        $class = 'ZCF';
-                    } else {
-                        $class = 'ZFO';
-                    }
-
-                    $type = '';
+                    $class = $product->order ? 'ZCF' : 'ZFO';
                     if ($product->order) {
                         $type = $checkout->amount > 0 ? 'ZL2N' : 'ZG2N';
                     } else {
@@ -294,9 +225,9 @@ class InvoiceController extends Controller
                         $tax,
                         $clientCode,
                         strtoupper($address->name),
-                        strtoupper($address->contact),
+                        strtoupper($address->getAttribute('contact')),
                         strtoupper($address->street ?: ' '),
-                        strtoupper($address->street_number ?: ' '), // Debe existir?
+                        strtoupper($address->getAttribute('street_number') ?: ' '), // Debe existir?
                         strtoupper($address->city),
                         strtoupper($address->zip),
                         strtoupper($address->country),
@@ -304,9 +235,9 @@ class InvoiceController extends Controller
                         ' ',
                         strtoupper($checkout->user->email),
                         strtoupper($address->name),
-                        strtoupper($address->contact),
+                        strtoupper($address->getAttribute('contact')),
                         strtoupper($address->street),
-                        strtoupper($address->street_number), // Debe existir?
+                        strtoupper($address->getAttribute('street_number')), // Debe existir?
                         strtoupper($address->city),
                         strtoupper($address->zip),
                         strtoupper($address->country),
@@ -344,7 +275,7 @@ class InvoiceController extends Controller
                         '02',
                         0,
                         0,
-                        $checkout->iban,
+                        $checkout->campaign->partner->iban,
                         ' ',
                         ' ',
                         ' ',
@@ -354,7 +285,7 @@ class InvoiceController extends Controller
                         $address->untram ? $address->untram : ' ',
                     ];
 
-                    file_put_contents(storage_path().'/app/invoices/'.$fileName, implode("\t", $input).PHP_EOL, FILE_APPEND);
+                    $contents .= implode("\t", $input).PHP_EOL;
                 }
 
                 if ($deals && $checkout->amount > 0) {
@@ -377,7 +308,7 @@ class InvoiceController extends Controller
                             $products[0]->product_id,
                             ' ',
                             1,
-                            number_format(((abs($deal->amount) / (1 + ($vat / 100))) / 1), 2, ',', ''),
+                            number_format((abs($deal->amount) / (1 + ($vat / 100))), 2, ',', ''),
                             1,
                             $method,
                             $conditions,
@@ -389,9 +320,9 @@ class InvoiceController extends Controller
                             $tax,
                             $clientCode,
                             strtoupper($address->name),
-                            strtoupper($address->contact),
+                            strtoupper($address->getAttribute('contact')),
                             strtoupper($address->street ?: ' '),
-                            strtoupper($address->street_number ?: ' '), // Debe existir?
+                            strtoupper($address->getAttribute('street_number') ?: ' '), // Debe existir?
                             strtoupper($address->city),
                             strtoupper($address->zip),
                             strtoupper($address->country),
@@ -399,9 +330,9 @@ class InvoiceController extends Controller
                             ' ',
                             strtoupper($checkout->user->email),
                             strtoupper($address->name),
-                            strtoupper($address->contact),
+                            strtoupper($address->getAttribute('contact')),
                             strtoupper($address->street),
-                            strtoupper($address->street_number), // Debe existir?
+                            strtoupper($address->getAttribute('street_number')), // Debe existir?
                             strtoupper($address->city),
                             strtoupper($address->zip),
                             strtoupper($address->country),
@@ -439,7 +370,7 @@ class InvoiceController extends Controller
                             '02',
                             0,
                             0,
-                            $checkout->iban,
+                            $checkout->campaign->partner->iban,
                             ' ',
                             ' ',
                             ' ',
@@ -449,11 +380,11 @@ class InvoiceController extends Controller
                             $address->untram ? $address->untram : ' ',
                         ];
 
-                        file_put_contents(storage_path().'/app/invoices/'.$fileName, implode("\t", $input).PHP_EOL, FILE_APPEND);
+                        $contents .= implode("\t", $input).PHP_EOL;
                     }
                 }
 
-                $invoice->billed_at = Carbon::now();
+                $invoice->billed_at = Date::now();
                 $invoice->save();
 
                 $counter++;
@@ -464,33 +395,37 @@ class InvoiceController extends Controller
                 'Content-Type' => 'text/plain',
             ];
 
-            return Storage::download('invoices/'.$fileName, null, $headers);
-        }
+            $disk = Storage::disk('local');
+            throw_unless($disk->put('invoices/'.$fileName, $contents), RuntimeException::class, 'No se pudo guardar el lote.');
+            session()->flash('success', sprintf('Lote generado con %d facturas. Puedes consultarlas en «Enviadas a facturar».', $invoices->count()));
+
+            return $disk->download('invoices/'.$fileName, null, $headers);
+        });
     }
 
-    /**
-     * Import all paid invoices
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function import(Request $request)
     {
         $request->validate([
-            'import' => 'required|mimes:csv,txt',
+            'import' => ['required', 'mimes:csv,txt'],
         ]);
 
         $fileName = $request->file('import')->store('invoices/import');
         $path = Storage::disk('local')->path($fileName);
-        $data = array_map(function ($v) {
+        $data = array_map(function ($v): array {
             return str_getcsv($v, ';');
         }, file($path));
+        $errors = [];
 
         foreach ($data as $index => $import) {
-            if ((isset($import[1]) && $import[1] == 'Factura') || $index === 0) {
+            if (isset($import[1]) && $import[1] == 'Factura') {
                 continue;
             }
 
-            $invoice = Invoice::where('checkout_id', $import[0])
+            if ($index === 0) {
+                continue;
+            }
+
+            $invoice = Invoice::query()->where('checkout_id', $import[0])
                 ->first();
 
             if ($invoice) {
@@ -507,24 +442,19 @@ class InvoiceController extends Controller
             }
         }
 
-        if (! empty($errors)) {
-            $errorMessage = '';
-
-            foreach ($errors as $error) {
-                $errorMessage .= 'Compra '.$error[0].' con precio '.$error[3].'<br />';
-            }
-
-            return redirect()->back()->with('danger', '<strong>Errores en el archivo</strong>:<br />'.$errorMessage);
-        } else {
-            return redirect()->back()->with('success', '<strong>Facturas añadidas correctamente</strong>');
+        $errorMessage = '';
+        foreach ($errors as $error) {
+            $errorMessage .= 'Compra '.$error[0].' con precio '.$error[3].'<br />';
         }
+
+        return back()->with('danger', '<strong>Errores en el archivo</strong>:<br />'.$errorMessage);
     }
 
     public function resend(Invoice $invoice): RedirectResponse
     {
         $invoice->checkout->user->notify(new InvoiceCreatedNotification($invoice));
 
-        return redirect()->back();
+        return back();
     }
 
     public function forceToBill(Invoice $invoice): RedirectResponse
@@ -533,6 +463,6 @@ class InvoiceController extends Controller
             'to_bill' => true,
         ]);
 
-        return redirect()->back();
+        return back();
     }
 }

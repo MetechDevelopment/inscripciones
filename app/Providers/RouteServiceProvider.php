@@ -7,6 +7,7 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -27,17 +28,14 @@ class RouteServiceProvider extends ServiceProvider
      * @var string|null
      */
     // protected $namespace = 'App\\Http\\Controllers';
-
     /**
      * Define your route model bindings, pattern filters, etc.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $this->configureRateLimiting();
 
-        $this->routes(function () {
+        $this->routes(function (): void {
             Route::prefix('api')
                 ->middleware('api')
                 ->namespace($this->namespace)
@@ -57,7 +55,16 @@ class RouteServiceProvider extends ServiceProvider
     protected function configureRateLimiting()
     {
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(30)->by(optional($request->user())->id ?: $request->ip());
+            if ($request->routeIs('api.verify') && $request->user() !== null) {
+                $token = $request->user()->currentAccessToken();
+                $identity = $token instanceof PersonalAccessToken && $token->getKey() !== null
+                    ? 'token:'.$token->getKey()
+                    : 'user:'.$request->user()->getAuthIdentifier();
+
+                return Limit::perMinute(600)->by('verify:'.$request->getHost().':'.$identity);
+            }
+
+            return Limit::perMinute(30)->by($request->user()?->id ?: $request->ip());
         });
     }
 }

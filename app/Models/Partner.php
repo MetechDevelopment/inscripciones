@@ -2,27 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
+#[Fillable([
+    'name',
+    'image',
+    'merchant_code',
+    'merchant_key',
+    'corporation',
+])]
 class Partner extends Model
 {
     use HasFactory;
     use UsesTenantConnection;
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'name',
-        'image',
-        'merchant_code',
-        'merchant_key',
-        'corporation',
-    ];
 
     /**
      * Get the partner that owns the campaign.
@@ -51,11 +48,18 @@ class Partner extends Model
     /**
      * Scope a query to only include active products.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder<static>  $query
+     * @return Builder
      */
-    public function scopeCurrent($query)
+    #[Scope]
+    protected function current($query)
     {
+        $partner = request()->attributes->get('current_partner');
+
+        if ($partner instanceof self) {
+            return $query->whereKey($partner->getKey());
+        }
+
         $host = str_replace('.test', '', request()->getHost());
         $hostNames = explode('.', $host);
         $domain = $hostNames[count($hostNames) - 2];

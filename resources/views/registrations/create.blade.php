@@ -1,77 +1,52 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid">
-    <h2>Nueva Inscripción</h2>
-    <form action="{{ route('registrations.store') }}" method="POST">
-        @csrf
-        <div class="row align-items-stretch mb-4">
-            <div class="col">
-                <div class="card bg-white">
-                    <div class="card-body">
-                        <div class="form-group">
-                            <label for="product_id" class="card-title h4 text-primary">Producto</label><br>
-                            <select id="product_id" name="product_id" required
-                                class="selectpicker {{ $errors->has('product_id') ? 'is-invalid' : '' }}"
-                                data-live-search="true">
-                                <option disabled selected></option>
-                                @foreach($products as $product)
-                                    <option value="{{ $product->id }}"
-                                        {{ old('product_id') == $product->id ? 'selected' : '' }}>
-                                        {{ $product->name }}</option>
-                                @endforeach
-                            </select>
-                            <small id="productHelp" class="form-text text-muted">&nbsp;</small>
-                            @if($errors->has('product_id'))
-                                <div class="invalid-feedback">{{ $errors->first('product_id') }}
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col">
-                <div class="card bg-white">
-                    <div class="card-body">
-                        <div class="form-group bg-white">
-                            <label for="user_id" class="card-title h4 text-primary">Usuario</label><br>
-                            <select id="user_id" name="user_id" required
-                                class="selectpicker {{ $errors->has('user_id') ? 'is-invalid' : '' }}"
-                                aria-describedby="userHelp" data-live-search="true">
-                                <option disabled selected></option>
-                                @foreach($users as $user)
-                                    <option value="{{ $user->id }}"
-                                        {{ old('user_id') == $user->id ? 'selected' : '' }}>
-                                        {{ $user->full_name }}
-                                        {{ '<' . $user->email . '>' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <small id="userHelp" class="form-text text-muted">Si no existe el usuario, <a
-                                    href="{{ route('users.create') }}">pincha aquí</a> para crear uno
-                                nuevo.</small>
-                            @if($errors->has('user_id'))
-                                <div class="invalid-feedback">{{ $errors->first('user_id') }}
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <section class="space-y-6">
+        <div class="space-y-2">
+            <flux:badge color="blue">Inscripciones</flux:badge>
+            <flux:heading size="xl" level="1">Nueva Inscripción</flux:heading>
+            <flux:text>Asigna un asistente a un producto activo.</flux:text>
         </div>
 
+        <flux:card>
+            <form action="{{ route('registrations.store') }}" method="POST" class="space-y-6">
+                @csrf
 
+                <div class="grid gap-4 xl:grid-cols-2">
+                    <flux:field>
+                        <flux:label for="product_id">Producto</flux:label>
+                        <flux:select id="product_id" name="product_id" required>
+                            <flux:select.option value="" disabled :selected="old('product_id') === null">Selecciona un producto</flux:select.option>
+                            @foreach ($products as $product)
+                                <flux:select.option value="{{ $product->id }}" :selected="(string) old('product_id') === (string) $product->id">
+                                    {{ $product->name }}
+                                </flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:error name="product_id" />
+                    </flux:field>
 
-        <button type="submit" class="btn btn-primary pull-right text-white">Guardar</button>
-    </form>
-</div>
-@endsection
+                    <flux:field>
+                        <flux:label for="user_id">Usuario</flux:label>
+                        <flux:select id="user_id" name="user_id" required>
+                            <flux:select.option value="" disabled :selected="old('user_id') === null">Selecciona un usuario</flux:select.option>
+                            @foreach ($users as $user)
+                                <flux:select.option value="{{ $user->id }}" :selected="(string) old('user_id') === (string) $user->id">
+                                    {{ $user->full_name }} {{ '<' . $user->email . '>' }}
+                                </flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:description>
+                            Si no existe el usuario, <a class="underline" href="{{ route('users.create') }}">créalo aquí</a>.
+                        </flux:description>
+                        <flux:error name="user_id" />
+                    </flux:field>
+                </div>
 
-@section('scripts')
-<script>
-    window.onload = function (e) {
-        $('.selectpicker').selectpicker();
-    }
-
-</script>
+                <div class="flex justify-end">
+                    <flux:button type="submit" variant="primary">Guardar</flux:button>
+                </div>
+            </form>
+        </flux:card>
+    </section>
 @endsection

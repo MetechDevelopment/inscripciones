@@ -1,94 +1,70 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid">
-    <h2>Editar Inscripción</h2>
-    <form
-        action="{{ route('registrations.update', ['registration' => $registration]) }}"
-        method="POST">
-        @csrf
-        @method('PUT')
-        <div class="row align-items-stretch mb-4">
-            <div class="col">
-                <div class="card bg-white">
-                    <div class="card-body">
-                        <div class="form-group">
-                            <label for="product_id" class="card-title h4 text-primary">Producto</label><br>
-                            <small id="productHelp" class="form-text text-muted">&nbsp;</small>
-                            <select id="product_id" name="product_id" required
-                                class="selectpicker {{ $errors->has('product_id') ? 'is-invalid' : '' }}"
-                                data-live-search="true">
-                                <option disabled selected></option>
-                                @foreach($products as $product)
-                                    <option value="{{ $product->id }}"
-                                        {{ $registration->product_id == $product->id ? 'selected' : '' }}>
-                                        {{ $product->name }}</option>
-                                @endforeach
-                            </select>
-
-                            @if($errors->has('product_id'))
-                                <div class="invalid-feedback">{{ $errors->first('product_id') }}
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col">
-                <div class="card bg-white">
-                    <div class="card-body">
-                        <div class="form-group">
-                            <label for="user_id" class="card-title h4 text-primary">Usuario</label>
-                            <small id="userHelp" class="form-text text-muted">Si no existe el usuario, <a
-                                    href="{{ route('users.create') }}">pincha aquí</a> para crear uno
-                                nuevo.</small>
-                            <select id="user_id" name="user_id" required
-                                class="selectpicker {{ $errors->has('user_id') ? 'is-invalid' : '' }}"
-                                aria-describedby="userHelp" data-live-search="true">
-                                <option disabled selected></option>
-                                @foreach($users as $user)
-                                    <option value="{{ $user->id }}"
-                                        {{ $registration->user_id == $user->id ? 'selected' : '' }}>
-                                        {{ $user->full_name }}
-                                        {{ '<' . $user->email . '>' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @if($errors->has('user_id'))
-                                <div class="invalid-feedback">{{ $errors->first('user_id') }}
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <section class="space-y-6">
+        <div class="space-y-2">
+            <flux:badge color="blue">Inscripciones</flux:badge>
+            <flux:heading size="xl" level="1">Editar Inscripción</flux:heading>
+            <flux:text>Reasigna producto o usuario para esta inscripción.</flux:text>
         </div>
 
+        <flux:card>
+            <form action="{{ route('registrations.update', ['registration' => $registration]) }}" method="POST" class="space-y-6">
+                @csrf
+                @method('PUT')
 
-        <button type="submit" class="btn btn-primary pull-right ml-2">Guardar</button>
-        <button type="button" class="btn btn-danger pull-right" data-toggle="modal" data-target="#deleteModal">
-            Eliminar
-        </button>
-    </form>
-</div>
-<x-modal :id="'deleteModal'" :title="'Eliminar inscripción'" :footer="''">
-    <p>¿Seguro que quieres eliminar la inscripción de {{ $registration->user->full_name }} a
-        {{ $registration->product->name }}?</p>
-    <form
-        action="{{ route('registrations.destroy', ['registration' => $registration]) }}"
-        method="POST">
-        @csrf
-        @method('delete')
-        <button type="submit" class="btn btn-danger pull-right">Eliminar</button>
-    </form>
-</x-modal>
-@endsection
+                <div class="grid gap-4 xl:grid-cols-2">
+                    <flux:field>
+                        <flux:label for="product_id">Producto</flux:label>
+                        <flux:select id="product_id" name="product_id" required>
+                            @foreach ($products as $product)
+                                <flux:select.option value="{{ $product->id }}" :selected="(string) old('product_id', $registration->product_id) === (string) $product->id">
+                                    {{ $product->name }}
+                                </flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:error name="product_id" />
+                    </flux:field>
 
-@section('scripts')
-<script>
-    window.onload = function (e) {
-        $('.selectpicker').selectpicker();
-    }
+                    <flux:field>
+                        <flux:label for="user_id">Usuario</flux:label>
+                        <flux:select id="user_id" name="user_id" required>
+                            @foreach ($users as $user)
+                                <flux:select.option value="{{ $user->id }}" :selected="(string) old('user_id', $registration->user_id) === (string) $user->id">
+                                    {{ $user->full_name }} {{ '<' . $user->email . '>' }}
+                                </flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:description>
+                            Si no existe el usuario, <a class="underline" href="{{ route('users.create') }}">créalo aquí</a>.
+                        </flux:description>
+                        <flux:error name="user_id" />
+                    </flux:field>
+                </div>
 
-</script>
+                <div class="flex items-center justify-end gap-3">
+                    <flux:modal.trigger name="delete-registration">
+                        <flux:button type="button" variant="danger">Eliminar</flux:button>
+                    </flux:modal.trigger>
+
+                    <flux:button type="submit" variant="primary">Guardar</flux:button>
+                </div>
+            </form>
+        </flux:card>
+    </section>
+
+    <flux:modal name="delete-registration">
+        <div class="space-y-4">
+            <flux:heading size="lg">Eliminar inscripción</flux:heading>
+            <flux:text>
+                ¿Seguro que quieres eliminar la inscripción de {{ $registration->user->full_name }} a {{ $registration->product->name }}?
+            </flux:text>
+
+            <form action="{{ route('registrations.destroy', ['registration' => $registration]) }}" method="POST" class="flex justify-end">
+                @csrf
+                @method('delete')
+                <flux:button type="submit" variant="danger">Eliminar</flux:button>
+            </form>
+        </div>
+    </flux:modal>
 @endsection

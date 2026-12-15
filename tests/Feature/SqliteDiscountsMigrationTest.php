@@ -16,7 +16,7 @@ class SqliteDiscountsMigrationTest extends TestCase
         $migration = '2022_05_19_100110_modify_discounts_table.php';
         $earlierMigrations = array_filter(
             glob(database_path('migrations/*.php')),
-            fn(string $file): bool => basename($file) < $migration
+            fn (string $file): bool => basename($file) < $migration
         );
 
         // Start another empty in-memory connection and run the real migrations up to the old schema.
@@ -62,7 +62,7 @@ class SqliteDiscountsMigrationTest extends TestCase
         ];
         $database->table('deals')->insert($deal);
 
-        $this->assertSame(0, Artisan::call('migrate', ['--path' => ['database/migrations/' . $migration]]));
+        $this->assertSame(0, Artisan::call('migrate', ['--path' => ['database/migrations/'.$migration]]));
 
         $this->assertDatabaseHas('discounts', $discount + [
             'discountable_id' => $productId,

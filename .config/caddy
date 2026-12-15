@@ -1,1 +1,2 @@
-PORT=8012
+PORT=8020
+ALIASES=inscripciones.telva.com inscripciones.marca.com inscripciones.elmundo.es inscripciones.unidadeditorial.es inscripciones.diariomedico.com

@@ -1,67 +1,92 @@
-<div class="table-responsive">
-    <table class="table " {{ $toggle ? 'data-toggle=table' : '' }} data-search="true" data-locale="es_ES"
-        data-pagination="true" data-page-size="50" data-page-list="[50, 100, all]">
-        <thead>
-            <tr>
-                <th data-field="status" data-sortable="false" data-visible="false">Status</th>
-                <th data-field="payment" data-sortable="false">Pago</th>
-                <th data-field="product" data-sortable="true">Producto</th>
-                <th data-field="user" data-sortable="true">Usuario</th>
-                <th data-field="invoice" data-sortable="false">Facturación</th>
-                <th data-field="created_at" data-sortable="true">Fecha de compra</th>
-                <th data-field="billed_at" data-sortable="true">Fecha de factura</th>
-                @if ($editable)
-                    <th data-field="actions" data-sortable="false">Acciones</th>
-                @endif
-            </tr>
-        </thead>
-        <tbody>
+@props(['invoices', 'editable' => false])
+
+<div class="space-y-4">
+    <flux:table>
+        <flux:table.columns>
+            <flux:table.column>Estado</flux:table.column>
+            <flux:table.column>Pago</flux:table.column>
+            <flux:table.column>Producto</flux:table.column>
+            <flux:table.column>Usuario</flux:table.column>
+            <flux:table.column class="hidden 2xl:table-cell">Facturación</flux:table.column>
+            <flux:table.column class="hidden xl:table-cell">Fecha de compra</flux:table.column>
+            <flux:table.column class="hidden 2xl:table-cell">Fecha de factura</flux:table.column>
+            @if ($editable)
+                <flux:table.column>Acciones</flux:table.column>
+            @endif
+        </flux:table.columns>
+
+        <flux:table.rows>
             @foreach ($invoices as $invoice)
-                <tr
-                    class="{{ in_array($invoice->checkout->status, ['paid', 'verified'], true) ? 'table-success' : ($invoice->checkout->status === 'pending' || $invoice->checkout->status === 'processing' ? 'table-warning' : 'table-danger') }}">
-                    <td>
-                        {{ in_array($invoice->checkout->status, ['paid', 'verified'], true) ? 'Pagada' : ($invoice->checkout->status === 'pending' || $invoice->checkout->status === 'processing' ? 'Pendiente' : 'Cancelada') }}
-                    </td>
-                    <td>
-                        {{ $invoice->checkout->amount }} €<br>
-                        <span
-                            class="badge badge-info">{{ $invoice->checkout->method == 'card' ? 'Tarjeta' : 'Transferencia' }}
-                            {{ $invoice->checkout->id }}</span><br>
-                        {!! $invoice->number
-                            ? '<small class="text-info">Fctr.:</small> <a href="https://invoice.eventosue.com/' .
-                                $invoice->number .
-                                '.pdf" target="_blank">' .
-                                $invoice->number .
-                                '</a>'
-                            : '' !!}
-                    </td>
-                    <td>
-                        @foreach ($invoice->checkout->products->groupBy('id') as $product)
-                            <span class="text-info">{{ $invoice->checkout->productQuantity($product[0]->id) }} x</span>
-                            {{ $product[0]->name }} <span class="text-uppercase">{{ $product[0]->mode }}</span><br>
-                        @endforeach
-                    </td>
-                    <td>
-                        {{ $invoice->checkout->user->full_name }}<br>
-                        <a
-                            href="mailto:{{ $invoice->checkout->user->email }}">{{ $invoice->checkout->user->email }}</a>
-                    </td>
-                    <td>
-                        {{ $invoice->address->name }}<br>
-                        {{ $invoice->address->tax_type }}: {{ $invoice->address->tax_id }}<br>
-                        {{ $invoice->address->full_address }}
-                    </td>
-                    <td>{{ $invoice->checkout->created_at->format('d-m-Y / H:i:s') }}</td>
-                    <td>{{ $invoice->billed_at ? $invoice->billed_at->format('d-m-Y / H:i:s') : '' }}</td>
+                @php
+                    $statusColor = match ($invoice->checkout->status) {
+                        'paid', 'verified' => 'green',
+                        'pending', 'processing' => 'amber',
+                        default => 'red',
+                    };
+
+                    $statusLabel =
+                        in_array($invoice->checkout->status, ['paid', 'verified'], true)
+                            ? 'Pagada'
+                            : ($invoice->checkout->status === 'pending' || $invoice->checkout->status === 'processing'
+                                ? 'Pendiente'
+                                : 'Cancelada');
+                @endphp
+
+                <flux:table.row wire:key="invoice-{{ $invoice->id }}">
+                    <flux:table.cell class="align-top">
+                        <flux:badge color="{{ $statusColor }}">{{ $statusLabel }}</flux:badge>
+                    </flux:table.cell>
+                    <flux:table.cell class="align-top">
+                        <div class="space-y-1">
+                            <flux:text size="sm">{{ number_format((float) $invoice->checkout->amount, 2, ',', '.') }} EUR</flux:text>
+                            <flux:badge color="blue" size="sm">
+                                {{ $invoice->checkout->method == 'card' ? 'Tarjeta' : 'Transferencia' }} {{ $invoice->checkout->id }}
+                            </flux:badge>
+                            @if ($invoice->number)
+                                <flux:text size="sm">
+                                    Fctr.: <a class="underline" href="https://invoice.eventosue.com/{{ $invoice->number }}.pdf"
+                                        target="_blank">{{ $invoice->number }}</a>
+                                </flux:text>
+                            @endif
+                        </div>
+                    </flux:table.cell>
+                    <flux:table.cell class="align-top">
+                        <div class="space-y-1">
+                            @foreach ($invoice->checkout->products->groupBy('id') as $product)
+                                <flux:text size="sm">
+                                    {{ $invoice->checkout->productQuantity($product[0]->id) }} x {{ $product[0]->name }}
+                                    ({{ strtoupper($product[0]->mode) }})
+                                </flux:text>
+                            @endforeach
+                        </div>
+                    </flux:table.cell>
+                    <flux:table.cell class="align-top">
+                        <div class="space-y-1">
+                            <flux:heading size="sm">{{ $invoice->checkout->user->full_name }}</flux:heading>
+                            <flux:text size="sm">{{ $invoice->checkout->user->email }}</flux:text>
+                        </div>
+                    </flux:table.cell>
+                    <flux:table.cell class="hidden align-top 2xl:table-cell">
+                        <div class="space-y-1">
+                            <flux:text size="sm">{{ $invoice->address->name }}</flux:text>
+                            <flux:text size="sm">{{ $invoice->address->tax_type }}: {{ $invoice->address->tax_id }}</flux:text>
+                            <flux:text size="sm">{{ $invoice->address->full_address }}</flux:text>
+                        </div>
+                    </flux:table.cell>
+                    <flux:table.cell class="hidden align-top xl:table-cell">
+                        <flux:text size="sm">{{ $invoice->checkout->created_at->format('d-m-Y / H:i:s') }}</flux:text>
+                    </flux:table.cell>
+                    <flux:table.cell class="hidden align-top 2xl:table-cell">
+                        <flux:text size="sm">{{ $invoice->billed_at ? $invoice->billed_at->format('d-m-Y / H:i:s') : '' }}</flux:text>
+                    </flux:table.cell>
                     @if ($editable)
-                        <td>
-                            <a class="btn btn-sm btn-primary" href="{{ route('invoices.edit', ['invoice' => $invoice]) }}">
-                                Editar <i class="lni lni-pencil"></i>
-                            </a>
-                        </td>
+                        <flux:table.cell>
+                            <flux:button size="sm" href="{{ route('invoices.edit', ['invoice' => $invoice]) }}">Editar</flux:button>
+                        </flux:table.cell>
                     @endif
-                </tr>
+                </flux:table.row>
             @endforeach
-        </tbody>
-    </table>
+        </flux:table.rows>
+    </flux:table>
+
 </div>

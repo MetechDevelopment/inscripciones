@@ -3,42 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Models\Partner;
-use App\Models\Product;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class PartnerController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(): Factory|View
     {
         $partners = Partner::all();
 
         return view('partners.index', [
-            'partners' => $partners
+            'partners' => $partners,
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function create(): Factory|View
     {
         return view('partners.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -51,27 +35,21 @@ class PartnerController extends Controller
 
         $path = $request->file('image')->store('partners', 'public');
 
-        $partner = Partner::create([
+        $partner = Partner::query()->create([
             'name' => $request->name,
             'merchant_code' => $request->merchant_code,
             'merchant_key' => $request->merchant_key,
             'corporation' => $request->corporation,
-            'image' => $path
+            'image' => $path,
         ]);
 
-        return redirect()->route('partners.show', ['partner' => $partner]);
+        return to_route('partners.show', ['partner' => $partner]);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Partner  $partner
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Partner $partner)
+    public function show(Partner $partner): Factory|View
     {
-        $partner = Partner::with(['products' => function ($query) {
-            $query->withCount(['registrations' => function ($query) {
+        $partner = Partner::with(['products' => function ($query): void {
+            $query->withCount(['registrations' => function ($query): void {
                 $query->where('status', '!=', 'cancelled');
                 $query->where('status', '!=', 'denied');
             }]);
@@ -79,30 +57,17 @@ class PartnerController extends Controller
             ->find($partner->id);
 
         return view('partners.show', [
-            'partner' => $partner
+            'partner' => $partner,
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Partner  $partner
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Partner $partner)
+    public function edit(Partner $partner): Factory|View
     {
         return view('partners.edit', [
-            'partner' => $partner
+            'partner' => $partner,
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Partner  $partner
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, Partner $partner)
     {
         $request->validate([
@@ -130,19 +95,13 @@ class PartnerController extends Controller
 
         $partner->update($data);
 
-        return redirect()->route('partners.show', ['partner' => $partner]);
+        return to_route('partners.show', ['partner' => $partner]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Partner  $partner
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Partner $partner)
     {
         $partner->delete();
 
-        return redirect()->route('partners.index');
+        return to_route('partners.index');
     }
 }

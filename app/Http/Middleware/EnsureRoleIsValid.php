@@ -3,20 +3,21 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class EnsureRoleIsValid
 {
     /**
      * Handle an incoming request.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
-     * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
+     * @param  Closure(Request): (Response|RedirectResponse)  $next
+     * @return Response|RedirectResponse
      */
     public function handle(Request $request, Closure $next)
     {
-        if ($request->user()->role !== 'admin' && $request->user()->role !== 'superadmin' && $request->user()->role !== 'staff') {
+        if (! in_array($request->user()->role, ['admin', 'superadmin', 'staff'], true)) {
             return abort(401, 'Unauthorized Mother fucker');
         }
 

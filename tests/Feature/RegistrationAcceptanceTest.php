@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Http\Livewire\Registration\Table;
+use App\Livewire\Registration\Table;
 use App\Models\Checkout;
 use App\Models\Product;
 use App\Models\Registration;
@@ -13,15 +13,14 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class RegistrationAcceptanceTest extends TestCase
 {
     use DatabaseTransactions;
 
-    /**
-     * @dataProvider checkoutAmounts
-     */
+    #[DataProvider('checkoutAmounts')]
     public function test_acceptance_uses_checkout_amount_instead_of_current_product_price(
         float $productPrice,
         float $checkoutAmount,
@@ -30,6 +29,7 @@ class RegistrationAcceptanceTest extends TestCase
         Notification::fake();
 
         $campaignId = DB::table('campaigns')->insertGetId([
+            'public_id' => strtolower((string) Str::ulid()),
             'name' => 'Test event',
             'folder' => 'luxury',
             'partner_id' => DB::table('partners')->where('slug', 'expansion')->value('id'),
@@ -43,7 +43,7 @@ class RegistrationAcceptanceTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        $product = Product::create([
+        $product = Product::query()->create([
             'campaign_id' => $campaignId,
             'product_id' => (string) Str::uuid(),
             'name' => 'Test event',
@@ -52,7 +52,7 @@ class RegistrationAcceptanceTest extends TestCase
             'end_date' => now()->addDays(2),
         ]);
         $user = User::factory()->create();
-        $checkout = Checkout::create([
+        $checkout = Checkout::query()->create([
             'product_id' => $product->id,
             'user_id' => $user->id,
             'amount' => $checkoutAmount,
@@ -61,7 +61,7 @@ class RegistrationAcceptanceTest extends TestCase
             'status' => 'new',
             'quantity' => 1,
         ]);
-        $registration = Registration::create([
+        $registration = Registration::query()->create([
             'product_id' => $product->id,
             'user_id' => $user->id,
             'checkout_id' => $checkout->id,

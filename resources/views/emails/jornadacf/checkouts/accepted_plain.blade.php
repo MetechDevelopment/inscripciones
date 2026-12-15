@@ -1,11 +1,10 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-Ya estás registrad@ en la {{ $checkout->campaign->name
-}}. A continuación detallamos el resumen de la compra:
+Ya estás registrad@ en la {{ $checkout->campaign->name }}. A continuación detallamos el resumen de la compra:
 
 # Producto
 @foreach ($checkout->products->groupBy('id') as $product)
-{{ $product->count() }}x {{ $product[0]->name }} {{ $product[0]->mode }}
+    {{ $product->count() }}x {{ $product[0]->name }} {{ $product[0]->mode }}
 @endforeach
 
 Si no has completado tu compra, recuerda que puedes hacerlo en cualquier momento desde el siguiente enlace:

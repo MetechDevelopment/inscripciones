@@ -6,17 +6,15 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class ModifyDiscountsTable extends Migration
+return new class extends Migration
 {
     // SQLite must toggle foreign_keys outside the rebuild transaction.
     public $withinTransaction = false;
 
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
         $connection = Schema::getConnection();
 
@@ -26,31 +24,24 @@ class ModifyDiscountsTable extends Migration
             return;
         }
 
-        Schema::table('discounts', function (Blueprint $table) {
-            $this->addDiscountFields($table);
+        Schema::table('discounts', function (Blueprint $table): void {
+            $table->morphs('discountable');
+            $table->tinyInteger('value')->unsigned();
+            $table->string('type')->default('percentage');
+            $table->string('concept')->nullable();
+            $table->boolean('automatic')->default(false);
+            $table->boolean('cumulable')->default(false);
+            $table->smallInteger('min_amount')->default(0);
+            $table->tinyInteger('min_quantity')->default(0);
             $table->dropForeign('discounts_product_id_foreign');
             $table->dropColumn('product_id');
             $table->dropColumn('quantity');
         });
     }
 
-    private function addDiscountFields(Blueprint $table, ?string $indexName = null): void
-    {
-        $table->morphs('discountable', $indexName);
-        $table->tinyInteger('value')->unsigned();
-        $table->string('type')->default('percentage');
-        $table->string('concept')->nullable();
-        $table->boolean('automatic')->default(false);
-        $table->boolean('cumulable')->default(false);
-        $table->smallInteger('min_amount')->default(0);
-        $table->tinyInteger('min_quantity')->default(0);
-    }
-
     private function rebuildForSqlite(Connection $connection): void
     {
-        if ($connection->getPdo()->inTransaction()) {
-            throw new RuntimeException('The SQLite discounts rebuild must start outside a transaction.');
-        }
+        throw_if($connection->getPdo()->inTransaction(), RuntimeException::class, 'The SQLite discounts rebuild must start outside a transaction.');
 
         $schema = $connection->getSchemaBuilder();
         $foreignKeysEnabled = (bool) $connection->scalar('PRAGMA foreign_keys');
@@ -66,7 +57,14 @@ class ModifyDiscountsTable extends Migration
                     $table->tinyInteger('uses')->unsigned()->default(0);
                     $table->dateTime('due_at')->nullable();
                     $table->timestamps();
-                    $this->addDiscountFields($table, 'discounts_discountable_type_discountable_id_index');
+                    $table->morphs('discountable', 'discounts_discountable_type_discountable_id_index');
+                    $table->tinyInteger('value')->unsigned();
+                    $table->string('type')->default('percentage');
+                    $table->string('concept')->nullable();
+                    $table->boolean('automatic')->default(false);
+                    $table->boolean('cumulable')->default(false);
+                    $table->smallInteger('min_amount')->default(0);
+                    $table->tinyInteger('min_quantity')->default(0);
                 });
 
                 $sequence = $connection->table('sqlite_sequence')->where('name', 'discounts')->value('seq');
@@ -86,9 +84,7 @@ class ModifyDiscountsTable extends Migration
                     $connection->table('sqlite_sequence')->updateOrInsert(['name' => 'discounts'], ['seq' => $sequence]);
                 }
 
-                if ($connection->select('PRAGMA foreign_key_check') !== []) {
-                    throw new RuntimeException('The SQLite discounts rebuild would leave invalid foreign keys.');
-                }
+                throw_if($connection->select('PRAGMA foreign_key_check') !== [], RuntimeException::class, 'The SQLite discounts rebuild would leave invalid foreign keys.');
             });
         } finally {
             if ($foreignKeysEnabled) {
@@ -99,11 +95,9 @@ class ModifyDiscountsTable extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         //
     }
-}
+};

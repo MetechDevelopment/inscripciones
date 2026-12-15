@@ -15,6 +15,6 @@ class StatusController extends Controller
         $user->status = 'canapero';
         $user->save();
 
-        return redirect()->back();
+        return back();
     }
 }

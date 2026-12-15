@@ -1,6 +1,7 @@
 Estimad@ {{ $checkout->user->full_name }}
 
-Le confirmamos su asistencia al DACIA BIGSTER EXPERIENCE, EL TOUR. El 19 de marzo a las 12:15 en Gran Teatro Caixa Bank Príncipe Pio. Cta. de San Vicente, 44, Moncloa - Aravaca, 28008 Madrid
+Le confirmamos su asistencia al DACIA BIGSTER EXPERIENCE, EL TOUR. El 19 de marzo a las 12:15 en Gran Teatro Caixa Bank Príncipe Pio. Cta. de San
+Vicente, 44, Moncloa - Aravaca, 28008 Madrid
 
 Aquí tienes su entradas:</mj-text>
 {{ route('tickets.show.registrations', ['checkout' => $checkout, 'token' => $checkout->token]) }}

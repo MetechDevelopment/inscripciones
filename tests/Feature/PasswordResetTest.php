@@ -63,8 +63,8 @@ class PasswordResetTest extends TestCase
         $user = User::factory()->create(['role' => 'superadmin']);
         $original = $user->fresh()->getAttributes();
 
-        $this->get('/preusers/' . $user->id . '/123')->assertNotFound();
-        $this->post('/preusers/' . $user->id, [
+        $this->get('/preusers/'.$user->id.'/123')->assertNotFound();
+        $this->post('/preusers/'.$user->id, [
             'name' => 'Injected',
             'last_name' => 'Replacement',
             'email' => $user->email,
@@ -80,7 +80,7 @@ class PasswordResetTest extends TestCase
     {
         $this->get('/login')->assertOk()->assertDontSee('/password/reset')->assertDontSee('/forgot-password');
 
-        $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/password/confirm')
+        $this->actingAsWebUser(User::factory()->create(['role' => 'admin']))->get('/password/confirm')
             ->assertOk()->assertDontSee('/password/reset')->assertDontSee('/forgot-password');
     }
 }

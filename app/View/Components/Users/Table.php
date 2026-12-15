@@ -1,20 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\View\Components\Users;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\Component;
 
 class Table extends Component
 {
+    /**
+     * @var Collection|LengthAwarePaginator
+     */
     public $users;
 
     /**
      * Create a new component instance.
-     *
-     * @return void
      */
-    public function __construct(Collection $users)
+    public function __construct(Collection|LengthAwarePaginator $users, public array $context = [])
     {
         $this->users = $users;
     }
@@ -22,7 +27,7 @@ class Table extends Component
     /**
      * Get the view / contents that represent the component.
      *
-     * @return \Illuminate\Contracts\View\View|string
+     * @return View|string
      */
     public function render()
     {

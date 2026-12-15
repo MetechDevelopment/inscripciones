@@ -17,7 +17,13 @@ class TestDatabaseIsolationTest extends TestCase
         $pdo = $database->getPdo();
 
         $this->assertSame('tenant', $database->getName());
-        $this->assertSame(['tenant'], array_keys(config('database.connections')));
+        $this->assertSame(['landlord', 'tenant'], array_keys(config('database.connections')));
+        $landlord = DB::connection('landlord');
+        $this->assertSame('sqlite', $landlord->getDriverName());
+        $this->assertSame(':memory:', $landlord->getDatabaseName());
+        $this->assertNull($landlord->getConfig('url'));
+        $this->assertNotSame($pdo, $landlord->getPdo());
+        $this->assertTrue(Schema::connection('landlord')->hasTable('mail_safety_counters'));
         $this->assertSame('sqlite', $database->getDriverName());
         $this->assertSame(':memory:', $database->getDatabaseName());
         $this->assertNull($database->getConfig('url'));

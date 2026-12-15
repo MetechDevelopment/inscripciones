@@ -6,6 +6,7 @@ use App\Mail\RegistrationDenied as RegistrationMailable;
 use App\Models\Registration;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\View;
 use Spatie\Multitenancy\Jobs\TenantAware;
@@ -14,12 +15,15 @@ class RegistrationDenied extends Notification implements ShouldQueue, TenantAwar
 {
     use Queueable;
 
+    public int $tries = 1;
+
+    /**
+     * @var Registration
+     */
     public $registration;
 
     /**
      * Create a new notification instance.
-     *
-     * @return void
      */
     public function __construct(Registration $registration)
     {
@@ -30,9 +34,8 @@ class RegistrationDenied extends Notification implements ShouldQueue, TenantAwar
      * Get the notification's delivery channels.
      *
      * @param  mixed  $notifiable
-     * @return array
      */
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail'];
     }
@@ -42,21 +45,20 @@ class RegistrationDenied extends Notification implements ShouldQueue, TenantAwar
      *
      * @param  mixed  $notifiable
      * @param  string  $channel
-     * @return bool
      */
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         $folder = $this->registration->campaign->folder;
 
-        return View::exists('emails.' . $folder . '.registrations.denied')
-            && View::exists('emails.' . $folder . '.registrations.denied_plain');
+        return View::exists('emails.'.$folder.'.registrations.denied')
+            && View::exists('emails.'.$folder.'.registrations.denied_plain');
     }
 
     /**
      * Get the mail representation of the notification.
      *
      * @param  mixed  $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return MailMessage
      */
     public function toMail($notifiable)
     {

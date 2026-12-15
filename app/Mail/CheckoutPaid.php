@@ -2,12 +2,11 @@
 
 namespace App\Mail;
 
+use App\Models\Campaign;
+use App\Models\Checkout;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Checkout;
-use App\Models\Campaign;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 
@@ -16,14 +15,17 @@ class CheckoutPaid extends Mailable
     use Queueable;
     use SerializesModels;
 
+    /**
+     * @var Checkout
+     */
     public $checkout;
+
     public $registration;
+
     public $registrations;
 
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(Checkout $checkout)
     {
@@ -41,20 +43,19 @@ class CheckoutPaid extends Mailable
 
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        $rootUrl = "$protocol://{$this->checkout->campaign->partner->url}$local";
-        URL::forceRootUrl($rootUrl);
-        config(['app.url' => $rootUrl . '/']);
+        $rootUrl = sprintf('%s://%s%s', $protocol, $this->checkout->campaign->partner->url, $local);
+        URL::useOrigin($rootUrl);
+        config(['app.url' => $rootUrl.'/']);
 
         $folder = $this->checkout->campaign->folder;
-        $name = $this->checkout->campaign->partner->name;
         $fromAddress = $this->checkout->campaign->from_address;
         $fromName = $this->checkout->campaign->from_name;
 
         // return $this->subject($name . ' ' . ($name === 'Expansión' ? 'le' : 'te') . ' da la Bienvenida')
         return $this->subject('Bienvenido al encuentro')
             ->from($fromAddress, $fromName)
-            ->view('emails.' . $folder . '.checkouts.paid')
-            ->text('emails.' . $folder . '.checkouts.paid_plain');
+            ->view('emails.'.$folder.'.checkouts.paid')
+            ->text('emails.'.$folder.'.checkouts.paid_plain');
     }
 
     private function allocatePaidCodes(): void
@@ -82,7 +83,7 @@ class CheckoutPaid extends Mailable
             }
 
             $registrations = $this->checkout->registrations()
-                ->whereHas('product', function ($query) use ($lockedCampaign) {
+                ->whereHas('product', function ($query) use ($lockedCampaign): void {
                     $query->where('campaign_id', $lockedCampaign->id);
                 })
                 ->orderBy('id')
@@ -107,7 +108,7 @@ class CheckoutPaid extends Mailable
             }
 
             return $this->checkout->registrations()
-                ->whereHas('product', function ($query) use ($lockedCampaign) {
+                ->whereHas('product', function ($query) use ($lockedCampaign): void {
                     $query->where('campaign_id', $lockedCampaign->id);
                 })
                 ->orderBy('id')

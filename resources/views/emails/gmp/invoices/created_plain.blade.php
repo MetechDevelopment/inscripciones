@@ -4,9 +4,9 @@ Adjunto enviamos el duplicado de tu factura de inscripción al {{ $invoice->chec
 
 https://invoice.eventosue.com/{{ $invoice->number }}.pdf
 
-@if($invoice->checkout->status != 'paid')
-Rogamos hagas efectivo el pago de la factura a treinta días fecha factura y cómo mínimo 24 horas antes del comienzo del evento.
-Por favor, envíenos el justificante de la transferencia a gmpexperience@grupogmp.com
+@if ($invoice->checkout->status != 'paid')
+    Rogamos hagas efectivo el pago de la factura a treinta días fecha factura y cómo mínimo 24 horas antes del comienzo del evento.
+    Por favor, envíenos el justificante de la transferencia a gmpexperience@grupogmp.com
 @endif
 
 Atentamente,

@@ -1,175 +1,58 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid">
-    <h2>Editar Producto</h2>
+    @php
+        $listContext = request()->only('from', 'search', 'campaign', 'list_mode', 'list_page', 'catalog_partner', 'catalog_campaign', 'catalog_page');
+        $fromDashboard = request('from') === 'inicio';
+        $listUrl = $fromDashboard
+            ? route('dashboard', request()->only('search', 'campaign') + ['mode' => request('list_mode'), 'page' => request('list_page', 1)])
+            : route('products.index', request()->only('search') + [
+                'partner' => request('catalog_partner') === 'all' ? '' : request('catalog_partner'),
+                'campaign' => request('catalog_campaign'),
+                'page' => request('catalog_page', 1),
+            ]);
+    @endphp
+    <section class="space-y-6">
+        <flux:link :href="$listUrl">{{ $fromDashboard ? 'Volver a inicio' : 'Volver a productos' }}</flux:link>
+        <div class="space-y-2">
+            <flux:badge color="blue">Productos</flux:badge>
+            <flux:heading size="xl" level="1">Editar Producto</flux:heading>
+            <flux:text>Ajusta datos comerciales y calendario operativo del producto.</flux:text>
+        </div>
 
-
-    <div class="card bg-white">
-        <div class="card-body">
-            <form
-                action="{{ route('products.update', ['product' => $product]) }}"
-                method="POST" enctype="multipart/form-data" id="js-upload-form">
+        <flux:card>
+            <form action="{{ route('products.update', ['product' => $product] + $listContext) }}" method="POST" enctype="multipart/form-data" class="space-y-8">
                 @method('PUT')
                 @csrf
-                <div class="form-row mb-4">
-                <div class="col-1">
-                <label for="name">Id.</label>
-                    <input type="text" id="product_id" name="product_id" readonly="readonly"
-                        class="text-right form-control form-control-lg {{ $errors->has('product_id') ? 'is-invalid' : '' }}"
-                        value="{{ $product->product_id }}">
-                </div>
-                <div class="col-11">
-                    <label for="name">Nombre</label>
-                    <input type="text" id="name" name="name" autofocus required
-                        class=" form-control form-control-lg {{ $errors->has('name') ? 'is-invalid' : '' }}"
-                        value="{{ $product->name }}">
-                    @if($errors->has('name'))
-                        <div class="invalid-feedback">{{ $errors->first('name') }}</div>
-                    @endif
-                </div>
-                </div>
 
-                <div class="form-group">
-                    <label for="url">Url</label>
-                    <small id="urlHelp" class="form-text text-muted">Url de la web del producto</small>
-                    <input type="text" id="url" name="url" required
-                        class=" form-control form-control-lg {{ $errors->has('url') ? 'is-invalid' : '' }}"
-                        placeholder="ej: https://foro.expansion.com" aria-describedby="urlHelp"
-                        value="{{ $product->url }}">
-                    @if($errors->has('url'))
-                        <div class="invalid-feedback">{{ $errors->first('url') }}</div>
-                    @endif
-                </div>
-                <div class="form-row mb-4">
-                    <div class="col">
-                        <label for="description">Descripción</label>
-                        <textarea id="description" name="description" cols="30" rows="10"
-                            class=" form-control form-control-lg {{ $errors->has('description') ? 'is-invalid' : '' }}">{{ $product->description }}</textarea>
-                        @if($errors->has('description'))
-                            <div class="invalid-feedback">{{ $errors->first('description') }}
-                            </div>
-                        @endif
-                    </div>
-                </div>
-                <div class="form-row mb-4">
-                    <div class="col">
-                        <label for="campaign_id">Campaña</label><br>
-                        <select class="form-control form-control-lg" id="campaign_id"
-                            name="campaign_id">
-                            @foreach($campaigns as $campaign)
-                                <option value="{{ $campaign->id }}"
-                                    {{ $campaign->id == $product->campaign_id ? 'selected' : '' }}>
-                                    {{ $campaign->name }}</option>
-                            @endforeach
-                        </select>
-                        @if($errors->has('campaign_id'))
-                            <div class="invalid-feedback">{{ $errors->first('campaign_id') }}
-                            </div>
-                        @endif
-                    </div>
-                    <div class="col">
-                        <label for="price">Precio</label>
-                        <input type="text" placeholder="Decimal separado por punto, ej: 200.50" name="price" id="price"
-                            class="text-right form-control form-control-lg {{ $errors->has('price') ? 'is-invalid' : '' }}"
-                            value="{{ $product->price }}">
-                        <span class="input-group-addon">€</span>
-                        @if($errors->has('price'))
-                            <div class="invalid-feedback">{{ $errors->first('price') }}</div>
-                        @endif
-                    </div>
-                    <div class="col">
-                        <label for="mode">Modalidad</label>
-                        <select id="mode" name="mode" required
-                            class="custom-select form-control-lg {{ $errors->has('mode') ? 'is-invalid' : '' }}">
-                            <option value="presencial"
-                                {{ $product->mode === 'presencial' ? 'selected' : '' }}>
-                                Presencial</option>
-                            <option value="online"
-                                {{ $product->mode === 'online' ? 'selected' : '' }}>
-                                Online</option>
-                        </select>
-                        @if($errors->has('mode'))
-                            <div class="invalid-feedback">{{ $errors->first('mode') }}</div>
-                        @endif
-                    </div>
+                @include('products._fields', ['editing' => true])
 
-                </div>
-                <div class="form-group">
-                    <label for="place">Lugar de celebración</label>
-                    <input type="text" name="place" id="place"
-                        class=" form-control form-control-lg {{ $errors->has('place') ? 'is-invalid' : '' }}"
-                        value="{{ $product->place }}">
-                    @if($errors->has('place'))
-                        <div class="invalid-feedback">{{ $errors->first('place') }}</div>
+                <div class="flex items-center justify-end gap-3">
+                    @if (!$product->registrations()->count())
+                        <flux:modal.trigger name="delete-product">
+                            <flux:button type="button" variant="danger">Eliminar</flux:button>
+                        </flux:modal.trigger>
                     @endif
+
+                    <flux:button href="{{ route('products.create', ['duplicate' => $product->id]) }}">Duplicar</flux:button>
+                    <flux:button type="submit" variant="primary">Guardar</flux:button>
                 </div>
-                <div class="form-row mb-4">
-                    <div class="col">
-                        <label for="start_date">Fecha de inicio</label>
-                        <input type="text" name="start_date" id="start_date" required
-                            class=" form-control form-control-lg datetime {{ $errors->has('start_date') ? 'is-invalid' : '' }}"
-                            placeholder="Formato aaaa-mm-dd hh:mm" value="{{ $product->start_date }}">
-                        @if($errors->has('start_date'))
-                            <div class="invalid-feedback">{{ $errors->first('start_date') }}</div>
-                        @endif
-                    </div>
-                    <div class="col">
-                        <label for="end_date">Fecha de fin</label>
-                        <input type="text" id="end_date" name="end_date" required
-                            class=" form-control form-control-lg datetime {{ $errors->has('end_date') ? 'is-invalid' : '' }}"
-                            placeholder="Formato aaaa-mm-dd hh:mm" value="{{ $product->end_date }}">
-                        @if($errors->has('end_date'))
-                            <div class="invalid-feedback">{{ $errors->first('end_date') }}</div>
-                        @endif
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary pull-right">Guardar</button>
-                @if(!$product->registrations()->count())
-                    <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#deleteModal">
-                        Eliminar
-                    </button>
-                @endif
             </form>
-        </div>
-    </div>
+        </flux:card>
+    </section>
 
+    @if (!$product->registrations()->count())
+        <flux:modal name="delete-product">
+            <div class="space-y-4">
+                <flux:heading size="lg">Eliminar producto</flux:heading>
+                <flux:text>¿Seguro que quieres eliminar el producto "{{ $product->name }}"?</flux:text>
 
-</div>
-<x-modal :id="'deleteModal'" :title="'Eliminar producto'" :footer="''">
-    <p>¿Seguro que quieres eliminar el producto "{{ $product->name }}"?</p>
-    <form
-        action="{{ route('products.destroy', ['product' => $product]) }}"
-        method="POST">
-        @csrf
-        @method('delete')
-        <button type="submit" class="btn btn-danger pull-right">Eliminar</button>
-    </form>
-</x-modal>
-@endsection
-
-@section('scripts')
-<script>
-    window.onload = function (e) {
-        document.querySelectorAll('.datetime').forEach(function (el) {
-            new Cleave(el, {
-                delimiters: ['-', '-', ' ', ':'],
-                blocks: [4, 2, 2, 2, 2]
-            });
-        });
-        //document.querySelectorAll('.selectpicker').selectpicker();
-        $('#image').change(
-            function (e) {
-                var fileName = e.target.files[0].name;
-                $('.custom-file-label').html(fileName);
-            }
-        )
-        $('#price').keyup(
-            function (e) {
-                console.log(e.target.value.replace(/,/g, '.'))
-            }
-        )
-    }
-
-</script>
+                <form action="{{ route('products.destroy', ['product' => $product]) }}" method="POST" class="flex justify-end">
+                    @csrf
+                    @method('delete')
+                    <flux:button type="submit" variant="danger">Eliminar</flux:button>
+                </form>
+            </div>
+        </flux:modal>
+    @endif
 @endsection

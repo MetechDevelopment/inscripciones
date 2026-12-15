@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicId;
 use App\Notifications\CheckoutAccepted as CheckoutAcceptedNotification;
 use App\Notifications\CheckoutCancelled as CheckoutCancelledNotification;
 use App\Notifications\CheckoutCreated as CheckoutCreatedNotification;
@@ -10,49 +11,60 @@ use App\Notifications\CheckoutPaid as CheckoutPaidNotification;
 use App\Notifications\CheckoutPending as CheckoutPendingNotification;
 use Exception;
 use Iben\Statable\Statable;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
+use Omnipay\Common\Exception\InvalidResponseException;
 use Omnipay\Omnipay;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
+/**
+ * @property string $public_id
+ * @property-read Campaign $campaign
+ * @property-read User $user
+ * @property-read Invoice|null $invoice
+ * @property-read Collection<int, Deal> $deals
+ */
+#[Fillable([
+    'product_id',
+    'user_id',
+    'amount',
+    'paid_at',
+    'token',
+    'method',
+    'status',
+    'quantity',
+    'tpv',
+])]
 class Checkout extends Model
 {
     use HasFactory;
+    use HasPublicId;
     use Statable;
     use UsesTenantConnection;
 
     public const PREMIOSMESA_ID = 16;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'product_id',
-        'user_id',
-        'amount',
-        'paid_at',
-        'token',
-        'method',
-        'status',
-        'quantity',
-        'tpv',
-    ];
-
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'paid_at' => 'datetime:Y-m-d H:i:s',
-    ];
+    protected static function booted(): void
+    {
+        static::creating(function (Checkout $checkout): void {
+            $checkout->token = $checkout->token ?: Str::random(64);
+        });
+    }
 
     /**
      * Get the invoice associated with the checkout.
+     *
+     * @return HasOne<Invoice, $this>
      */
-    public function invoice()
+    public function invoice(): HasOne
     {
         return $this->hasOne(Invoice::class);
     }
@@ -70,7 +82,7 @@ class Checkout extends Model
         return $this->hasMany(Deal::class);
     }
 
-    protected function getGraph()
+    protected function getGraph(): string
     {
         return 'checkout'; // the SM config to use
     }
@@ -78,39 +90,49 @@ class Checkout extends Model
     /**
      * Get the campaing tha owns the checkout.
      */
-    public function getCampaignAttribute()
+    protected function campaign(): Attribute
     {
-        $product = $this->relationLoaded('products')
-            ? $this->products->first()
-            : $this->products()->first();
+        return Attribute::make(get: function (): ?Campaign {
+            $product = $this->relationLoaded('products')
+                ? $this->products->first()
+                : $this->products()->first();
 
-        if (! $product && $this->product_id) {
-            $product = Product::find($this->product_id);
-        }
+            if (! $product && $this->product_id) {
+                $product = Product::query()->whereKey($this->product_id)->first();
+            }
 
-        return $product ? Campaign::find($product->campaign_id) : null;
+            return $product
+                ? Campaign::query()->whereKey($product->campaign_id)->first()
+                : null;
+        });
     }
 
     /**
      * Get the products associated to the checkout.
+     *
+     * @return HasManyThrough<Product, Registration, $this>
      */
-    public function products()
+    public function products(): HasManyThrough
     {
         return $this->hasManyThrough(Product::class, Registration::class, 'checkout_id', 'id', 'id', 'product_id');
     }
 
     /**
      * Get the user that owns the checkout.
+     *
+     * @return BelongsTo<User, $this>
      */
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
     /**
      * Get the registrations for the checkout
+     *
+     * @return HasMany<Registration, $this>
      */
-    public function registrations()
+    public function registrations(): HasMany
     {
         return $this->hasMany(Registration::class);
     }
@@ -168,10 +190,10 @@ class Checkout extends Model
             'hmacKey' => $company->merchant_key,
             'transactionId' => sprintf('%012d', $this->id),
             'notifyUrl' => route('tpv.notify', ['checkout' => $this]),
-            'returnUrl' => route('tpv.return', ['checkout' => $this]),
+            'returnUrl' => route('tpv.return', ['checkout' => $this, 't' => $this->token]),
             'consumerLanguage' => 'es',
-            'description' => "Evento {$company->name} ".now()->year,
-            'testMode' => config('app.env') === 'local' ? true : false,
+            'description' => sprintf('Evento %s ', $company->name).now()->year,
+            'testMode' => config('app.env') === 'local',
         ])->send();
     }
 
@@ -181,7 +203,7 @@ class Checkout extends Model
 
         $gateway = Omnipay::create('Redsys_Redirect');
 
-        return $gateway->completePurchase([
+        $response = $gateway->completePurchase([
             'amount' => $this->amount,
             'currency' => 'EUR',
             'merchantId' => $company->merchant_code,
@@ -190,14 +212,23 @@ class Checkout extends Model
             'hmacKey' => $company->merchant_key,
             'transactionId' => sprintf('%012d', $this->id),
             'notifyUrl' => route('tpv.notify', ['checkout' => $this]),
-            'returnUrl' => route('tpv.return', ['checkout' => $this]),
+            'returnUrl' => route('tpv.return', ['checkout' => $this, 't' => $this->token]),
             'consumerLanguage' => 'es',
-            'description' => "Evento {$company->name} ".now()->year,
-            'testMode' => config('app.env') === 'local' ? true : false,
+            'description' => sprintf('Evento %s ', $company->name).now()->year,
+            'testMode' => config('app.env') === 'local',
         ])->send();
+
+        $data = array_change_key_case($response->getData(), CASE_LOWER);
+        throw_if(($data['ds_order'] ?? null) !== sprintf('%012d', $this->id)
+            || (string) ($data['ds_amount'] ?? '') !== (string) (int) round($this->amount * 100)
+            || (string) ($data['ds_currency'] ?? '') !== '978'
+            || (string) ($data['ds_merchantcode'] ?? '') !== (string) $company->merchant_code
+            || (int) ($data['ds_terminal'] ?? 0) !== 1, InvalidResponseException::class, 'Payment response does not match the checkout.');
+
+        return $response;
     }
 
-    public function registrationsStatus(string $status)
+    public function registrationsStatus(string $status): static
     {
         foreach ($this->registrations()->get() as $registration) {
             $registration->$status();
@@ -206,7 +237,7 @@ class Checkout extends Model
         return $this;
     }
 
-    public function applyAutomaticDiscount()
+    public function applyAutomaticDiscount(): static
     {
         $discounts = $this->campaign->discounts()->where('automatic', true)->get();
 
@@ -246,7 +277,10 @@ class Checkout extends Model
         return $this;
     }
 
-    public function mode()
+    /**
+     * @return mixed[]
+     */
+    public function mode(): array
     {
         $modes = $this->products->groupBy('mode');
 
@@ -258,14 +292,14 @@ class Checkout extends Model
         return $count;
     }
 
-    public function resendLastEmail()
+    public function resendLastEmail(): static
     {
         $this->notifyUserByStatus();
 
         return $this;
     }
 
-    private function notifyUserByStatus()
+    private function notifyUserByStatus(): void
     {
         switch ($this->status) {
             case 'accepted':
@@ -275,8 +309,6 @@ class Checkout extends Model
                 $notification = new CheckoutPaidNotification($this);
                 break;
             case 'pending':
-                $notification = new CheckoutPendingNotification($this);
-                break;
             case 'processing':
                 $notification = new CheckoutPendingNotification($this);
                 break;
@@ -294,7 +326,7 @@ class Checkout extends Model
         $this->user->notify($notification);
     }
 
-    public function productsArray()
+    public function productsArray(): array
     {
         $names = [];
         $counts = [];
@@ -322,10 +354,18 @@ class Checkout extends Model
         return $this->products->where('id', $id)->count();
     }
 
-    public function guardAgainstAlreadyVerified()
+    public function guardAgainstAlreadyVerified(): void
     {
-        if ($this->status === 'verified') {
-            throw new Exception('Acceso realizado anteriormente');
-        }
+        throw_if($this->status === 'verified', Exception::class, 'Acceso realizado anteriormente');
+    }
+
+    /**
+     * The attributes that should be cast.
+     */
+    protected function casts(): array
+    {
+        return [
+            'paid_at' => 'datetime:Y-m-d H:i:s',
+        ];
     }
 }

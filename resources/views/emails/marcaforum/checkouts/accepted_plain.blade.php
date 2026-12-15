@@ -4,7 +4,7 @@ Su registro ha sido completado correctamente. A continuación detallamos el resu
 
 # Producto
 @foreach ($checkout->products->groupBy('id') as $product)
-{{ $product->count() }}x {{ $product[0]->name }} {{ $product[0]->mode }}
+    {{ $product->count() }}x {{ $product[0]->name }} {{ $product[0]->mode }}
 @endforeach
 
 Si no ha completado el pago, le recordamos que puede hacerlo en cualquier momento desde el siguiente enlace:

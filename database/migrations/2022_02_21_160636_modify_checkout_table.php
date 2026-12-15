@@ -4,29 +4,25 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class ModifyCheckoutTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::table('checkouts', function (Blueprint $table) {
+        Schema::table('checkouts', function (Blueprint $table): void {
             $table->text('tpv')->nullable();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
-        Schema::table('checkouts', function (Blueprint $table) {
+        Schema::table('checkouts', function (Blueprint $table): void {
             $table->dropColumn(['tpv']);
         });
     }
-}
+};

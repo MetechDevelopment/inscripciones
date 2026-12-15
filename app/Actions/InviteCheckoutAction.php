@@ -1,21 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions;
 
-use App\Notifications\CheckoutPaid as CheckoutPaidNotification;
 use App\Models\Checkout;
+use App\Notifications\CheckoutPaid as CheckoutPaidNotification;
+use Illuminate\Support\Facades\Date;
 use Sebdesign\SM\Event\TransitionEvent;
-use Carbon\Carbon;
 
 class InviteCheckoutAction
 {
-    public static function before(Checkout $checkout, TransitionEvent $event)
+    public static function before(Checkout $checkout, TransitionEvent $event): void
     {
-        $checkout->update(['paid_at' => Carbon::now(), 'amount' => 0]);
+        $checkout->update(['paid_at' => Date::now(), 'amount' => 0]);
         $checkout->registrationsStatus($event->getTransition());
     }
 
-    public static function after(Checkout $checkout, TransitionEvent $event)
+    public static function after(Checkout $checkout, TransitionEvent $event): void
     {
         $checkout->user->notify(new CheckoutPaidNotification($checkout));
     }

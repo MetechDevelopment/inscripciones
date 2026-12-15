@@ -7,19 +7,12 @@ use Illuminate\Http\Request;
 
 class Admin
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @return mixed
-     */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): mixed
     {
-        if (auth()->user()->role !== 'admin' && auth()->user()->role !== 'financial' && auth()->user()->role !== 'superadmin') {
+        if (! in_array(auth()->user()?->role, ['admin', 'financial', 'superadmin'], true)) {
             auth()->logout();
 
-            return redirect()->route('login');
+            return to_route('login');
         }
 
         return $next($request);

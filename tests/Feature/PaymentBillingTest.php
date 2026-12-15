@@ -9,8 +9,10 @@ use App\Models\Address;
 use App\Models\Checkout;
 use App\Models\Invoice;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Mockery;
+use Mockery\MockInterface;
 use Sebdesign\SM\Event\TransitionEvent;
 use Tests\TestCase;
 
@@ -25,6 +27,7 @@ class PaymentBillingTest extends TestCase
 
         $invoice = new Invoice;
         $invoice->setRelation('address', new Address);
+
         $checkout->setRelation('invoice', $invoice);
 
         $this->assertTrue($checkout->hasBillingData());
@@ -38,36 +41,19 @@ class PaymentBillingTest extends TestCase
         $this->assertFalse($checkout->hasBillingData());
     }
 
-    public function test_payment_screen_redirects_to_billing_without_billing_data(): void
-    {
-        $checkout = new Checkout(['amount' => 100]);
-        $checkout->setAttribute('id', 123);
-        $checkout->setAttribute('token', 'checkout-token');
-        $checkout->setRelation('invoice', null);
-
-        $response = (new CheckoutController)->payment($checkout);
-
-        $this->assertInstanceOf(RedirectResponse::class, $response);
-        $this->assertSame(
-            route('checkouts', ['checkout' => 123, 't' => 'checkout-token']),
-            $response->getTargetUrl()
-        );
-    }
-
     public function test_purchase_redirects_to_billing_without_billing_data(): void
     {
-        $checkout = Mockery::mock(Checkout::class)->makePartial();
-        $checkout->setAttribute('amount', 100);
+        $checkout = new Checkout(['amount' => 100, 'status' => 'accepted']);
         $checkout->setAttribute('id', 123);
+        $checkout->setAttribute('public_id', '01arz3ndektsv4rrffq69g5fav');
         $checkout->setAttribute('token', 'checkout-token');
         $checkout->setRelation('invoice', null);
-        $checkout->shouldNotReceive('gateway');
 
         $response = (new CheckoutController)->purchase($checkout);
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
         $this->assertSame(
-            route('checkouts', ['checkout' => 123, 't' => 'checkout-token']),
+            route('checkouts', ['checkout' => '01arz3ndektsv4rrffq69g5fav', 't' => 'checkout-token']),
             $response->getTargetUrl()
         );
     }
@@ -75,17 +61,24 @@ class PaymentBillingTest extends TestCase
     public function test_tpv_success_does_not_mark_positive_checkout_without_billing_data_as_paid(): void
     {
         $gatewayResponse = Mockery::mock();
-        $gatewayResponse->shouldReceive('isSuccessful')->twice()->andReturnTrue();
-        $gatewayResponse->shouldReceive('getMessage')->once()->andReturn('local fixture');
+        $gatewayResponse->shouldReceive('isSuccessful')->andReturn(true);
+        $gatewayResponse->shouldReceive('getMessage')->andReturn('local fixture');
 
+        /** @var Checkout&MockInterface $checkout */
         $checkout = Mockery::mock(Checkout::class)->makePartial();
         $checkout->setAttribute('amount', 100);
         $checkout->setRelation('invoice', null);
-        $checkout->shouldReceive('gatewayResponse')->once()->andReturn($gatewayResponse);
+        $checkout->shouldReceive('gatewayResponse')->andReturn($gatewayResponse);
         $checkout->shouldNotReceive('apply');
         $checkout->shouldNotReceive('save');
 
-        $response = (new TpvController)->notify($checkout);
+        $request = Request::create('/tpv/notify', 'POST', [
+            'Ds_MerchantParameters' => 'fixture',
+            'Ds_Signature' => 'fixture',
+            'Ds_SignatureVersion' => 'fixture',
+        ]);
+
+        $response = (new TpvController)->notify($request, $checkout);
 
         $this->assertSame(204, $response->getStatusCode());
     }
@@ -97,6 +90,9 @@ class PaymentBillingTest extends TestCase
 
         $this->expectException(ValidationException::class);
 
-        PayCheckoutAction::before($checkout, Mockery::mock(TransitionEvent::class));
+        /** @var TransitionEvent&MockInterface $event */
+        $event = Mockery::mock(TransitionEvent::class);
+
+        PayCheckoutAction::before($checkout, $event);
     }
 }

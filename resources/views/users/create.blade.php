@@ -1,126 +1,106 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="container-fluid">
-        <h2>Nuevo Usuario</h2>
-
-        <div class="card bg-white">
-            <div class="card-body">
-                <form action="{{ route('users.store') }}" method="POST">
-                    @csrf
-                    <div class="form-row mb-4">
-                        <div class="col-5">
-                            <label for="name">Nombre</label>
-                            <input type="text" id="name" name="name" autofocus required
-                                class="form-control {{ $errors->has('name') ? 'is-invalid' : '' }}"
-                                value="{{ old('name') }}">
-                            @if ($errors->has('name'))
-                                <div class="invalid-feedback">{{ $errors->first('name') }}</div>
-                            @endif
-                        </div>
-                        <div class="col-5">
-                            <label for="last_name">Apellidos</label>
-                            <input type="text" id="last_name" name="last_name" required
-                                class="form-control {{ $errors->has('last_name') ? 'is-invalid' : '' }}"
-                                value="{{ old('last_name') }}">
-                            @if ($errors->has('last_name'))
-                                <div class="invalid-feedback">{{ $errors->first('last_name') }}</div>
-                            @endif
-                        </div>
-                        <div class="col-2">
-                            <label for="tax_id">DNI</label>
-                            <input type="text" id="tax_id" name="tax_id"
-                                class="form-control {{ $errors->has('tax_id') ? 'is-invalid' : '' }}"
-                                value="{{ old('tax_id') }}">
-                            @if ($errors->has('tax_id'))
-                                <div class="invalid-feedback">{{ $errors->first('tax_id') }}</div>
-                            @endif
-                        </div>
-                    </div>
-
-                    <div class="form-row mb-4">
-                        <div class="col-5">
-                            <label for="email">Email</label>
-                            <input type="email" id="email" name="email" required
-                                class="form-control {{ $errors->has('email') ? 'is-invalid' : '' }}"
-                                value="{{ old('email') }}">
-                            @if ($errors->has('email'))
-                                <div class="invalid-feedback">{{ $errors->first('email') }}</div>
-                            @endif
-                        </div>
-                        <div class="col-5">
-                            <label for="phone">Teléfono</label>
-                            <input type="text" id="phone" name="phone"
-                                class="form-control {{ $errors->has('phone') ? 'is-invalid' : '' }}"
-                                value="{{ old('phone') }}">
-                            @if ($errors->has('phone'))
-                                <div class="invalid-feedback">{{ $errors->first('phone') }}</div>
-                            @endif
-                        </div>
-                    </div>
-
-                    @if ($role !== 'customer')
-                    <hr>
-                    <div class="form-row">
-                        <div class="col">
-                            <label for="password">Contraseña</label>
-                            <input type="password" id="password" name="password" required
-                                class="form-control {{ $errors->has('password') ? 'is-invalid' : '' }}">
-                            @if ($errors->has('password'))
-                                <div class="invalid-feedback">{{ $errors->first('password') }}</div>
-                            @endif
-                        </div>
-                        <div class="col">
-                            <label for="password_confirmation">Confirmar contraseña</label>
-                            <input type="password" id="password_confirmation" name="password_confirmation" required
-                                class="form-control {{ $errors->has('password_confirmation') ? 'is-invalid' : '' }}">
-                            @if ($errors->has('password_confirmation'))
-                                <div class="invalid-feedback">
-                                    {{ $errors->first('password_confirmation') }}</div>
-                            @endif
-                        </div>
-                    </div>
-                    <hr>
-                    @endif
-
-                    <div class="form-row mb-4">
-                        <div class="col-5">
-                            <label for="company">Empresa</label>
-                            <input type="text" id="company" name="company"
-                                class="form-control {{ $errors->has('company') ? 'is-invalid' : '' }}"
-                                value="{{ old('company') }}">
-                            @if ($errors->has('company'))
-                                <div class="invalid-feedback">{{ $errors->first('company') }}</div>
-                            @endif
-                        </div>
-                        <div class="col-5">
-                            <label for="position">Cargo</label>
-                            <input type="text" id="position" name="position"
-                                class="form-control {{ $errors->has('position') ? 'is-invalid' : '' }}"
-                                value="{{ old('position') }}">
-                            @if ($errors->has('position'))
-                                <div class="invalid-feedback">{{ $errors->first('position') }}</div>
-                            @endif
-                        </div>
-                        <div class="col-2">
-                            <label for="role">Rol</label>
-                            <select id="role" name="role" class="custom-select" required
-                                onchange="window.location.href = '{{ route('users.create') }}?role=' + this.value">
-                                <option value="customer" {{ $role === 'customer' ? 'selected' : '' }}>Asistente</option>
-                                @if (Auth::user()->role === 'superadmin')
-                                    <option value="admin" {{ $role === 'admin' ? 'selected' : '' }}>Admin</option>
-                                @endif
-                            </select>
-                            @if (Auth::user()->role === 'superadmin')
-                                <small class="form-text text-muted">Elige el rol antes de completar los datos; cambiarlo recarga el formulario.</small>
-                            @endif
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary pull-right">Guardar</button>
-                </form>
-            </div>
+    <section class="space-y-6">
+        <div class="space-y-2">
+            <flux:badge color="blue">Usuarios</flux:badge>
+            <flux:heading size="xl" level="1">Nuevo Usuario</flux:heading>
+            <flux:text>Alta manual de usuarios.</flux:text>
         </div>
 
-    </div>
+        <flux:card>
+            <form action="{{ route('users.store') }}" method="POST" class="space-y-8">
+                @csrf
+
+                <div class="grid gap-4 2xl:grid-cols-12">
+                    <flux:field class="2xl:col-span-5">
+                        <flux:label for="name">Nombre</flux:label>
+                        <flux:input id="name" name="name" value="{{ old('name') }}" required autofocus />
+                        <flux:error name="name" />
+                    </flux:field>
+
+                    <flux:field class="2xl:col-span-5">
+                        <flux:label for="last_name">Apellidos</flux:label>
+                        <flux:input id="last_name" name="last_name" value="{{ old('last_name') }}" required />
+                        <flux:error name="last_name" />
+                    </flux:field>
+
+                    <flux:field class="2xl:col-span-2">
+                        <flux:label for="tax_id">DNI</flux:label>
+                        <flux:input id="tax_id" name="tax_id" value="{{ old('tax_id') }}" />
+                        <flux:error name="tax_id" />
+                    </flux:field>
+                </div>
+
+                <div class="grid gap-4 2xl:grid-cols-10">
+                    <flux:field class="2xl:col-span-5">
+                        <flux:label for="email">Email</flux:label>
+                        <flux:input id="email" name="email" type="email" value="{{ old('email') }}" required />
+                        <flux:error name="email" />
+                    </flux:field>
+
+                    <flux:field class="2xl:col-span-5">
+                        <flux:label for="phone">Teléfono</flux:label>
+                        <flux:input id="phone" name="phone" value="{{ old('phone') }}" />
+                        <flux:error name="phone" />
+                    </flux:field>
+                </div>
+
+                @if (Auth::user()->role === 'superadmin' && $role === 'admin')
+                    <flux:separator />
+
+                    <div class="grid gap-4 xl:grid-cols-2">
+                        <flux:field>
+                            <flux:label for="password">Contraseña</flux:label>
+                            <flux:input id="password" name="password" type="password" required autocomplete="new-password" minlength="8"
+                                maxlength="255" />
+                            <flux:error name="password" />
+                        </flux:field>
+
+                        <flux:field>
+                            <flux:label for="password_confirmation">Confirmar contraseña</flux:label>
+                            <flux:input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password"
+                                minlength="8" maxlength="255" />
+                            <flux:error name="password_confirmation" />
+                        </flux:field>
+                    </div>
+
+                    <flux:separator />
+                @endif
+
+                <div class="grid gap-4 2xl:grid-cols-12">
+                    <flux:field class="2xl:col-span-5">
+                        <flux:label for="company">Empresa</flux:label>
+                        <flux:input id="company" name="company" value="{{ old('company') }}" />
+                        <flux:error name="company" />
+                    </flux:field>
+
+                    <flux:field class="2xl:col-span-5">
+                        <flux:label for="position">Cargo</flux:label>
+                        <flux:input id="position" name="position" value="{{ old('position') }}" />
+                        <flux:error name="position" />
+                    </flux:field>
+
+                    <flux:field class="2xl:col-span-2">
+                        <flux:label for="role">Rol</flux:label>
+                        <flux:select id="role" name="role" required
+                            onchange="window.location.href = '{{ route('users.create') }}?role=' + encodeURIComponent(this.value)">
+                            <flux:select.option value="customer" :selected="$role === 'customer'">Asistente</flux:select.option>
+                            @if (Auth::user()->role === 'superadmin')
+                                <flux:select.option value="admin" :selected="$role === 'admin'">Admin</flux:select.option>
+                            @endif
+                        </flux:select>
+                        @if (Auth::user()->role === 'superadmin')
+                            <flux:description>Elige el rol antes de completar los datos; cambiarlo recarga el formulario.</flux:description>
+                        @endif
+                        <flux:error name="role" />
+                    </flux:field>
+                </div>
+
+                <div class="flex justify-end">
+                    <flux:button type="submit" variant="primary">Guardar</flux:button>
+                </div>
+            </form>
+        </flux:card>
+    </section>
 @endsection

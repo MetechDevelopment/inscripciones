@@ -1,44 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CampaignPageRequest;
 use App\Models\Campaign;
-use App\Models\Checkout;
-use Illuminate\Http\Request;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 
 class PageController extends Controller
 {
-    public function terminos(Request $request)
+    public function terminos(CampaignPageRequest $request): Factory|View
     {
-        $request->validate([
-            'c' => ['required', 'exists:campaigns,id'],
-        ]);
-
-        $campaign = null;
-
-        if ($request->c) {
-            $campaign = Campaign::find($request->c);
-        }
+        $campaign = Campaign::query()->where('public_id', $request->validated('c'))->firstOrFail();
 
         return view('terminos', [
-            'campaign' => $campaign
+            'campaign' => $campaign,
         ]);
     }
 
-    public function politica(Request $request)
+    public function politica(CampaignPageRequest $request): Factory|View
     {
-        $request->validate([
-            'c' => ['required', 'exists:campaigns,id'],
-        ]);
-
-        $campaign = null;
-
-        if ($request->c) {
-            $campaign = Campaign::find($request->c);
-        }
+        $campaign = Campaign::query()->where('public_id', $request->validated('c'))->firstOrFail();
 
         return view('politica', [
-            'campaign' => $campaign
+            'campaign' => $campaign,
         ]);
     }
 }

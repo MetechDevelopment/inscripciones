@@ -4,8 +4,6 @@ namespace App\Listeners;
 
 use App\Events\CheckoutCreated as CheckoutCreatedEvent;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Facades\Log;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
 class CheckoutCreated implements ShouldQueue, TenantAware
@@ -14,8 +12,6 @@ class CheckoutCreated implements ShouldQueue, TenantAware
 
     /**
      * Create the event listener.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -24,24 +20,21 @@ class CheckoutCreated implements ShouldQueue, TenantAware
 
     /**
      * Handle the event.
-     *
-     * @param  CheckoutCreatedEvent  $event
-     * @return void
      */
-    public function handle(CheckoutCreatedEvent $event)
+    public function handle(CheckoutCreatedEvent $event): void
     {
         if ($event->checkout->products()->where('products.id', self::PREMIOSMESA_ID)->count()) {
             $this->mesaJuridicoTenInscriptions($event->checkout);
         }
     }
 
-    private function mesaJuridicoTenInscriptions($checkout)
+    private function mesaJuridicoTenInscriptions($checkout): void
     {
         $registrations = $checkout->registrations;
         $registration = $checkout->registrations[0];
         $count = 10 - $registrations->count();
 
-        for ($i=1; $i <= $count; $i++) {
+        for ($i = 1; $i <= $count; $i++) {
             $newRegistration = $registration->replicate();
             $newRegistration->save();
         }

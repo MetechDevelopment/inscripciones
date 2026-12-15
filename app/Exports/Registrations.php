@@ -12,7 +12,7 @@ class Registrations implements FromArray, WithHeadings
     protected Collection $registrations;
 
     /**
-     * @param Collection<int, Registration> $registrations
+     * @param  Collection<int, Registration>  $registrations
      */
     public function __construct(Collection $registrations)
     {
@@ -26,7 +26,7 @@ class Registrations implements FromArray, WithHeadings
         foreach ($this->registrations as $registration) {
             $data = [
                 'status' => $registration->status,
-                'fecha' => ! empty($registration->checkout->paid_at) ? $registration->checkout->paid_at->translatedFormat('d M Y H:i') : $registration->created_at->translatedFormat('d M Y H:i'),
+                'fecha' => empty($registration->checkout->paid_at) ? $registration->created_at->translatedFormat('d M Y H:i') : $registration->checkout->paid_at->translatedFormat('d M Y H:i'),
                 'nombre' => $registration->user->full_name,
                 'empresa' => $registration->user->company,
                 'cargo' => $registration->user->position,
@@ -38,7 +38,7 @@ class Registrations implements FromArray, WithHeadings
 
             $metadata = [];
 
-            if (is_array($registration->metadata) && ! empty($registration->metadata)) {
+            if (is_array($registration->metadata) && $registration->metadata !== []) {
                 foreach ($registration->metadata as $key => $value) {
                     // si $value es un array, se convierte a string, puede ser un array multidimensional
                     if (is_array($value)) {
@@ -46,7 +46,7 @@ class Registrations implements FromArray, WithHeadings
                         foreach ($value as $v) {
                             if (is_array($v)) {
                                 foreach ($v as $key2 => $v2) {
-                                    $string .= $key2 . ': ' . $v2 . "\n";
+                                    $string .= $key2.': '.$v2."\n";
                                 }
                             } else {
                                 $string .= $v."\n";
@@ -70,7 +70,7 @@ class Registrations implements FromArray, WithHeadings
     {
         $moreHeaders = [];
         foreach ($this->registrations as $registration) {
-            if (is_array($registration->metadata) && ! empty($registration->metadata)) {
+            if (is_array($registration->metadata) && $registration->metadata !== []) {
                 $metadata = $registration->metadata;
                 unset($metadata['name'], $metadata['email'], $metadata['phone'], $metadata['company'], $metadata['position'], $metadata['last_name']);
 

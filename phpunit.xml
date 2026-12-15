@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd" bootstrap="vendor/autoload.php" colors="true" cacheDirectory=".phpunit.cache">
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd" bootstrap="vendor/autoload.php" colors="true" cacheDirectory=".phpunit.cache">
   <testsuites>
     <testsuite name="Unit">
       <directory suffix="Test.php">./tests/Unit</directory>
@@ -14,6 +14,9 @@
     <server name="APP_URL" value="https://inscripciones.expansion.com.test"/>
     <server name="BCRYPT_ROUNDS" value="4"/>
     <server name="CACHE_DRIVER" value="array"/>
+    <server name="CACHE_STORE" value="array"/>
+    <server name="MULTITENANCY_ENABLED" value="false"/>
+    <server name="TENANT_DATABASE_CONNECTION_NAME" value="tenant"/>
     <server name="DB_CONNECTION" value="tenant"/>
     <server name="DB_DATABASE" value=":memory:"/>
     <server name="DATABASE_URL" value="(null)"/>

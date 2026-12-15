@@ -1,256 +1,174 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="{{ $domain }} h-full antialiased"
+    data-tenant="{{ \Spatie\Multitenancy\Models\Tenant::current()?->domain }}">
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <!-- CSRF Token -->
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+        <title>{{ config('app.name', 'Laravel') }}</title>
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+        <link rel="dns-prefetch" href="//fonts.gstatic.com">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css" rel="stylesheet">
+        <link href="https://cdn.lineicons.com/3.0/lineicons.css" rel="stylesheet">
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @fluxAppearance
+    </head>
 
-    <!-- Scripts -->
-    <script src="{{ asset('js/app.js') }}" defer></script>
-
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
-
-    <!-- Styles -->
-    @if ($domain === 'telva')
-        <link href="{{ asset('css/telva.css') }}" rel="stylesheet">
-        <style>
-            :root {
-                --primary: #D70065;
-            }
-        </style>
-    @elseif($domain === 'marca')
-        <link href="{{ asset('css/marca.css') }}" rel="stylesheet">
-        <style>
-            :root {
-                --primary: #c00;
-            }
-        </style>
-    @elseif($domain === 'diariomedico')
-        <link href="{{ asset('css/diariomedico.css') }}" rel="stylesheet">
-        <style>
-            :root {
-                --primary: #1172B8;
-            }
-        </style>
-    @elseif($domain === 'expansion')
-        <link href="{{ asset('css/app.css') }}" rel="stylesheet">
-        <style>
-            :root {
-                --primary: #386AB0;
-            }
-        </style>
-    @else
-        <link href="{{ asset('css/app.css') }}" rel="stylesheet">
-        <style>
-            :root {
-                --primary: #2FC7DD;
-            }
-        </style>
-    @endif
-
-    @livewireStyles
-</head>
-
-<body class="{{ $domain }}">
-    <div id="app">
-        <div class="page-loader">
-            <div class="loader text-primary">Cargando...</div>
-        </div>
-        <div class="d-flex" id="wrapper">
+    <body class="domain-{{ $domain }} min-h-screen bg-white antialiased dark:bg-zinc-800">
+        <div id="app" class="min-h-dvh">
             @auth
-                <!-- Sidebar -->
-                <div class="bg-primary border-right" id="sidebar-wrapper">
-                    <div class="sidebar-heading">
-                        {{ config('app.name', 'Laravel') }}
-                    </div>
-                    <div class="list-group list-group-flush">
-                        <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action bg-white"><i
-                                class="lni lni-dashboard"></i>&emsp;Dashboard</a>
-                        <a href="{{ route('products.index') }}" class="list-group-item list-group-item-action bg-white"><i
-                                class="lni lni-briefcase"></i>&emsp;Productos</a>
+                <flux:sidebar sticky collapsible class="border-r border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:sidebar.header>
+                        <flux:sidebar.brand href="{{ route('dashboard') }}" id="logo" class="w-full">
+                            <x-slot name="logo" class="h-8 w-full max-w-28">
+                                <x-sidebar.brand-logo :domain="$domain" :name="$partner?->name ?? config('app.name', 'Laravel')" />
+                            </x-slot>
+
+                            {{-- <x-slot name="name"> --}}
+                            {{--     {{ $partner?->name ?? config('app.name', 'Laravel') }} --}}
+                            {{-- </x-slot> --}}
+                        </flux:sidebar.brand>
+
+                        <flux:sidebar.collapse class="in-data-flux-sidebar-on-desktop:not-in-data-flux-sidebar-collapsed-desktop:-mr-2" />
+                    </flux:sidebar.header>
+
+                    <x-sidebar.partner-switcher />
+
+                    <flux:sidebar.nav>
+                        <flux:sidebar.item icon="home" href="{{ route('dashboard') }}" :current="request()->routeIs('dashboard')">
+                            Inicio
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item icon="briefcase" href="{{ route('products.index') }}" :current="request()->routeIs('products.*')">
+                            Productos
+                        </flux:sidebar.item>
+
                         @if (Auth::user()->role === 'superadmin')
-                            <a href="{{ route('campaigns.index') }}"
-                                class="list-group-item list-group-item-action bg-white"><i class="ion ion-ios-analytics"
-                                    aria-hidden="true"></i>&emsp;Campañas</a>
-                            <!-- <a href="{{ route('registrations.index') }}" -->
-                            <!--     class="list-group-item list-group-item-action bg-white"><i -->
-                            <!--         class="lni lni-pencil-alt"></i>&emsp;Inscripciones</a> -->
-                            <a href="{{ route('partners.index') }}"
-                                class="list-group-item list-group-item-action bg-white"><i
-                                    class="lni lni-bookmark-alt"></i>&emsp;Cabeceras</a>
+                            <flux:sidebar.item icon="megaphone" href="{{ route('campaigns.index') }}" :current="request()->routeIs('campaigns.*')">
+                                Campañas
+                            </flux:sidebar.item>
+
+                            <flux:sidebar.item icon="building-office-2" href="{{ route('partners.index') }}" :current="request()->routeIs('partners.*')">
+                                Cabeceras
+                            </flux:sidebar.item>
                         @endif
+
                         @can('viewAny', \App\Models\User::class)
-                            <a href="{{ route('users.index', ['role' => 'customer']) }}"
-                                class="list-group-item list-group-item-action bg-white"><i
-                                    class="lni lni-users"></i>&emsp;Usuarios</a>
+                            <flux:sidebar.item icon="users" href="{{ route('users.index', ['role' => 'customer']) }}" :current="request()->routeIs('users.*')">
+                                Usuarios
+                            </flux:sidebar.item>
                         @endcan
+
                         @if (Auth::user()->role === 'financial' || Auth::user()->role === 'superadmin')
-                            <a href="{{ route('invoices.index') }}"
-                                class="list-group-item list-group-item-action bg-white"><i
-                                    class="lni lni-revenue"></i>&emsp;Financiero</a>
+                            <flux:sidebar.item icon="banknotes" href="{{ route('invoices.index') }}" :current="request()->routeIs('invoices.*')">
+                                Facturación
+                            </flux:sidebar.item>
                         @endif
-                    </div>
-                </div>
-                <!-- /#sidebar-wrapper -->
-            @endauth
+                    </flux:sidebar.nav>
 
-            <!-- Page Content -->
-            <div id="page-content-wrapper">
-                <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
-                    <div class="container-fluid">
-                        @auth
-                            <button class="btn btn-link" id="menu-toggle">
-                                <i class="ion ion-android-more-vertical"></i>
-                            </button>
-                        @endauth
+                    <flux:sidebar.spacer />
 
-                        <a class="navbar-brand" href="{{ url('/') }}">
-                        </a>
-                        <button class="navbar-toggler" type="button" data-toggle="collapse"
-                            data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                            aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                            <span class="navbar-toggler-icon"></span>
-                        </button>
+                    <flux:dropdown position="top" align="start" class="max-lg:hidden">
+                        <flux:sidebar.profile
+                            avatar="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name . ' ' . Auth::user()->last_name) }}&background=e5e7eb&color=111827"
+                            name="{{ Auth::user()->name }} {{ Auth::user()->last_name }}" />
 
-                        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                            <!-- Left Side Of Navbar -->
-                            <img id="partnerLogo" src="" alt="{{ $partner->name }}" class="img-fuid"
-                                style="max-width: 200px;">
+                        <flux:menu>
+                            <flux:menu.item icon="building-office-2" disabled>
+                                {{ strtoupper($domain) }}
+                            </flux:menu.item>
 
-                            <!-- Right Side Of Navbar -->
-                            <ul class="navbar-nav ml-auto">
-                                <li class="nav-item">
-                                    <div class="d-flex mx-4 align-content-center">
-                                        <i class="lni lni-sun mx-1 mt-3"></i>
-                                        <label class="switch">
-                                            <input type="checkbox" id="themeSelector" name="themeSelector">
-                                            <span class="slider round"></span>
-                                        </label>
-                                        <i class="lni lni-night mx-1 mt-3"></i>
-                                    </div>
-                                </li>
-                                <!-- Authentication Links -->
-                                @auth
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="{{ route('account.password.edit') }}" v-pre>
-                                            {{ Auth::user()->name }} {{ Auth::user()->last_name }}
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="{{ route('logout') }}"
-                                            onclick="event.preventDefault();
-                                         document.getElementById('logout-form').submit();"
-                                            data-toggle="tooltip" data-placement="bottom" title=" {{ __('Logout') }}">
-                                            <i class="lni lni-exit"></i>
-                                        </a>
-                                        <form id="logout-form" action="{{ route('logout') }}" method="POST"
-                                            class="d-none">
-                                            @csrf
-                                        </form>
-                                    </li>
+                            <flux:menu.separator />
 
+                            @if (in_array(Auth::user()->role, ['admin', 'financial', 'superadmin'], true))
+                                <flux:menu.item icon="key" href="{{ route('account.password.edit') }}">
+                                    Cambiar contraseña
+                                </flux:menu.item>
+                            @endif
 
+                            <form id="logout-form-desktop" action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle">
+                                    Cerrar sesión
+                                </flux:menu.item>
+                            </form>
+                        </flux:menu>
+                    </flux:dropdown>
+                </flux:sidebar>
 
-                                @endauth
-                            </ul>
-                        </div>
-                    </div>
-                </nav>
+                <flux:header class="lg:hidden">
+                    <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
+                    <flux:spacer />
+
+                    <flux:dropdown position="top" align="start">
+                        <flux:profile
+                            avatar="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name . ' ' . Auth::user()->last_name) }}&background=e5e7eb&color=111827" />
+
+                        <flux:menu>
+                            <flux:menu.item icon="building-office-2" disabled>
+                                {{ strtoupper($domain) }}
+                            </flux:menu.item>
+
+                            <flux:menu.separator />
+
+                            @if (in_array(Auth::user()->role, ['admin', 'financial', 'superadmin'], true))
+                                <flux:menu.item icon="key" href="{{ route('account.password.edit') }}">
+                                    Cambiar contraseña
+                                </flux:menu.item>
+                            @endif
+
+                            <form id="logout-form-mobile" action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle">
+                                    Cerrar sesión
+                                </flux:menu.item>
+                            </form>
+                        </flux:menu>
+                    </flux:dropdown>
+                </flux:header>
+
+                <flux:main class="space-y-8 bg-transparent">
+                    @yield('content')
+                </flux:main>
+            @else
                 <main class="py-4">
                     @yield('content')
                 </main>
+            @endauth
 
-                @guest
-                    <footer class="mt-5 mb-5">
-                        <div class="container">
-                            <div class="row align-self-end">
-                                <div class="col-12 col-md-6 text-center text-md-left">
-                                    &copy;{{ date('Y') }} Unidad Editorial S.A.
-                                </div>
-                                <div class="col-12 col-md-6">
-                                    <ul class="list-inline text-center text-sm-right">
-                                        @if (isset($checkout))
-                                            <li class="list-inline-item"><a class="text-xs-center" target="_blank"
-                                                    href="{{ route('terminos-y-condiciones') }}?c={{ $checkout->id }}">Términos
-                                                    y condiciones</a></li>
-                                        @endif
-                                        <li class="list-inline-item"><a class="text-xs-center"
-                                                href="javascript:Didomi.preferences.show()">Politica de cookies</a></li>
-                                    </ul>
-                                </div>
+            @guest
+                <footer class="mb-5 mt-5">
+                    <div class="container">
+                        <div class="row align-self-end">
+                            <div class="col-12 col-md-6 text-md-left text-center">
+                                &copy;{{ date('Y') }} Unidad Editorial S.A.
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <ul class="list-inline text-sm-right text-center">
+                                    @if (isset($checkout))
+                                        <li class="list-inline-item"><a class="text-xs-center" target="_blank"
+                                                href="{{ route('terminos-y-condiciones', ['c' => $checkout->campaign->public_id]) }}">Términos
+                                                y condiciones</a></li>
+                                    @endif
+                                    <li class="list-inline-item"><a class="text-xs-center" href="javascript:Didomi.preferences.show()">Politica
+                                            de cookies</a></li>
+                                </ul>
                             </div>
                         </div>
-                    </footer>
-                @endguest
-            </div>
+                    </div>
+                </footer>
+            @endguest
         </div>
-    </div>
 
-    @livewireScripts
-    <script>
-        if (document.getElementById('menu-toggle')) {
-            document.getElementById('menu-toggle').onclick = function() {
-                var element = document.getElementById('wrapper');
-                element.classList.toggle('toggled');
-                var menuIcon = $(this).children('i');
-                if (menuIcon.hasClass('ion-android-more-vertical') && !$('wrapper').hasClass('toggle')) {
-                    menuIcon.removeClass('ion-android-more-vertical').addClass('ion-android-more-horizontal')
-                } else {
-                    menuIcon.removeClass('ion-android-more-horizontal').addClass('ion-android-more-vertical')
-                }
-            }
-        }
-        window.addEventListener('load',
-            function() {
-
-                $('[data-toggle="tooltip"]').tooltip();
-                $(".loader").fadeOut();
-                $(".page-loader").delay(150).fadeOut("fast");
-
-                const url = window.location.hostname
-                const partner = url.substring(
-                    url.indexOf(".") + 1,
-                    url.lastIndexOf(".")
-                );
-                const logoRoute = `/img/logos/${partner}.svg`
-                const darkLogoRoute = `/img/logos/${partner}_wht.svg`
-                const checkLogo = () => {
-
-                    if ($('body').hasClass('dark')) {
-                        $('#partnerLogo').attr('src', logoRoute)
-                        $('body').removeClass('dark')
-                        localStorage.removeItem('theme')
-                    } else {
-                        $('body').addClass('dark')
-                        $('#partnerLogo').attr('src', darkLogoRoute)
-                        localStorage.setItem('theme', '{dark:true}')
-                    }
-                }
-
-                if (!localStorage.getItem('theme')) {
-                    $('body').removeClass('dark');
-                    $('#partnerLogo').attr('src', logoRoute)
-                    $('#themeSelector').prop('checked', false)
-                } else {
-                    $('body').addClass('dark')
-                    $('#themeSelector').prop('checked', true)
-                    $('#partnerLogo').attr('src', darkLogoRoute)
-                }
-
-                $('#themeSelector').change(function(e) {
-                    checkLogo()
-                })
-            })
-    </script>
-    @yield('scripts')
-</body>
+        @livewireScripts
+        @fluxScripts
+        @yield('scripts')
+    </body>
 
 </html>

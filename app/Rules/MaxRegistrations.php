@@ -1,20 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Rules;
 
+use App\Models\Product;
+use App\Models\Registration;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Http\Request;
-use App\Models\Registration;
-use App\Models\Product;
 
 class MaxRegistrations implements Rule
 {
+    /**
+     * @var Request
+     */
     public $request;
 
     /**
      * Create a new rule instance.
-     *
-     * @return void
      */
     public function __construct(Request $request)
     {
@@ -35,19 +38,19 @@ class MaxRegistrations implements Rule
         foreach ($this->request->products as $productId) {
             $count[$productId] = isset($count[$productId]) ? $count[$productId] + 1 : 1;
 
-            $product = Product::findOrFail($productId);
+            $product = Product::query()->findOrFail($productId);
 
-            $registrationCount = Registration::where('product_id', $product->id)
+            $registrationCount = Registration::query()->where('product_id', $product->id)
                 ->where('user_id', $this->request->user_id)
                 ->count();
-            
+
             if ($registrationCount >= $product->max_quantity && $product->max_quantity > 0) {
                 return false;
             }
         }
 
         foreach ($count as $productId => $quantity) {
-            $product =  Product::findOrFail($productId);
+            $product = Product::query()->findOrFail($productId);
             if ($quantity > $product->max_quantity && $product->max_quantity !== 0) {
                 return false;
             }

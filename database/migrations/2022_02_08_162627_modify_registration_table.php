@@ -4,29 +4,25 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class ModifyRegistrationTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::table('registrations', function (Blueprint $table) {
+        Schema::table('registrations', function (Blueprint $table): void {
             $table->boolean('asigned')->default(0);
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
-        Schema::table('registrations', function (Blueprint $table) {
+        Schema::table('registrations', function (Blueprint $table): void {
             $table->dropColumn(['asigned']);
         });
     }
-}
+};

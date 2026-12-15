@@ -1,18 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
-use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 
 class EtmController extends Controller
 {
-    public function index(Request $request)
+    /**
+     * @return mixed[]
+     */
+    public function index(Request $request): array
     {
-        $campaign = Campaign::find(9);
+        $campaign = Campaign::query()->find(9);
+        abort_if($campaign === null, 404);
 
         $capacity = [];
 

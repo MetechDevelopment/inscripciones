@@ -2,17 +2,15 @@ Estimad@ {{ $checkout->user->full_name }}
 
 Te damos la bienvenida a la {{ $checkout->campaign->name }}.
 
-@if(empty($checkout->mode()['online']))
-Aquí tienes tus entradas:
-{{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
+@if (empty($checkout->mode()['online']))
+    Aquí tienes tus entradas:
+    {{ route('tickets.show.checkout', ['checkout' => $checkout, 'token' => $checkout->token]) }}
 
-Te esperamos el próximo 15 de diciembre en el Espacio Zenit (C/ Orense, 69. Madrid).
+    Te esperamos el próximo 15 de diciembre en el Espacio Zenit (C/ Orense, 69. Madrid).
 @endif
 
 A través del siguiente enlace podrás ver toda la información relativa al evento:
 https://pilaresdelasalud.unidadeditorial.es/3-edicion/
-
-
 
 Incluir en mi calendario: {{ route('calendar.show', ['product' => $checkout->products[0]]) }}
 

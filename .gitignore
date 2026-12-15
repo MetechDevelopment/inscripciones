@@ -13,10 +13,12 @@
 /public/css/diariomedico.css.*
 /public/mix-manifest.json
 /storage/*.key
+/storage/rector
 /vendor
 .env
 .env.backup
 .phpunit.result.cache
+.phpunit.cache
 docker-compose.override.yml
 Homestead.json
 Homestead.yaml
@@ -32,3 +34,4 @@ storage/rector/
 .dev/
 .worktrees/
 .ai/plan/
+.ai/TASKS.md

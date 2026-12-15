@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Events\CheckoutCreated as CheckoutCreatedEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\RegistrationRequest;
+use App\Models\Campaign;
 use App\Models\Checkout;
 use App\Models\Product;
 use App\Models\User;
 use App\Notifications\CheckoutCreated;
+use App\Services\RequestOrigin;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class RegistrationController extends Controller
@@ -17,10 +20,44 @@ class RegistrationController extends Controller
     public function store(RegistrationRequest $request): Response
     {
         return (new Checkout)->getConnection()->transaction(function () use ($request): Response {
+            $campaign = Campaign::query()
+                ->where('registration_token_hash', hash('sha256', $request->bearerToken() ?? ''))
+                ->lockForUpdate()->first();
+            abort_unless($campaign !== null, 401);
+
+            /** @var non-empty-array<array-key, string> $publicIds */
+            $publicIds = array_map('strtolower', $request->validated('products'));
+            $products = Product::query()->whereIn('public_id', $publicIds)->orderBy('id')->lockForUpdate()->get()->keyBy('public_id');
+            $productIds = [];
+            $now = now()->startOfSecond();
+            foreach ($publicIds as $index => $publicId) {
+                $product = $products->get($publicId);
+                if ($product === null) {
+                    throw ValidationException::withMessages(['products.'.$index => 'El producto seleccionado no existe.']);
+                }
+                if ($product->end_date->lt($now)) {
+                    throw ValidationException::withMessages(['products.'.$index => 'No se puede registrar en un evento que ya ha finalizado.']);
+                }
+
+                $productIds[$index] = $product->id;
+            }
+            $products = $products->keyBy('id');
+
+            $origin = RequestOrigin::fromUrl($request->header('Referer'));
+            foreach ($products as $product) {
+                abort_unless($product->campaign_id === $campaign->id, 403);
+                abort_if(RequestOrigin::fromUrl($product->url) !== $origin, 403);
+            }
+
+            foreach ($productIds as $index => $productId) {
+                if ($products->get($productId)->status !== 'active') {
+                    throw ValidationException::withMessages([
+                        'products.'.$index => 'Las inscripciones para este producto están desactivadas.',
+                    ]);
+                }
+            }
+
             $user = $this->resolveUser($request);
-            /** @var non-empty-array<array-key, int|string> $productIds */
-            $productIds = $request->validated('products');
-            $products = Product::query()->whereIn('id', $productIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $quantities = array_count_values($productIds);
 
             foreach ($products as $product) {
@@ -40,7 +77,7 @@ class RegistrationController extends Controller
                 'user_id' => $user->id,
                 'method' => '',
                 'amount' => $request->promo ? 0.00 : $amount,
-                'token' => uniqid(),
+                'token' => Str::random(64),
             ]);
 
             foreach ($productIds as $productId) {

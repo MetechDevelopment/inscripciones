@@ -1,41 +1,31 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid">
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            <div class="space-y-2">
 
+                <flux:heading size="xl" level="1">Gestión de usuarios</flux:heading>
+                <flux:text>{{ Auth::user()->role === 'financial' ? 'Listado de asistentes.' : 'Listado de asistentes y administradores.' }}</flux:text>
+            </div>
 
-
-    <div class="card bg-white">
-        <img class="card-img-top"
-             src="holder.js/100px180/"
-             alt="">
-        <div class="card-body">
-            <h4 class="card-title"> <i class="fas fa-user-friends"></i> Usuarios</h4>
-                <div class="mb-1 d-flex justify-content-between">
-                    @if (Auth::user()->role !== 'financial')
-                    @if($role === 'admin')
-                        <a href="{{ route('users.index', ['role' => 'customer']) }}"
-                           class="btn btn-white text-primary border border-primary">Asistentes <i
-                               class="lni lni-consulting"></i></a>
+            @if (Auth::user()->role !== 'financial')
+                <div class="flex flex-wrap gap-2">
+                    @if ($role === 'admin')
+                        <flux:button variant="subtle" href="{{ route('users.index', ['role' => 'customer']) }}">Asistentes</flux:button>
                     @else
-                        <a href="{{ route('users.index', ['role' => 'admin']) }}"
-                           class="btn btn-white text-primary border border-primary"><i class="fas fa-user-tie"></i>
-                            Administradores <i class="lni lni-consulting"></i></a>
+                        <flux:button variant="subtle" href="{{ route('users.index', ['role' => 'admin']) }}">Administradores</flux:button>
                     @endif
-                    @endif
+
                     @can('create', \App\Models\User::class)
-                    <a class="btn btn-white text-primary border border-primary ml-2"
-                       data-toggle="tooltip"
-                       data-placement="bottom"
-                       title="Crear nuevo"
-                       href="{{ route('users.create') }}">
-                        Nuevo <i class="ion ion-plus"></i>
-                    </a>
+                        <flux:button variant="primary" href="{{ route('users.create') }}" icon="plus">Crear usuario</flux:button>
                     @endcan
                 </div>
-            <x-users.table :users="$users" />
+            @endif
         </div>
-    </div>
 
-</div>
+        <flux:card>
+            <livewire:users.table :role="$role" />
+        </flux:card>
+    </section>
 @endsection

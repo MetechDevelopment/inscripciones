@@ -4,14 +4,14 @@
     <div class="container">
         <div class="row justify-content-center mb-4">
             <div class="col-md-8">
-                <h2>Compra número: {{ $checkout->id }}<br>
+                <h2>Compra número: {{ $checkout->public_id }}<br>
                     Importe {{ $checkout->amount }}€
                 </h2>
                 <div class="card bg-white">
                     <div class="card-body">
                         <h5 class="card-title">Productos</h5>
                         <div class="table-responsive">
-                            <table class="table ">
+                            <table class="table">
                                 <thead>
                                     <tr>
                                         <th>Cantidad</th>
@@ -22,8 +22,7 @@
                                     @foreach ($checkout->products->groupBy('id') as $product)
                                         <tr>
                                             <td>{{ $product->count() }}</td>
-                                            <td>{{ $product[0]->name }} <span
-                                                    class="text-uppercase">{{ $product[0]->mode }}</span></td>
+                                            <td>{{ $product[0]->name }} <span class="text-uppercase">{{ $product[0]->mode }}</span></td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -34,21 +33,12 @@
 
             </div>
         </div>
-        @if ($checkout->status === 'pending' || $checkout->status === 'paid')
-            <div class="row justify-content-center">
-                <div class="alert alert-danger">
-                    Proceso de compra realizado anteriormente, disculpe las molestias.<br>Si tiene alguna duda contacte con
-                    nosotros en <a
-                        href="mailto:{{ $checkout->campaign->from_address }}">{{ $checkout->campaign->from_address }}</a>
-                </div>
-            </div>
-        @else
             {{-- @if (!$discount) --}}
             {{-- <div class="row justify-content-center mb-4"> --}}
             {{--     <div class="col-md-8"> --}}
             {{--         <div class="card bg-white"> --}}
             {{--             <div class="card-body"> --}}
-            {{--                 <form method="POST" action="{{ route('deals.store', ['checkout_id' => $checkout->id]) }}" id="discount_data"> --}}
+            {{--                 <form method="POST" action="{{ route('deals.store', ['checkout' => $checkout, 't' => $checkout->token]) }}" id="discount_data"> --}}
             {{--                     @csrf --}}
             {{--                     <p>¿Tienes un código de descuento?</p> --}}
             {{--                     <div class="form-group row"> --}}
@@ -81,7 +71,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('checkouts.update', ['checkout' => $checkout]) }}" id="invoice-data">
+            <form method="POST" action="{{ route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]) }}" id="invoice-data">
                 @csrf
                 <div class="row justify-content-center">
                     <div class="col-12 col-sm-8">
@@ -103,13 +93,13 @@
                                         <div class="card">
                                             <div class="card-body">
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="radio" name="address_id"
-                                                        id="address{{ $index }}" value="{{ $address->id }}">
+                                                    <input class="form-check-input" type="radio" name="address_id" id="address{{ $index }}"
+                                                        value="{{ $address->public_id }}">
                                                     <label class="form-check-label" for="address{{ $index }}">
-                                                        {{ $address->name }} <small
-                                                            class="text-info">{{ $address->tax_id }},
+                                                        {{ $address->name }} <small class="text-info">{{ $address->tax_id }},
                                                             {{ $address->street }} {{ $address->zip }}
-                                                            ({{ $address->city }})</small>
+                                                            ({{ $address->city }})
+                                                        </small>
                                                     </label>
                                                 </div>
                                             </div>
@@ -124,14 +114,11 @@
                             <div class="card-header">{{ __('Nueva dirección de facturación') }}</div>
                             <div class="card-body">
                                 <div class="form-group row">
-                                    <label for="name"
-                                        class="col-md-4 col-form-label text-md-right">{{ __('Pagador') }}</label>
+                                    <label for="name" class="col-md-4 col-form-label text-md-right">{{ __('Pagador') }}</label>
 
                                     <div class="col-md-8">
-                                        <input id="name" type="text"
-                                            class="form-control @error('name') is-invalid @enderror" name="name"
-                                            value="{{ old('name') ?: $checkout->user->full_name }}" autocomplete="name"
-                                            autofocus>
+                                        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name"
+                                            value="{{ old('name') ?: $checkout->user->full_name }}" autocomplete="name" autofocus>
 
                                         @error('name')
                                             <span class="invalid-feedback" role="alert">
@@ -142,12 +129,10 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="tax_id"
-                                        class="col-md-4 col-form-label text-md-right">{{ __('DNI') }}</label>
+                                    <label for="tax_id" class="col-md-4 col-form-label text-md-right">{{ __('DNI') }}</label>
 
                                     <div class="col-md-3">
-                                        <select class="custom-select @error('tax_type') is-invalid @enderror" id="tax_type"
-                                            name="tax_type">
+                                        <select class="custom-select @error('tax_type') is-invalid @enderror" id="tax_type" name="tax_type">
                                             <option disabled selected value> -- Tipo de documento -- </option>
                                             <option value="NIF" {{ old('tax_type') === 'NIF' ? 'selected' : '' }}>NIF
                                             </option>
@@ -155,8 +140,7 @@
                                             </option>
                                             <option value="CIF" {{ old('tax_type') === 'CIF' ? 'selected' : '' }}>CIF
                                             </option>
-                                            <option value="Extranjero"
-                                                {{ old('tax_type') === 'Extranjero' ? 'selected' : '' }}>
+                                            <option value="Extranjero" {{ old('tax_type') === 'Extranjero' ? 'selected' : '' }}>
                                                 Extranjero</option>
                                         </select>
 
@@ -168,10 +152,9 @@
                                     </div>
 
                                     <div class="col-md-5">
-                                        <input id="tax_id" type="text"
-                                            class="form-control @error('tax_id') is-invalid @enderror" name="tax_id"
-                                            value="{{ old('tax_id') ?: $checkout->user->tax_id }}" autocomplete="tax_id"
-                                            maxlength="32" placeholder="Sin guiones: A12345678">
+                                        <input id="tax_id" type="text" class="form-control @error('tax_id') is-invalid @enderror" name="tax_id"
+                                            value="{{ old('tax_id') ?: $checkout->user->tax_id }}" autocomplete="tax_id" maxlength="32"
+                                            placeholder="Sin guiones: A12345678">
 
                                         @error('tax_id')
                                             <span class="invalid-feedback" role="alert">
@@ -182,12 +165,10 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="street"
-                                        class="col-md-4 col-form-label text-md-right">{{ __('Dirección') }}</label>
+                                    <label for="street" class="col-md-4 col-form-label text-md-right">{{ __('Dirección') }}</label>
 
                                     <div class="col-md-8">
-                                        <input id="street" type="text"
-                                            class="form-control @error('street') is-invalid @enderror" name="street"
+                                        <input id="street" type="text" class="form-control @error('street') is-invalid @enderror" name="street"
                                             value="{{ old('street') }}" autocomplete="street">
 
                                         @error('street')
@@ -199,14 +180,11 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="street_number"
-                                        class="col-md-4 col-form-label text-md-right">{{ __('Número') }}</label>
+                                    <label for="street_number" class="col-md-4 col-form-label text-md-right">{{ __('Número') }}</label>
 
                                     <div class="col-md-8">
-                                        <input id="street_number" type="text"
-                                            class="form-control @error('street_number') is-invalid @enderror"
-                                            name="street_number" value="{{ old('street_number') }}"
-                                            autocomplete="street_number" maxlength="100">
+                                        <input id="street_number" type="text" class="form-control @error('street_number') is-invalid @enderror"
+                                            name="street_number" value="{{ old('street_number') }}" autocomplete="street_number" maxlength="100">
 
                                         @error('street_number')
                                             <span class="invalid-feedback" role="alert">
@@ -217,12 +195,10 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="zip"
-                                        class="col-md-4 col-form-label text-md-right">{{ __('Código postal') }}</label>
+                                    <label for="zip" class="col-md-4 col-form-label text-md-right">{{ __('Código postal') }}</label>
 
                                     <div class="col-md-4">
-                                        <input id="zip" type="text"
-                                            class="form-control @error('zip') is-invalid @enderror" name="zip"
+                                        <input id="zip" type="text" class="form-control @error('zip') is-invalid @enderror" name="zip"
                                             value="{{ old('zip') }}" autocomplete="zip" maxlength="100">
 
                                         @error('zip')
@@ -234,12 +210,10 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="city"
-                                        class="col-md-4 col-form-label text-md-right">{{ __('Ciudad') }}</label>
+                                    <label for="city" class="col-md-4 col-form-label text-md-right">{{ __('Ciudad') }}</label>
 
                                     <div class="col-md-8">
-                                        <input id="city" type="text"
-                                            class="form-control @error('city') is-invalid @enderror" name="city"
+                                        <input id="city" type="text" class="form-control @error('city') is-invalid @enderror" name="city"
                                             value="{{ old('city') }}" autocomplete="city" maxlength="100">
 
                                         @error('city')
@@ -251,16 +225,13 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="state"
-                                        class="col-md-4 col-form-label text-md-right">{{ __('Provincia') }}</label>
+                                    <label for="state" class="col-md-4 col-form-label text-md-right">{{ __('Provincia') }}</label>
 
                                     <div class="col-md-8">
-                                        <select class="custom-select @error('state') is-invalid @enderror" name="state"
-                                            id="state">
+                                        <select class="custom-select @error('state') is-invalid @enderror" name="state" id="state">
                                             <option value="" selected disabled>-- Selecciona provincia --</option>
                                             <optgroup label="Extranjero">
-                                                <option value="Extranjero"
-                                                    {{ old('state') === 'Extranjero' ? 'selected' : '' }}>
+                                                <option value="Extranjero" {{ old('state') === 'Extranjero' ? 'selected' : '' }}>
                                                     Resido fuera de España</option>
                                             </optgroup>
                                             <optgroup label="España">
@@ -345,12 +316,10 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="country"
-                                        class="col-md-4 col-form-label text-md-right">{{ __('Pais') }}</label>
+                                    <label for="country" class="col-md-4 col-form-label text-md-right">{{ __('Pais') }}</label>
 
                                     <div class="col-md-8">
-                                        <select class="custom-select @error('country') is-invalid @enderror"
-                                            id="country" name="country">
+                                        <select class="custom-select @error('country') is-invalid @enderror" id="country" name="country">
                                             <option value="AF" {{ old('country') === 'AF' ? 'selected' : '' }}>
                                                 Afganistán</option>
                                             <option value="AL" {{ old('country') === 'AL' ? 'selected' : '' }}>Albania
@@ -489,8 +458,7 @@
                                                 Eslovaquia</option>
                                             <option value="SI" {{ old('country') === 'SI' ? 'selected' : '' }}>
                                                 Eslovenia</option>
-                                            <option value="ES"
-                                                {{ old('country') === 'ES' ? 'selected' : (!old('country') ? 'selected' : '') }}>
+                                            <option value="ES" {{ old('country') === 'ES' ? 'selected' : (!old('country') ? 'selected' : '') }}>
                                                 España</option>
                                             <option value="US" {{ old('country') === 'US' ? 'selected' : '' }}>Estados
                                                 Unidos
@@ -892,7 +860,6 @@
                                             </option>
                                         </select>
 
-
                                         @error('country')
                                             <span class="invalid-feedback" role="alert">
                                                 <strong>{{ $message }}</strong>
@@ -902,21 +869,20 @@
                                 </div>
                                 <div class="form-group row">
                                     <div class="col-sm-8 offset-sm-4">
-                                        <a class="btn btn-secondary btn-block mb-3 text-center" role="button"
-                                            data-toggle="collapse" href="#publicCompanyFields" aria-expanded="true"
-                                            aria-controls="publicCompanyFields"><i class="ion-md-android-clipboard"></i>
+                                        <a class="btn btn-secondary btn-block mb-3 text-center" role="button" data-toggle="collapse"
+                                            href="#publicCompanyFields" aria-expanded="true" aria-controls="publicCompanyFields"><i
+                                                class="ion-md-android-clipboard"></i>
                                             Pertenezco a Empresa Pública</a>
-                                        <div class="collapse in" id="publicCompanyFields" aria-expanded="true"
-                                            style="">
+                                        <div class="in collapse" id="publicCompanyFields" aria-expanded="true" style="">
                                             <label for="ofcont" class="control-label">Oficina Contable</label>
-                                            <input class="form-control mb-3" id="ofcont"
-                                                title="Introduzca la oficina contable" name="ofcont" type="text">
+                                            <input class="form-control mb-3" id="ofcont" title="Introduzca la oficina contable" name="ofcont"
+                                                type="text">
                                             <label for="gestor" class="control-label">Órgano Gestor</label>
-                                            <input class="form-control mb-3" id="gestor"
-                                                title="Introduzca el órgano gestor" name="gestor" type="text">
+                                            <input class="form-control mb-3" id="gestor" title="Introduzca el órgano gestor" name="gestor"
+                                                type="text">
                                             <label for="untram" class="control-label">Unidad Tramitadora</label>
-                                            <input class="form-control mb-3" id="untram"
-                                                title="Introduzca la Unidad Tramitadora" name="untram" type="text">
+                                            <input class="form-control mb-3" id="untram" title="Introduzca la Unidad Tramitadora" name="untram"
+                                                type="text">
                                         </div>
                                     </div>
                                 </div>
@@ -927,7 +893,7 @@
                         <div class="form-group form-check">
                             <input type="checkbox" class="form-check-input" id="legal" required name="legal">
                             <label class="form-check-label" for="legal">He leído y acepto los <a
-                                    href="{{ route('terminos-y-condiciones', ['c' => $checkout->campaign]) }}">términos y
+                                    href="{{ route('terminos-y-condiciones', ['c' => $checkout->campaign->public_id]) }}">términos y
                                     condiciones
                                     generales de la compra</a>.</label>
                         </div>
@@ -944,7 +910,6 @@
                     </div>
                 </div>
             </form>
-        @endif
     </div>
 @endsection
 

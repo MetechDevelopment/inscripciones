@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class CustomerAuthenticationSecurityTest extends TestCase
@@ -51,7 +53,8 @@ class CustomerAuthenticationSecurityTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'customer']);
 
-        $this->actingAs($user)->get('/account/password')->assertRedirect('/login');
+        $this->withSession([Auth::getName() => $user->id])
+            ->get('/account/password')->assertRedirect('/login');
         $this->assertGuest();
         $this->get('/login')->assertOk();
     }
@@ -60,7 +63,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'customer']);
 
-        $this->actingAs($user)->get('/login')->assertOk();
+        $this->withSession([Auth::getName() => $user->id])->get('/login')->assertOk();
 
         $this->assertGuest();
     }
@@ -70,7 +73,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
         $user = User::factory()->create(['role' => 'customer']);
         $cookie = $user->id.'|'.$user->remember_token.'|'.$user->password;
 
-        $this->withCookie(Auth::guard('web')->getRecallerName(), $cookie)
+        $this->withCookie(Auth::getRecallerName(), $cookie)
             ->get('/account/password')->assertRedirect('/login');
 
         $this->assertGuest();
@@ -87,15 +90,13 @@ class CustomerAuthenticationSecurityTest extends TestCase
         $this->assertTrue($user->tokens()->whereKey($token->accessToken->id)->exists());
     }
 
-    /**
-     * @dataProvider internalRoles
-     */
+    #[DataProvider('internalRoles')]
     public function test_internal_accounts_can_log_in_on_web_and_api(string $role): void
     {
         $user = User::factory()->create(['role' => $role]);
         $credentials = ['email' => $user->email, 'password' => 'password'];
 
-        $this->post('/login', $credentials)->assertRedirect('/dashboard');
+        $this->loginWithCode($user)->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($user);
         $this->get(route('account.password.edit'))->assertOk();
         Auth::guard('web')->logout();
@@ -111,9 +112,10 @@ class CustomerAuthenticationSecurityTest extends TestCase
             ->assertSessionHasErrors('email');
         $this->assertGuest();
 
-        $this->actingAs($user)->get('/account/password')->assertRedirect('/login');
+        $this->withSession([Auth::getName() => $user->id])
+            ->get('/account/password')->assertRedirect('/login');
         $this->assertGuest();
-        $this->actingAs($user)->get('/login')->assertOk();
+        $this->withSession([Auth::getName() => $user->id])->get('/login')->assertOk();
         $this->assertGuest();
     }
 
@@ -122,7 +124,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
         $user = User::factory()->create(['role' => 'staff']);
         $cookie = $user->id.'|'.$user->remember_token.'|'.$user->password;
 
-        $this->withCookie(Auth::guard('web')->getRecallerName(), $cookie)
+        $this->withCookie(Auth::getRecallerName(), $cookie)
             ->get('/account/password')->assertRedirect('/login');
 
         $this->assertGuest();
@@ -132,7 +134,7 @@ class CustomerAuthenticationSecurityTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'staff']);
         $originalHash = $user->password;
-        $this->actingAs($user)->put('/account/password', [
+        $this->actingAsWebUser($user)->put('/account/password', [
             'current_password' => 'password',
             'password' => 'replacement-password',
             'password_confirmation' => 'replacement-password',
@@ -146,9 +148,9 @@ class CustomerAuthenticationSecurityTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'staff']);
         config(['sanctum.stateful' => ['localhost']]);
-        $sessionKey = Auth::guard('web')->getName();
+        $sessionKey = Auth::getName();
         $this->withSession([$sessionKey => $user->id]);
-        $session = $this->app['session.store'];
+        $session = $this->app->make(Session::class);
         $session->save();
 
         $this->withCredentials()

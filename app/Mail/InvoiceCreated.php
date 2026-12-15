@@ -2,23 +2,24 @@
 
 namespace App\Mail;
 
+use App\Models\Invoice;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Invoice;
 use Illuminate\Support\Facades\URL;
 
 class InvoiceCreated extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
+    /**
+     * @var Invoice
+     */
     public $invoice;
 
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(Invoice $invoice)
     {
@@ -34,9 +35,9 @@ class InvoiceCreated extends Mailable
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        $rootUrl = "$protocol://{$this->invoice->checkout->campaign->partner->url}$local";
-        URL::forceRootUrl($rootUrl);
-        config(['app.url' => $rootUrl . '/']);
+        $rootUrl = sprintf('%s://%s%s', $protocol, $this->invoice->checkout->campaign->partner->url, $local);
+        URL::useOrigin($rootUrl);
+        config(['app.url' => $rootUrl.'/']);
 
         $folder = $this->invoice->checkout->campaign->folder;
         $fromAddress = $this->invoice->checkout->campaign->from_address;
@@ -44,7 +45,7 @@ class InvoiceCreated extends Mailable
 
         return $this->subject('Aquí tiene su factura')
             ->from($fromAddress, $fromName)
-            ->view('emails.' . $folder . '.invoices.created')
-            ->text('emails.' . $folder . '.invoices.created_plain');
+            ->view('emails.'.$folder.'.invoices.created')
+            ->text('emails.'.$folder.'.invoices.created_plain');
     }
 }

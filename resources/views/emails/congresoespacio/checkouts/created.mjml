@@ -14,7 +14,7 @@
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Estimad@
             <strong>{{ $checkout->user->full_name }}</strong>
           </mj-text>
-          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Se ha registrado correctamente su solicitud para asistir al {{ $checkout->campaign->name }} 2023</mj-text>
+          <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Se ha registrado correctamente su solicitud para asistir al {{ $acknowledgementEventNames ?? $checkout->campaign->name }} 2023</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Una vez se valide en el sistema, recibirá un correo de confirmación con su acreditación digital.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#2a3a4a">Atentamente,<br>TEDAE</mj-text>
         </mj-column>

@@ -3,127 +3,91 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\VerificationRequest;
+use App\Models\Campaign;
 use App\Models\Checkout;
+use App\Models\Product;
 use App\Models\Registration;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class VerificationController extends Controller
 {
-    /**
-     * Display the specified resource.
-     */
-    public function update(Request $request, string $uniqueId): JsonResponse
+    public function update(VerificationRequest $request, string $uniqueId): JsonResponse
     {
-        $request->validate([
-            'product_id' => 'required_without:campaign_id|exists:products,id',
-            'campaign_id' => 'required_without:product_id|exists:campaigns,id',
-        ]);
+        return (new Registration)->getConnection()->transaction(function () use ($request, $uniqueId): JsonResponse {
+            $checkout = Checkout::query()->where('token', $uniqueId)->lockForUpdate()->first();
+            $query = Registration::query();
 
-        $checkout = Checkout::where('token', $uniqueId)
-            ->first();
-
-        try {
-            $registration = $this->getFirstRegistration($request, $uniqueId, $checkout);
-        } catch (ModelNotFoundException) {
-            throw ValidationException::withMessages([
-                'unique_id' => ['Registro no existente.'],
-            ]);
-        }
-
-        if (! $checkout) {
-            $checkout = $registration->checkout;
-        }
-
-        $guardAgainstAlreadyVerified = $request->has('allow-duplicates') ? false : true;
-
-        if ($request->campaign_id) {
-            $this->verifyCheckoutRegistrations($checkout, $guardAgainstAlreadyVerified);
-        } else {
-            $this->verifyProductRegistration($registration, $guardAgainstAlreadyVerified);
-        }
-
-        if ($checkout) {
-            $this->verifyCheckout($checkout);
-        }
-
-        return response()->json('OK');
-    }
-
-    private function getFirstRegistration(Request $request, string $uniqueId, ?Checkout $checkout = null)
-    {
-        if ($checkout) {
-            return $checkout->registrations()
-                ->with(['user', 'checkout'])
-                ->where(function ($q) use ($request) {
-                    if ($request->campaign_id) {
-                        $q->whereHas('product', function ($q) use ($request) {
-                            return $q->where('campaign_id', $request->campaign_id);
-                        });
-                    } else {
-                        $q->where('product_id', $request->product_id);
-                    }
-                })
-                ->firstOrFail();
-        } else {
-            return Registration::with(['user', 'checkout'])
-                ->where('unique_id', $uniqueId)
-                ->where(function ($q) use ($request) {
-                    if ($request->campaign_id) {
-                        $q->whereHas('product', function ($q) use ($request) {
-                            return $q->where('campaign_id', $request->campaign_id);
-                        });
-                    } else {
-                        $q->where('product_id', $request->product_id);
-                    }
-                })
-                ->firstOrFail();
-        }
-    }
-
-    private function verifyProductRegistration(Registration $registration, bool $guard = true)
-    {
-        if ($guard) {
-            try {
-                $registration->guardAgainstAlreadyVerifiedRegistration();
-            } catch (\Throwable) {
-                throw ValidationException::withMessages([
-                    'unique_id' => ['Acceso realizado anteriormente'],
-                ]);
+            if ($checkout !== null) {
+                $query->where('checkout_id', $checkout->id);
+            } else {
+                $query->where('unique_id', $uniqueId);
             }
-        }
 
-        $registration->status = 'verified';
-        $registration->save();
-    }
+            $this->scopeToTarget($query, $request);
+            $registration = $query->first();
 
-    private function verifyCheckoutRegistrations(Checkout $checkout, bool $guard = true)
-    {
-        if ($guard) {
-            try {
-                $checkout->guardAgainstAlreadyVerified();
-            } catch (\Throwable) {
-                throw ValidationException::withMessages([
-                    'unique_id' => ['Acceso realizado anteriormente'],
-                ]);
+            if ($registration === null) {
+                throw ValidationException::withMessages(['unique_id' => 'Registro no existente.']);
             }
-        }
 
-        $registrations = $checkout->registrations
-            ->where('status', 'paid');
+            if ($checkout === null && $registration->checkout_id !== null) {
+                $checkout = Checkout::query()->whereKey($registration->checkout_id)->lockForUpdate()->first();
+            }
 
-        foreach ($registrations as $registration) {
-            $registration->status = 'verified';
-            $registration->save();
-        }
+            if ($request->filled('campaign_id')) {
+                $registrations = Registration::query();
+                if ($registration->checkout_id !== null) {
+                    $registrations->where('checkout_id', $registration->checkout_id);
+                } else {
+                    $registrations->whereKey($registration->id);
+                }
+                $this->scopeToTarget($registrations, $request);
+                $targets = $registrations->whereIn('status', ['paid', 'verified'])->lockForUpdate()->get();
 
+                if ($targets->isEmpty()) {
+                    throw ValidationException::withMessages(['unique_id' => 'No hay inscripciones completadas para esta campaña.']);
+                }
+
+                if (! $request->boolean('allow-duplicates') && $targets->every(fn (Registration $target): bool => $target->status === 'verified')) {
+                    throw ValidationException::withMessages(['unique_id' => 'Acceso realizado anteriormente']);
+                }
+
+                foreach ($targets as $target) {
+                    if ($target->status === 'paid') {
+                        $target->update(['status' => 'verified']);
+                    }
+                }
+            } else {
+                $registration = Registration::query()->whereKey($registration->id)->lockForUpdate()->firstOrFail();
+
+                if (! $request->boolean('allow-duplicates') && $registration->status === 'verified') {
+                    throw ValidationException::withMessages(['unique_id' => 'Acceso realizado anteriormente']);
+                }
+
+                $registration->update(['status' => 'verified']);
+            }
+
+            if ($checkout !== null && $checkout->registrations()->where('status', '!=', 'verified')->lockForUpdate()->first() === null) {
+                $checkout->update(['status' => 'verified']);
+            }
+
+            return response()->json('OK');
+        });
     }
 
-    private function verifyCheckout(Checkout $checkout)
+    private function scopeToTarget(Builder $query, VerificationRequest $request): void
     {
-        $checkout->status = 'verified';
-        $checkout->save();
+        if ($request->filled('campaign_id')) {
+            $campaign = Campaign::query()->select('id')->where('public_id', $request->validated('campaign_id'));
+            $query->whereHas('product', function (Builder $products) use ($campaign): void {
+                $products->where('campaign_id', $campaign);
+            });
+        } else {
+            $product = Product::query()->select('id')->where('public_id', $request->validated('product_id'));
+            $query->where('product_id', $product);
+        }
     }
 }

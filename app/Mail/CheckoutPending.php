@@ -2,24 +2,26 @@
 
 namespace App\Mail;
 
+use App\Models\Checkout;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Checkout;
 use Illuminate\Support\Facades\URL;
 
 class CheckoutPending extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
+    /**
+     * @var Checkout
+     */
     public $checkout;
+
     public $registration;
 
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(Checkout $checkout)
     {
@@ -35,9 +37,9 @@ class CheckoutPending extends Mailable
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        $rootUrl = "$protocol://{$this->checkout->campaign->partner->url}$local";
-        URL::forceRootUrl($rootUrl);
-        config(['app.url' => $rootUrl . '/']);
+        $rootUrl = sprintf('%s://%s%s', $protocol, $this->checkout->campaign->partner->url, $local);
+        URL::useOrigin($rootUrl);
+        config(['app.url' => $rootUrl.'/']);
 
         $folder = $this->checkout->campaign->folder;
         $fromAddress = $this->checkout->campaign->from_address;
@@ -45,7 +47,7 @@ class CheckoutPending extends Mailable
 
         return $this->subject('Pago por transferencia')
             ->from($fromAddress, $fromName)
-            ->view('emails.' . $folder . '.checkouts.notpaid')
-            ->text('emails.' . $folder . '.checkouts.notpaid_plain');
+            ->view('emails.'.$folder.'.checkouts.notpaid')
+            ->text('emails.'.$folder.'.checkouts.notpaid_plain');
     }
 }

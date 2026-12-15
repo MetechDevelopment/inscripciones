@@ -3,27 +3,26 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\ProductIndexRequest;
+use App\Http\Resources\ProductResource;
+use App\Models\Campaign;
 use App\Models\Product;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class ProductController extends Controller
 {
-    public function index(Request $request)
+    public function index(ProductIndexRequest $request): JsonResponse
     {
-        $request->validate([
-            'campaign_id' => 'nullable|exists:campaigns,id',
-            'mode' => 'nullable|in:online,presencial',
-        ]);
+        $products = Product::query()->with('campaign:id,public_id')->where('end_date', '>=', now());
 
-        return Product::where(function ($q) use ($request) {
-            if ($request->mode) {
-                $q->where('mode', $request->mode);
-            }
-            if ($request->campaign_id) {
-                $q->where('campaign_id', $request->campaign_id);
-            }
-        })->where('end_date', '>=', now())
-            ->orderBy('start_date', 'asc')
-            ->get();
+        if ($request->filled('mode')) {
+            $products->where('mode', $request->validated('mode'));
+        }
+
+        if ($request->filled('campaign_id')) {
+            $products->where('campaign_id', Campaign::query()->select('id')->where('public_id', $request->validated('campaign_id')));
+        }
+
+        return response()->json(ProductResource::collection($products->oldest('start_date')->get())->resolve($request));
     }
 }

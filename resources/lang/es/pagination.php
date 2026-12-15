@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
 |--------------------------------------------------------------------------
 | Pagination Language Lines
@@ -10,8 +12,7 @@
 | you want to customize your views to better match your application.
 |
 */
-
 return [
-    'next'     => 'Siguiente &raquo;',
+    'next' => 'Siguiente &raquo;',
     'previous' => '&laquo; Anterior',
 ];

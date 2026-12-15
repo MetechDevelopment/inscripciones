@@ -4,21 +4,22 @@ namespace App\Mail;
 
 use App\Models\Registration;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\URL;
 
 class RegistrationPaid extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
+    /**
+     * @var Registration
+     */
     public $registration;
 
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(Registration $registration)
     {
@@ -34,17 +35,17 @@ class RegistrationPaid extends Mailable
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        $rootUrl = "$protocol://{$this->registration->campaign->partner->url}$local";
-        URL::forceRootUrl($rootUrl);
-        config(['app.url' => $rootUrl . '/']);
+        $rootUrl = sprintf('%s://%s%s', $protocol, $this->registration->campaign->partner->url, $local);
+        URL::useOrigin($rootUrl);
+        config(['app.url' => $rootUrl.'/']);
 
         $folder = $this->registration->campaign->folder;
         $fromAddress = $this->registration->campaign->from_address;
         $fromName = $this->registration->campaign->from_name;
 
-        return $this->subject('Bienvenido al ' . $this->registration->product->name)
+        return $this->subject('Bienvenido al '.$this->registration->product->name)
             ->from($fromAddress, $fromName)
-            ->view('emails.' . $folder . '.registrations.paid')
-            ->text('emails.' . $folder . '.registrations.paid_plain');
+            ->view('emails.'.$folder.'.registrations.paid')
+            ->text('emails.'.$folder.'.registrations.paid_plain');
     }
 }

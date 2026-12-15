@@ -1,9 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Actions\AcceptCheckoutAction;
+use App\Actions\CancelCheckoutAction;
+use App\Actions\DenyCheckoutAction;
+use App\Actions\HangCheckoutAction;
+use App\Actions\InviteCheckoutAction;
+use App\Actions\PayCheckoutAction;
+use App\Actions\VerifyCheckoutAction;
+use App\Models\Checkout;
+
 return [
     'checkout' => [
         // class of your domain object
-        'class' => App\Models\Checkout::class,
+        'class' => Checkout::class,
 
         // name of the graph (default is "default")
         'graph' => 'checkout',
@@ -74,37 +85,37 @@ return [
             'before' => [
                 'before_accept' => [
                     'on' => 'accept',
-                    'do' => [App\Actions\AcceptCheckoutAction::class, 'before'],
+                    'do' => [AcceptCheckoutAction::class, 'before'],
                     'args' => ['object', 'event'],
                 ],
                 'before_cancel' => [
                     'on' => 'cancel',
-                    'do' => [App\Actions\CancelCheckoutAction::class, 'before'],
+                    'do' => [CancelCheckoutAction::class, 'before'],
                     'args' => ['object', 'event'],
                 ],
                 'before_deny' => [
                     'on' => 'deny',
-                    'do' => [App\Actions\DenyCheckoutAction::class, 'before'],
+                    'do' => [DenyCheckoutAction::class, 'before'],
                     'args' => ['object', 'event'],
                 ],
                 'before_invite' => [
                     'on' => 'invite',
-                    'do' => [App\Actions\InviteCheckoutAction::class, 'before'],
+                    'do' => [InviteCheckoutAction::class, 'before'],
                     'args' => ['object', 'event'],
                 ],
                 'before_pay' => [
                     'on' => 'pay',
-                    'do' => [App\Actions\PayCheckoutAction::class, 'before'],
+                    'do' => [PayCheckoutAction::class, 'before'],
                     'args' => ['object', 'event'],
                 ],
                 'before_hang' => [
                     'on' => 'hang',
-                    'do' => [App\Actions\HangCheckoutAction::class, 'before'],
+                    'do' => [HangCheckoutAction::class, 'before'],
                     'args' => ['object', 'event'],
                 ],
                 'before_verify' => [
                     'on' => 'verify',
-                    'do' => [App\Actions\VerifyCheckoutAction::class, 'before'],
+                    'do' => [VerifyCheckoutAction::class, 'before'],
                     'args' => ['object', 'event'],
                 ],
             ],
@@ -113,37 +124,37 @@ return [
             'after' => [
                 'after_accept' => [
                     'on' => 'accept',
-                    'do' => [App\Actions\AcceptCheckoutAction::class, 'after'],
+                    'do' => [AcceptCheckoutAction::class, 'after'],
                     'args' => ['object', 'event'],
                 ],
                 'after_cancel' => [
                     'on' => 'cancel',
-                    'do' => [App\Actions\CancelCheckoutAction::class, 'after'],
+                    'do' => [CancelCheckoutAction::class, 'after'],
                     'args' => ['object', 'event'],
                 ],
                 'after_deny' => [
                     'on' => 'deny',
-                    'do' => [App\Actions\DenyCheckoutAction::class, 'after'],
+                    'do' => [DenyCheckoutAction::class, 'after'],
                     'args' => ['object', 'event'],
                 ],
                 'after_invite' => [
                     'on' => 'invite',
-                    'do' => [App\Actions\InviteCheckoutAction::class, 'after'],
+                    'do' => [InviteCheckoutAction::class, 'after'],
                     'args' => ['object', 'event'],
                 ],
                 'after_pay' => [
                     'on' => 'pay',
-                    'do' => [App\Actions\PayCheckoutAction::class, 'after'],
+                    'do' => [PayCheckoutAction::class, 'after'],
                     'args' => ['object', 'event'],
                 ],
                 'after_hang' => [
                     'on' => 'hang',
-                    'do' => [App\Actions\HangCheckoutAction::class, 'after'],
+                    'do' => [HangCheckoutAction::class, 'after'],
                     'args' => ['object', 'event'],
                 ],
                 'after_verify' => [
                     'on' => 'verify',
-                    'do' => [App\Actions\VerifyCheckoutAction::class, 'after'],
+                    'do' => [VerifyCheckoutAction::class, 'after'],
                     'args' => ['object', 'event'],
                 ],
                 'history' => [

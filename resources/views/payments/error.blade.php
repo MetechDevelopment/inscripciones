@@ -1,39 +1,37 @@
 @extends('layouts.public')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center mb-4">
-        <div class="col-md-8">
-            <h2>{{ $checkout->campaign->name }}</h2>
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <tbody>
-                        <tr>
-                            <td><strong>Asistente</strong></td>
-                            <td>{{ $checkout->user->full_name }}</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Precio</strong></td>
-                            <td>{{ $checkout->amount }}€</td>
-                        </tr>
-                    </tbody>
-                </table>
+    <section class="mx-auto w-full max-w-3xl px-4 py-10">
+        <flux:card class="space-y-6">
+            <div class="space-y-2">
+                <flux:badge color="red">Pago</flux:badge>
+                <flux:heading size="xl" level="1">{{ $checkout->campaign->name }}</flux:heading>
             </div>
-        </div>
-    </div>
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="alert alert-danger">
+
+            <div class="grid gap-4 md:grid-cols-2">
+                <div class="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800/70">
+                    <flux:text size="sm"><strong>Asistente</strong></flux:text>
+                    <flux:heading size="base">{{ $checkout->user->full_name }}</flux:heading>
+                </div>
+                <div class="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800/70">
+                    <flux:text size="sm"><strong>Precio</strong></flux:text>
+                    <flux:heading size="base">{{ number_format((float) $checkout->amount, 2, ',', '.') }} EUR</flux:heading>
+                </div>
+            </div>
+
+            <flux:callout color="red" icon="x-circle">
                 Error al procesar el pago
+            </flux:callout>
+
+            <div class="flex justify-center">
+                <flux:button variant="primary" href="{{ route('checkouts', ['checkout' => $checkout, 't' => $checkout->token]) }}">
+                    Reintentar
+                </flux:button>
             </div>
-            <p class="text-center">
-                <a href="{{ route('checkouts', ['checkout' => $checkout, 't' => $checkout->token]) }}" class="btn btn-primary">Reintentar</a>
-            </p>
-        </div>
-    </div>
-</div>
+        </flux:card>
+    </section>
 @endsection
 
-@if(isset($checkout))
-@include('partials.' . $checkout->campaign->partner->client->slug . '.error')
+@if (isset($checkout))
+    @include('partials.' . $checkout->campaign->partner->client->slug . '.error')
 @endif

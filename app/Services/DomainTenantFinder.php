@@ -3,30 +3,27 @@
 namespace App\Services;
 
 use Illuminate\Http\Request;
-use Spatie\Multitenancy\Models\Concerns\UsesTenantModel;
 use Spatie\Multitenancy\Models\Tenant;
 use Spatie\Multitenancy\TenantFinder\TenantFinder;
 
 class DomainTenantFinder extends TenantFinder
 {
-    use UsesTenantModel;
-
     public function findForRequest(Request $request): ?Tenant
     {
         $host = str_replace('.test', '', request()->getHost());
         $hostNames = explode('.', $host);
-        if (count($hostNames) > 3) {
-            abort(500, 'Error, dominio muy largo');
-        }
+        abort_if(count($hostNames) > 3, 500, 'Error, dominio muy largo');
+
         if (count($hostNames) === 3) {
             array_shift($hostNames);
         }
-        $domain = join('.', $hostNames);
 
-        if (in_array($domain, ['unidadeditorial.es', 'marca.com', 'telva.com', 'elmundo.es', 'expansion.com', 'diariomedico.com', 'expansion.com.test'])) {
+        $domain = implode('.', $hostNames);
+
+        if (in_array($domain, ['unidadeditorial.es', 'marca.com', 'telva.com', 'elmundo.es', 'expansion.com', 'diariomedico.com'], true)) {
             $domain = 'unidadeditorial.es';
         }
 
-        return $this->getTenantModel()::whereDomain($domain)->first();
+        return Tenant::query()->whereDomain($domain)->first();
     }
 }

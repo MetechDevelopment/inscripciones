@@ -1,6 +1,6 @@
 Hola {{ $checkout->user->full_name }}
 
-Tu solicitud para asistir a FUTURE MAKERS ha sido registrada correctamente.
+Tu solicitud para asistir a {{ $acknowledgementEventNames ?? $checkout->campaign->name }} ha sido registrada correctamente.
 
 Gracias por registrarte. En breve nos pondremos en contacto para confirmar tu plaza.
 

@@ -4,16 +4,15 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class TokenController extends Controller
 {
     /**
      * Store a newly created resource in storage.
-     *
-     * @return \Illuminate\Http\Response
      */
-    public function store(Request $request, User $user)
+    public function store(Request $request, User $user): RedirectResponse
     {
         $this->authorize('manageTokens', $user);
 
@@ -25,24 +24,22 @@ class TokenController extends Controller
 
         session()->flash('token', $token);
 
-        return redirect()->route('users.show', ['user' => $user]);
+        return to_route('users.show', ['user' => $user]);
     }
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @return \Illuminate\Http\Response
      */
-    public function destroy(User $user, int $id)
+    public function destroy(User $user, int $id): RedirectResponse
     {
         $this->authorize('manageTokens', $user);
 
         $token = $user->tokens()
-            ->where('id', $id)
-            ->first();
+            ->whereKey($id)
+            ->firstOrFail();
 
         $token->delete();
 
-        return redirect()->route('users.show', $user);
+        return to_route('users.show', $user);
     }
 }

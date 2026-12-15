@@ -16,7 +16,7 @@
             <strong>{{ $checkout->user->full_name }}</strong>
           </mj-text>
           <mj-text line-height="22px" font-size="14px" color="#000000">Agradecemos su interés en el encuentro:</mj-text>
-          <mj-text line-height="30px" font-size="22px" align="center" font-weight="bold" color="#000000">{{ $checkout->campaign->name }}</mj-text>
+          <mj-text line-height="30px" font-size="22px" align="center" font-weight="bold" color="#000000">{{ $acknowledgementEventNames ?? $checkout->campaign->name }}</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#000000">Gracias por registrarse. En breve nos pondremos en contacto con usted para confirmar su plaza y ofrecerle más detalles.</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#000000">Atentamente,</mj-text>
           <mj-text line-height="22px" font-size="14px" color="#000000">Expansión</mj-text>

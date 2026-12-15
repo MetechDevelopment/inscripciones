@@ -2,11 +2,14 @@
 
 namespace Tests;
 
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Foundation\Application as ApplicationContract;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -17,32 +20,32 @@ trait CreatesApplication
 {
     /**
      * Creates the application.
-     *
-     * @return \Illuminate\Foundation\Application
      */
-    public function createApplication()
+    public function createApplication(): Application
     {
         $app = require __DIR__.'/../bootstrap/app.php';
 
-        if ($app->configurationIsCached()) {
-            throw new RuntimeException('Tests require uncached configuration.');
-        }
+        throw_if($app->configurationIsCached(), RuntimeException::class, 'Tests require uncached configuration.');
 
         $app->instance(LoadEnvironmentVariables::class, new class extends LoadEnvironmentVariables
         {
-            public function bootstrap(Application $app): void
+            public function bootstrap(ApplicationContract $app): void
             {
                 // PHPUnit provides the test environment; do not read any environment files.
             }
         });
 
-        $app->afterBootstrapping(LoadConfiguration::class, function ($app): void {
-            if (! $app->environment('testing')) {
-                throw new RuntimeException('Tests require the testing environment.');
-            }
+        $app->afterBootstrapping(LoadConfiguration::class, function (Application $app): void {
+            throw_unless($app->environment('testing'), RuntimeException::class, 'Tests require the testing environment.');
 
-            $app['config']->set('database.default', 'tenant');
-            $app['config']->set('database.connections', [
+            $app->make(Repository::class)->set('database.default', 'tenant');
+            $app->make(Repository::class)->set('database.connections', [
+                'landlord' => [
+                    'driver' => 'sqlite',
+                    'database' => ':memory:',
+                    'prefix' => '',
+                    'foreign_key_constraints' => true,
+                ],
                 'tenant' => [
                     'driver' => 'sqlite',
                     'database' => ':memory:',
@@ -60,6 +63,12 @@ trait CreatesApplication
             throw new RuntimeException(Artisan::output());
         }
 
+        $exitCode = Artisan::call('migrate', ['--database' => 'landlord', '--path' => 'database/migrations/landlord']);
+
+        if ($exitCode !== 0) {
+            throw new RuntimeException(Artisan::output());
+        }
+
         $this->normalizeTestSchema();
         $this->seedTestPartner();
 
@@ -70,6 +79,9 @@ trait CreatesApplication
         $tenant->setAttribute('database', ':memory:');
 
         $app->instance('currentTenant', $tenant);
+
+        RefreshDatabaseState::$inMemoryConnections = [];
+        RefreshDatabaseState::$migrated = true;
 
         return $app;
     }

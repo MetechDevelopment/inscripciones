@@ -4,21 +4,22 @@ namespace App\Mail;
 
 use App\Models\Checkout;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\URL;
 
 class CheckoutCancelled extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
+    /**
+     * @var Checkout
+     */
     public $checkout;
 
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(Checkout $checkout)
     {
@@ -34,9 +35,9 @@ class CheckoutCancelled extends Mailable
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
-        $rootUrl = "$protocol://{$this->checkout->campaign->partner->url}$local";
-        URL::forceRootUrl($rootUrl);
-        config(['app.url' => $rootUrl . '/']);
+        $rootUrl = sprintf('%s://%s%s', $protocol, $this->checkout->campaign->partner->url, $local);
+        URL::useOrigin($rootUrl);
+        config(['app.url' => $rootUrl.'/']);
 
         $folder = $this->checkout->campaign->folder;
         $fromAddress = $this->checkout->campaign->from_address;
@@ -45,13 +46,13 @@ class CheckoutCancelled extends Mailable
         if ($this->checkout->status === 'paid') {
             return $this->subject('Cancelación de asistencia')
                 ->from($fromAddress, $fromName)
-                ->view('emails.' . $folder . '.checkouts.cancelled_paid')
-                ->text('emails.' . $folder . '.checkouts.cancelled_paid_plain');
-        } else {
-            return $this->subject('Cancelación de asistencia')
-                ->from($fromAddress, $fromName)
-                ->view('emails.' . $folder . '.checkouts.cancelled')
-                ->text('emails.' . $folder . '.checkouts.cancelled_plain');
+                ->view('emails.'.$folder.'.checkouts.cancelled_paid')
+                ->text('emails.'.$folder.'.checkouts.cancelled_paid_plain');
         }
+
+        return $this->subject('Cancelación de asistencia')
+            ->from($fromAddress, $fromName)
+            ->view('emails.'.$folder.'.checkouts.cancelled')
+            ->text('emails.'.$folder.'.checkouts.cancelled_plain');
     }
 }

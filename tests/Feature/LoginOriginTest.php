@@ -51,7 +51,7 @@ class LoginOriginTest extends TestCase
             'User-Agent' => $userAgent,
             'Referer' => $referer,
             'Origin' => 'https://trackit.expomark.es',
-        ])->assertForbidden()->assertContent('"KO"');
+        ])->assertForbidden()->assertExactJson(['message' => 'No tienes permiso para realizar esta operación.']);
 
         $this->assertTrue($user->tokens()->whereKey($token->accessToken->id)->exists());
         $this->assertSame(1, $user->tokens()->count());

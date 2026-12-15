@@ -10,14 +10,18 @@ use App\Models\User;
 use App\Notifications\CheckoutCreated;
 use App\Notifications\RegistrationAsigned as RegistrationAsignedNotification;
 use App\Notifications\RegistrationDenied;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class RegistrationController extends Controller
 {
-    public function index()
+    public function index(): Factory|View
     {
         $registrations = Registration::with('product')
             ->latest()
@@ -28,11 +32,11 @@ class RegistrationController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): Factory|View
     {
-        $products = Product::active()->get();
+        $products = Product::query()->active()->get();
 
-        $users = User::where('role', 'customer')->get();
+        $users = User::query()->where('role', 'customer')->get();
 
         return view('registrations.create', [
             'products' => $products,
@@ -57,25 +61,25 @@ class RegistrationController extends Controller
             ],
         ]);
 
-        $registration = Registration::create($request->except('_token'));
+        $registration = Registration::query()->create($request->except('_token'));
 
-        return redirect()->route('registrations.show', [
+        return to_route('registrations.show', [
             'registration' => $registration,
         ]);
     }
 
-    public function show(Registration $registration)
+    public function show(Registration $registration): Factory|View
     {
         return view('registrations.show', [
             'registration' => $registration,
         ]);
     }
 
-    public function edit(Registration $registration)
+    public function edit(Registration $registration): Factory|View
     {
-        $products = Product::active()->get();
+        $products = Product::query()->active()->get();
 
-        $users = User::where('role', 'customer')->get();
+        $users = User::query()->where('role', 'customer')->get();
 
         return view('registrations.edit', [
             'registration' => $registration,
@@ -103,12 +107,12 @@ class RegistrationController extends Controller
 
         $registration->update($request->except('_token'));
 
-        return redirect()->route('registrations.show', [
+        return to_route('registrations.show', [
             'registration' => $registration,
         ]);
     }
 
-    public function reassign(Request $request, Registration $registration)
+    public function reassign(Request $request, Registration $registration): RedirectResponse
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -118,10 +122,10 @@ class RegistrationController extends Controller
             'position' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::query()->where('email', $request->email)->first();
 
         if (! $user) {
-            $user = User::create([
+            $user = User::query()->create([
                 'name' => $request->name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
@@ -137,10 +141,10 @@ class RegistrationController extends Controller
 
         $registration->user->notify(new RegistrationAsignedNotification($registration));
 
-        return redirect()->back();
+        return back();
     }
 
-    public function status(Request $request, Registration $registration)
+    public function status(Request $request, Registration $registration): RedirectResponse
     {
         $request->validate([
             'action' => [
@@ -162,14 +166,14 @@ class RegistrationController extends Controller
             $registration->user->notify(new RegistrationDenied($registration));
         }
 
-        return redirect()->back();
+        return back();
     }
 
-    public function resend(Registration $registration)
+    public function resend(Registration $registration): RedirectResponse
     {
         $registration->checkout->resendLastEmail();
 
-        return redirect()->back();
+        return back();
     }
 
     public function destroy(Registration $registration)
@@ -182,13 +186,13 @@ class RegistrationController extends Controller
 
         $registration->delete();
 
-        return redirect()->route('registrations.index');
+        return to_route('registrations.index');
     }
 
     public function import(Request $request)
     {
         $request->validate([
-            'import' => 'required|mimes:csv,txt',
+            'import' => ['required', 'mimes:csv,txt'],
             'product_id' => [
                 'required',
                 'exists:products,id',
@@ -201,7 +205,7 @@ class RegistrationController extends Controller
 
         $delimiter = $this->detectDelimiter($path);
 
-        $data = array_map(function ($v) use ($delimiter) {
+        $data = array_map(function ($v) use ($delimiter): array {
             return str_getcsv($v, $delimiter);
         }, file($path));
 
@@ -211,14 +215,14 @@ class RegistrationController extends Controller
             $errors[] = 'El archivo debe contener las columnas: name, last_name, email y type';
         }
 
-        if (empty($errors)) {
+        if ($errors === []) {
             foreach ($data as $index => $import) {
                 foreach ($import as $key => $value) {
                     $import[$headers[$key]] = $value;
                     unset($import[$key]);
                 }
 
-                $user = User::firstOrCreate([
+                $user = User::query()->firstOrCreate([
                     'email' => $import['email'],
                 ], [
                     'name' => $import['name'],
@@ -232,11 +236,11 @@ class RegistrationController extends Controller
                 unset($filteredData['name'], $filteredData['last_name'], $filteredData['email'], $filteredData['type'], $filteredData['company'], $filteredData['position']);
 
                 if ($user) {
-                    $product = Product::findOrFail($request->product_id);
+                    $product = Product::query()->findOrFail($request->product_id);
                     $amount = $product->price;
 
-                    $checkout = Checkout::where('user_id', $user->id)
-                        ->whereHas('products', function (Builder $query) use ($product) {
+                    $checkout = Checkout::query()->where('user_id', $user->id)
+                        ->whereHas('products', function (Builder $query) use ($product): void {
                             $query->where('products.id', $product->id);
                         })->first();
 
@@ -244,10 +248,10 @@ class RegistrationController extends Controller
                         $registrationsCount = 0;
 
                         if (! $checkout) {
-                            $checkout = Checkout::create([
+                            $checkout = Checkout::query()->create([
                                 'user_id' => $user->id,
                                 'amount' => $amount,
-                                'token' => uniqid(),
+                                'token' => Str::random(64),
                             ]);
                         } else {
                             $registrationsCount = $checkout->registrations()->count();
@@ -274,36 +278,36 @@ class RegistrationController extends Controller
                                 $checkout->apply($firstAction);
                                 $checkout->save();
                             } else {
-                                CheckoutCreatedEvent::dispatch($checkout);
+                                event(new CheckoutCreatedEvent($checkout));
 
                                 $checkout->user->notify(new CheckoutCreated($checkout));
                             }
                         } else {
-                            $errors[$index] = implode(array: $import, separator: ' ').': Registro duplicado';
+                            $errors[$index] = implode(separator: ' ', array: $import).': Registro duplicado';
                         }
                     } else {
-                        $errors[$index] = implode(array: $import, separator: ' ').': Registro duplicado';
+                        $errors[$index] = implode(separator: ' ', array: $import).': Registro duplicado';
                     }
                 } else {
-                    $errors[$index] = implode(array: $import, separator: ' ').': Datos no válidos';
+                    $errors[$index] = implode(separator: ' ', array: $import).': Datos no válidos';
                 }
             }
         }
 
-        if (! empty($errors)) {
+        if ($errors !== []) {
             $errorMessage = '';
 
             foreach ($errors as $error) {
-                $errorMessage .= "$error<br>";
+                $errorMessage .= $error.'<br>';
             }
 
-            return redirect()->back()->with('danger', '<strong>Errores en la importación</strong>:<br />'.$errorMessage);
-        } else {
-            return redirect()->back()->with('success', '<strong>Registros añadidos correctamente</strong>');
+            return back()->with('danger', '<strong>Errores en la importación</strong>:<br />'.$errorMessage);
         }
+
+        return back()->with('success', '<strong>Registros añadidos correctamente</strong>');
     }
 
-    private function detectDelimiter($csvFile)
+    private function detectDelimiter($csvFile): string
     {
         $delimiters = [';' => 0, ',' => 0, "\t" => 0, '|' => 0];
 
@@ -314,6 +318,6 @@ class RegistrationController extends Controller
             $count = count(str_getcsv($firstLine, $delimiter));
         }
 
-        return array_search(max($delimiters), $delimiters);
+        return array_search(max($delimiters), $delimiters, true);
     }
 }

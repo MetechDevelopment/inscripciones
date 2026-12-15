@@ -1,27 +1,20 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid">
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            <div class="space-y-2">
+                <flux:heading size="xl" level="1">Campañas</flux:heading>
+                <flux:text>Gestiona tus campañas y utiliza una existente como punto de partida.</flux:text>
+            </div>
 
-
-    <div class="card bg-white">
-        <div class="card-body">
-            <h4 class="card-title">Campañas
-
-                @if(Auth::user()->role === 'superadmin')
-                    <a class="btn btn-white text-primary border border-primary pull-right d-block mb-1"
-                       data-toggle="tooltip"
-                       data-placement="bottom"
-                       title="Crear nueva"
-                       href="{{ route('campaigns.create') }}">
-                       Nuevo <i class="ion ion-plus"></i>
-                    </a>
-                @endif
-            </h4>
-            <div class="clearfix"></div>
-            <x-campaigns.table :campaigns="$campaigns" />
+            @if (Auth::user()->role === 'superadmin')
+                <flux:button variant="primary" href="{{ route('campaigns.create') }}" icon="plus">Crear campaña</flux:button>
+            @endif
         </div>
-    </div>
 
-</div>
+        <flux:card class="min-w-0">
+            <livewire:campaigns.table />
+        </flux:card>
+    </section>
 @endsection

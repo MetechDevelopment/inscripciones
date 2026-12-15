@@ -1,68 +1,33 @@
 @extends('layouts.public')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Login') }}</div>
+    <x-auth-shell :step="1" heading="Bienvenido de nuevo"
+        description="Introduce tus credenciales. Después te enviaremos un código por email para verificar tu acceso." icon="key">
+        <form method="POST" action="{{ route('login') }}" class="space-y-5">
+            @csrf
 
-                <div class="card-body">
-                    <form method="POST" action="{{ route('login') }}">
-                        @csrf
+            <flux:field>
+                <flux:label for="email">{{ __('E-Mail Address') }}</flux:label>
+                <flux:input id="email" type="email" name="email" icon="envelope" value="{{ old('email') }}" placeholder="nombre@empresa.com"
+                    required autocomplete="email" autofocus />
+                <flux:error name="email" />
+            </flux:field>
 
-                        <div class="form-group row">
-                            <label for="email" class="col-md-4 col-form-label text-md-right">{{ __('E-Mail Address') }}</label>
+            <flux:field>
+                <flux:label for="password">{{ __('Password') }}</flux:label>
+                <flux:input id="password" type="password" name="password" icon="lock-closed" placeholder="Tu contraseña" required
+                    autocomplete="current-password" viewable />
+                <flux:error name="password" />
+            </flux:field>
 
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
+            <flux:button type="submit" variant="primary" icon:trailing="arrow-right" class="w-full">Continuar</flux:button>
+        </form>
 
-                                @error('email')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                                @enderror
-                            </div>
-                        </div>
+        <flux:separator class="my-6" />
 
-                        <div class="form-group row">
-                            <label for="password" class="col-md-4 col-form-label text-md-right">{{ __('Password') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
-
-                                @error('password')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <div class="col-md-6 offset-md-4">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-
-                                    <label class="form-check-label" for="remember">
-                                        {{ __('Remember Me') }}
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group row mb-0">
-                            <div class="col-md-8 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Login') }}
-                                </button>
-
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
+        <div class="flex items-start gap-3">
+            <flux:icon.envelope class="mt-0.5 size-4 shrink-0 text-zinc-400" />
+            <flux:text size="sm">Ten a mano tu correo: lo necesitarás en el siguiente paso.</flux:text>
         </div>
-    </div>
-</div>
+    </x-auth-shell>
 @endsection

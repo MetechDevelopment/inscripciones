@@ -1,22 +1,19 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid">
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            <div class="space-y-2">
 
-    <div class="card bg-white">
-        <div class="card-body">
-            <h4 class="card-title">Cabeceras
-                  <a class="btn btn-white text-primary border border-primary pull-right d-block mb-1
-                     data-toggle="tooltip"
-                     data-placement="bottom"
-                     title="Crear nueva"
-                     href="{{ route('partners.create') }}">
-                      Nuevo <i class="ion ion-plus"></i>
-                  </a>
-            </h4>
-             <div class="clearfix"></div>
-            <x-partners.table :partners="$partners" />
+                <flux:heading size="xl" level="1">Cabeceras</flux:heading>
+
+            </div>
+
+            <flux:button variant="primary" href="{{ route('partners.create') }}" icon="plus">Crear cabecera</flux:button>
         </div>
-    </div>
-</div>
+
+        <flux:card>
+            <x-partners.table :partners="$partners" />
+        </flux:card>
+    </section>
 @endsection

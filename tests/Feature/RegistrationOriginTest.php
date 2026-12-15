@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Events\CheckoutCreated;
+use App\Models\Campaign;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -15,11 +16,18 @@ use Tests\TestCase;
 
 class RegistrationOriginTest extends TestCase
 {
+    private Campaign $campaign;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->removeLegacyCheckoutProductColumn();
+
+        $this->campaign = $this->createCampaign();
+        $token = $this->campaign->plainTextRegistrationToken;
+        $this->assertNotNull($token);
+        $this->withToken($token);
 
         Notification::fake();
         Event::fake([CheckoutCreated::class]);
@@ -30,12 +38,12 @@ class RegistrationOriginTest extends TestCase
     {
         $product = $this->product($productUrl);
 
-        $this->postJson('/api/v1/registration', $this->payload([$product->id]), [
+        $this->postJson('/api/v1/registration', $this->payload([$product->public_id]), [
             'User-Agent' => 'Registration browser',
             'Referer' => $referer,
         ])->assertOk()->assertContent('');
 
-        $user = User::where('email', 'origin@example.test')->firstOrFail();
+        $user = User::query()->where('email', 'origin@example.test')->firstOrFail();
         $this->assertSame(1, $user->registrations()->count());
         $this->assertSame($product->id, $user->registrations()->sole()->product_id);
         Notification::assertSentTo($user, \App\Notifications\CheckoutCreated::class);
@@ -59,13 +67,13 @@ class RegistrationOriginTest extends TestCase
     ): void {
         $product = $this->product();
 
-        $this->postJson('/api/v1/registration', $this->payload([$product->id]) + [
+        $this->postJson('/api/v1/registration', $this->payload([$product->public_id]) + [
             'referer' => $product->url,
         ], [
             'User-Agent' => $userAgent,
             'Referer' => $referer,
             'Origin' => $product->url,
-        ])->assertForbidden()->assertContent('"KO"');
+        ])->assertForbidden()->assertExactJson(['message' => 'No tienes permiso para realizar esta operación.']);
 
         $this->assertNoRegistration();
     }
@@ -106,10 +114,10 @@ class RegistrationOriginTest extends TestCase
     {
         $product = $this->product($url);
 
-        $this->postJson('/api/v1/registration', $this->payload([$product->id]), [
+        $this->postJson('/api/v1/registration', $this->payload([$product->public_id]), [
             'User-Agent' => 'Registration browser',
             'Referer' => 'https://events.example.test/form',
-        ])->assertForbidden()->assertContent('"KO"');
+        ])->assertForbidden()->assertExactJson(['message' => 'No tienes permiso para realizar esta operación.']);
 
         $this->assertNoRegistration();
     }
@@ -133,10 +141,10 @@ class RegistrationOriginTest extends TestCase
         $user = User::factory()->create(['email' => 'origin@example.test', 'role' => 'customer']);
         $original = $user->fresh()->getAttributes();
 
-        $this->postJson('/api/v1/registration', $this->payload([$first->id, $second->id]), [
+        $this->postJson('/api/v1/registration', $this->payload([$first->public_id, $second->public_id]), [
             'User-Agent' => 'Registration browser',
             'Referer' => 'https://events.example.test/form',
-        ])->assertForbidden()->assertContent('"KO"');
+        ])->assertForbidden()->assertExactJson(['message' => 'No tienes permiso para realizar esta operación.']);
 
         $this->assertSame($original, $user->fresh()->getAttributes());
         $this->assertDatabaseCount('registrations', 0);
@@ -148,12 +156,12 @@ class RegistrationOriginTest extends TestCase
     public function test_a_url_from_another_product_is_not_an_allowed_fallback(): void
     {
         $first = $this->product();
-        $this->product('https://another.example.test');
+        $this->product('https://another.example.test', $this->createCampaign());
 
-        $this->postJson('/api/v1/registration', $this->payload([$first->id]), [
+        $this->postJson('/api/v1/registration', $this->payload([$first->public_id]), [
             'User-Agent' => 'Registration browser',
             'Referer' => 'https://another.example.test/form',
-        ])->assertForbidden()->assertContent('"KO"');
+        ])->assertForbidden()->assertExactJson(['message' => 'No tienes permiso para realizar esta operación.']);
 
         $this->assertNoRegistration();
     }
@@ -163,7 +171,7 @@ class RegistrationOriginTest extends TestCase
         $first = $this->product();
         $second = $this->product('https://events.example.test/edition/');
 
-        $this->postJson('/api/v1/registration', $this->payload([$first->id, $second->id]), [
+        $this->postJson('/api/v1/registration', $this->payload([$first->public_id, $second->public_id]), [
             'User-Agent' => 'Registration browser',
             'Referer' => 'https://events.example.test/form',
         ])->assertOk()->assertContent('');
@@ -174,15 +182,16 @@ class RegistrationOriginTest extends TestCase
 
     public function test_public_product_details_and_filtered_counts_are_removed_even_with_a_token(): void
     {
+        $this->withoutToken();
         $product = $this->product();
 
         foreach (['', '?filter[user_id]=1', '?filter[metadata]=user_id,1'] as $query) {
-            $this->getJson('/api/v1/products/'.$product->id.$query)
+            $this->getJson('/api/v1/products/'.$product->public_id.$query)
                 ->assertNotFound()->assertJsonMissingPath('product')->assertJsonMissingPath('registrations');
         }
 
         Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
-        $this->getJson('/api/v1/products/'.$product->id)->assertNotFound();
+        $this->getJson('/api/v1/products/'.$product->public_id)->assertNotFound();
         $this->getJson('/api/v1/products')->assertOk();
     }
 
@@ -205,9 +214,9 @@ class RegistrationOriginTest extends TestCase
         ];
     }
 
-    private function product(?string $url = 'https://events.example.test'): Product
+    private function createCampaign(): Campaign
     {
-        $campaignId = DB::table('campaigns')->insertGetId([
+        return Campaign::query()->create([
             'name' => 'Origin test event',
             'folder' => 'luxury',
             'partner_id' => DB::table('partners')->where('slug', 'expansion')->value('id'),
@@ -218,12 +227,13 @@ class RegistrationOriginTest extends TestCase
             'short_name' => 'Test',
             'conditions' => 'Test conditions',
             'legal' => 'Test legal',
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
+    }
 
-        return Product::create([
-            'campaign_id' => $campaignId,
+    private function product(?string $url = 'https://events.example.test', ?Campaign $campaign = null): Product
+    {
+        return Product::query()->create([
+            'campaign_id' => ($campaign ?? $this->campaign)->id,
             'product_id' => (string) Str::uuid(),
             'url' => $url,
             'name' => 'Origin test product',

@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('campaigns', function (Blueprint $table) {
+        Schema::table('campaigns', function (Blueprint $table): void {
             $table->integer('paid_code_counter')->nullable()->default(null);
         });
 
-        Schema::table('registrations', function (Blueprint $table) {
+        Schema::table('registrations', function (Blueprint $table): void {
             $table->string('paid_code')->nullable()->unique();
         });
     }
@@ -25,12 +25,12 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('registrations', function (Blueprint $table) {
+        Schema::table('registrations', function (Blueprint $table): void {
             $table->dropUnique(['paid_code']);
             $table->dropColumn('paid_code');
         });
 
-        Schema::table('campaigns', function (Blueprint $table) {
+        Schema::table('campaigns', function (Blueprint $table): void {
             $table->dropColumn('paid_code_counter');
         });
     }
