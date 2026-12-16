@@ -84,6 +84,32 @@ class LivewireRegistrationTableTest extends TestCase
 
     }
 
+    public function test_registration_details_show_each_metadata_entry_on_its_own_line(): void
+    {
+        $product = $this->createProduct();
+        $registration = $this->createRegistration($product, 'new');
+        $registration->update(['metadata' => [
+            'Preferencia' => 'Menú vegetariano',
+            'Cantidad' => 0,
+            'Confirmado' => false,
+            'Pendiente' => null,
+            'Opciones' => ['Taller', 'Café'],
+            'Perfil' => ['idioma' => 'es'],
+            '<script>clave</script>' => '<script>alert(1)</script>',
+        ]]);
+
+        Livewire::test(RegistrationTable::class, ['product' => $product])
+            ->assertSeeHtml('Preferencia: Menú vegetariano</p>')
+            ->assertSeeHtml('Cantidad: 0</p>')
+            ->assertSeeHtml('Confirmado: false</p>')
+            ->assertSeeHtml('Pendiente: null</p>')
+            ->assertSeeHtml('Opciones: [&quot;Taller&quot;,&quot;Café&quot;]</p>')
+            ->assertSeeHtml('Perfil: {&quot;idioma&quot;:&quot;es&quot;}</p>')
+            ->assertSee('<script>clave</script>: <script>alert(1)</script>')
+            ->assertDontSeeHtml('<script>alert(1)</script>')
+            ->assertDontSeeHtml('<script>clave</script>');
+    }
+
     #[DataProvider('bulkActions')]
     public function test_mixed_state_selection_blocks_every_bulk_action(string $action, float $amount): void
     {

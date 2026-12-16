@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- Show all registration metadata in the product registration table’s Details column, with one escaped key/value pair per line.
+
 ### Added
 - Show read-only, copyable public ULIDs in collapsed backoffice detail and edit sections, without adding table columns.
 - Protect API registration with a 15-request-per-minute IP limit and a 15-minute temporary block; limit mail originating from the API to 20 attempts per minute and 100 per hour across tenants, preserving its origin through queued jobs and logging budget warnings and blocks without automatic resends. Administrative imports and other non-API mail do not consume this budget.

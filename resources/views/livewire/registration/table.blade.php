@@ -222,6 +222,10 @@
                                 <flux:text size="sm">Promo: {{ $registration->promo }}</flux:text>
                             @endif
 
+                            @foreach ($registration->metadata ?? [] as $key => $value)
+                                <flux:text size="sm">{{ $key }}: {{ is_string($value) ? $value : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</flux:text>
+                            @endforeach
+
                             @if (!empty($registration->metadata['entourage']))
                                 <flux:text size="sm">{{ count($registration->metadata['entourage']) }} acompañantes</flux:text>
                             @endif
