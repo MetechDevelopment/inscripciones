@@ -25,7 +25,6 @@ class RegistrationController extends Controller
                 ->lockForUpdate()->first();
             abort_unless($campaign !== null, 401);
 
-            /** @var non-empty-array<array-key, string> $publicIds */
             $publicIds = array_map('strtolower', $request->validated('products'));
             $products = Product::query()->whereIn('public_id', $publicIds)->orderBy('id')->lockForUpdate()->get()->keyBy('public_id');
             $productIds = [];
@@ -76,7 +75,7 @@ class RegistrationController extends Controller
             $checkout = Checkout::query()->create([
                 'user_id' => $user->id,
                 'method' => '',
-                'amount' => $request->promo ? 0.00 : $amount,
+                'amount' => $amount,
                 'token' => Str::random(64),
             ]);
 
@@ -93,7 +92,7 @@ class RegistrationController extends Controller
                     'metadata' => $request->metadata ?? [],
                 ]);
 
-                if (! $firstAction) {
+                if (in_array($firstAction, [null, '', '0'], true)) {
                     $firstAction = $product->first_action;
                 }
             }
@@ -106,14 +105,14 @@ class RegistrationController extends Controller
 
             $checkout = $checkout->fresh();
 
-            if ($firstAction) {
+            if (! in_array($firstAction, [null, '', '0'], true)) {
                 $checkout->apply($firstAction);
                 $checkout->save();
 
                 foreach ($productIds as $productId) {
                     $registration = $checkout->registrations()->where('product_id', $productId)->first();
 
-                    if (! $registration->product->first_action) {
+                    if (in_array($registration->product->first_action, [null, '', '0'], true)) {
                         $registration->status = 'new';
                         $registration->save();
                     }
@@ -159,7 +158,7 @@ class RegistrationController extends Controller
 
         $user->fill($profile);
 
-        if (! empty($request->data)) {
+        if ($request->data !== null && $request->data !== []) {
             $currentData = is_array($user->data) ? $user->data : [];
             $user->data = array_values(array_unique(array_merge($currentData, $request->data), SORT_REGULAR));
         }

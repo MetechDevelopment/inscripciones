@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
-use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Date;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
@@ -22,21 +24,27 @@ use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 ])]
 class Discount extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
+
     use UsesTenantConnection;
 
     /**
      * Get the parent discountable model (campaign or product).
+     *
+     * @return MorphTo<Model, $this>
      */
-    public function discountable()
+    public function discountable(): MorphTo
     {
         return $this->morphTo();
     }
 
     /**
      * Get the deals for the discount.
+     *
+     * @return HasMany<Deal, $this>
      */
-    public function deals()
+    public function deals(): HasMany
     {
         return $this->hasMany(Deal::class);
     }
@@ -55,8 +63,8 @@ class Discount extends Model
         }
 
         if ($this->discountable_type === Product::class) {
-            $productIds = $checkout->products->pluck('id')->toArray();
-            if (! in_array($this->discountable_id, $productIds)) {
+            $productIds = $checkout->products->map(static fn (Product $product): string => (string) $product->id)->all();
+            if (! in_array((string) $this->discountable_id, $productIds, true)) {
                 return false;
             }
 
@@ -67,8 +75,8 @@ class Discount extends Model
         }
 
         $dueAt = $this->due_at;
-        if ($dueAt) {
-            $dueAt = $dueAt instanceof CarbonInterface ? $dueAt : Date::parse((string) $dueAt);
+        if (is_string($dueAt)) {
+            $dueAt = Date::parse($dueAt);
         }
 
         if ($dueAt?->isPast()) {
@@ -81,10 +89,11 @@ class Discount extends Model
         }
 
         // Si ya se ha aplicado el descuento
-        return ! $this->deals()->where('deals.checkout_id', $checkout->id)->count();
+        return $this->deals()->where('deals.checkout_id', $checkout->id)->doesntExist();
     }
 
-    public function amount(Checkout $checkout)
+    /** @return int|float|numeric-string */
+    public function amount(Checkout $checkout): int|float|string
     {
         $amount = 0;
 
@@ -112,7 +121,8 @@ class Discount extends Model
     {
         $discountAmount = $this->amount($checkout);
 
-        if ($this->quantity === 100 && $this->type = 'percentage') {
+        if ($this->quantity === 100) {
+            $this->type = 'percentage';
             $checkout->apply('pay');
 
             $checkout->amount = 0;

@@ -6,39 +6,33 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class PasswordConfirmationTest extends TestCase
-{
-    use RefreshDatabase;
+pest()->extend(TestCase::class)->use(RefreshDatabase::class);
 
-    public function test_confirm_password_screen_can_be_rendered(): void
-    {
-        $user = User::factory()->create(['role' => 'admin']);
+test('confirm password screen can be rendered', function (): void {
+    $user = User::factory()->create(['role' => 'admin']);
 
-        $response = $this->actingAsWebUser($user)->get('/password/confirm');
+    $response = $this->actingAsWebUser($user)->get('/password/confirm');
 
-        $response->assertOk();
-    }
+    $response->assertOk();
+});
 
-    public function test_password_can_be_confirmed(): void
-    {
-        $user = User::factory()->create(['role' => 'admin']);
+test('password can be confirmed', function (): void {
+    $user = User::factory()->create(['role' => 'admin']);
 
-        $response = $this->actingAsWebUser($user)->post('/password/confirm', [
-            'password' => 'password',
-        ]);
+    $response = $this->actingAsWebUser($user)->post('/password/confirm', [
+        'password' => 'password',
+    ]);
 
-        $response->assertRedirect();
-        $response->assertSessionHasNoErrors();
-    }
+    $response->assertRedirect();
+    $response->assertSessionHasNoErrors();
+});
 
-    public function test_password_is_not_confirmed_with_invalid_password(): void
-    {
-        $user = User::factory()->create(['role' => 'admin']);
+test('password is not confirmed with invalid password', function (): void {
+    $user = User::factory()->create(['role' => 'admin']);
 
-        $response = $this->actingAsWebUser($user)->post('/password/confirm', [
-            'password' => 'wrong-password',
-        ]);
+    $response = $this->actingAsWebUser($user)->post('/password/confirm', [
+        'password' => 'wrong-password',
+    ]);
 
-        $response->assertSessionHasErrors();
-    }
-}
+    $response->assertSessionHasErrors();
+});

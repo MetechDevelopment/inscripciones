@@ -7,6 +7,7 @@ use Exception;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,7 +17,7 @@ use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 /**
  * @property string $public_id
  * @property-read Campaign $campaign
- * @property-read Checkout $checkout
+ * @property-read Checkout|null $checkout
  * @property-read Product $product
  * @property-read User $user
  */
@@ -41,7 +42,9 @@ use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 ])]
 class Registration extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
+
     use HasPublicId;
     use UsesTenantConnection;
 
@@ -57,10 +60,12 @@ class Registration extends Model
 
     /**
      * Get the campaing tha owns the registration.
+     *
+     * @return Attribute<Campaign, never>
      */
     protected function campaign(): Attribute
     {
-        return Attribute::make(get: function () {
+        return Attribute::get(function () {
             return Campaign::query()->findOrFail($this->product->campaign_id);
         });
     }

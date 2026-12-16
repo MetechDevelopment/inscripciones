@@ -6,7 +6,6 @@ use App\Mail\RegistrationPaid as RegistrationPaidMailable;
 use App\Models\Registration;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
@@ -16,10 +15,7 @@ class RegistrationAsigned extends Notification implements ShouldQueue, TenantAwa
 
     public int $tries = 1;
 
-    /**
-     * @var Registration
-     */
-    public $registration;
+    public Registration $registration;
 
     /**
      * Create a new notification instance.
@@ -32,20 +28,17 @@ class RegistrationAsigned extends Notification implements ShouldQueue, TenantAwa
     /**
      * Get the notification's delivery channels.
      *
-     * @param  mixed  $notifiable
+     * @return list<'mail'>
      */
-    public function via($notifiable): array
+    public function via(object $notifiable): array
     {
         return ['mail'];
     }
 
     /**
      * Get the mail representation of the notification.
-     *
-     * @param  mixed  $notifiable
-     * @return MailMessage
      */
-    public function toMail($notifiable)
+    public function toMail(object $notifiable): RegistrationPaidMailable
     {
         return (new RegistrationPaidMailable($this->registration))
             ->mailer($this->registration->campaign->mailer)
@@ -55,9 +48,9 @@ class RegistrationAsigned extends Notification implements ShouldQueue, TenantAwa
     /**
      * Get the array representation of the notification.
      *
-     * @param  mixed  $notifiable
+     * @return array{}
      */
-    public function toArray($notifiable): array
+    public function toArray(object $notifiable): array
     {
         return [
             //

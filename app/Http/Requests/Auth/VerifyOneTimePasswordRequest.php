@@ -8,6 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class VerifyOneTimePasswordRequest extends FormRequest
 {
+    /** @return array<string, list<string>> */
     public function rules(): array
     {
         return ['code' => ['required', 'string', 'regex:/^[0-9]{6}$/']];

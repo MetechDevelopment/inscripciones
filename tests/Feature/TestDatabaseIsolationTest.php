@@ -7,44 +7,40 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
-class TestDatabaseIsolationTest extends TestCase
-{
-    use RefreshDatabase;
+pest()->extend(TestCase::class)->use(RefreshDatabase::class);
 
-    public function test_each_application_gets_its_own_migrated_and_seeded_database(): void
-    {
-        $database = DB::connection();
-        $pdo = $database->getPdo();
+test('each application gets its own migrated and seeded database', function (): void {
+    $database = DB::connection();
+    $pdo = $database->getPdo();
 
-        $this->assertSame('tenant', $database->getName());
-        $this->assertSame(['landlord', 'tenant'], array_keys(config('database.connections')));
-        $landlord = DB::connection('landlord');
-        $this->assertSame('sqlite', $landlord->getDriverName());
-        $this->assertSame(':memory:', $landlord->getDatabaseName());
-        $this->assertNull($landlord->getConfig('url'));
-        $this->assertNotSame($pdo, $landlord->getPdo());
-        $this->assertTrue(Schema::connection('landlord')->hasTable('mail_safety_counters'));
-        $this->assertSame('sqlite', $database->getDriverName());
-        $this->assertSame(':memory:', $database->getDatabaseName());
-        $this->assertNull($database->getConfig('url'));
-        $this->assertSame(1, (int) $database->scalar('PRAGMA foreign_keys'));
-        $this->assertTrue(Schema::hasColumn('discounts', 'discountable_id'));
-        $this->assertTrue(Schema::hasColumn('addresses', 'street_number'));
-        $this->assertSame(1, (int) $database->scalar(
+    expect($database->getName())->toBe('tenant')
+        ->and(array_keys(config('database.connections')))->toBe(['landlord', 'tenant']);
+    $landlord = DB::connection('landlord');
+    expect($landlord->getDriverName())->toBe('sqlite')
+        ->and($landlord->getDatabaseName())->toBe(':memory:')
+        ->and($landlord->getConfig('url'))->toBeNull()
+        ->and($landlord->getPdo())->not->toBe($pdo)
+        ->and(Schema::connection('landlord')->hasTable('mail_safety_counters'))->toBeTrue()
+        ->and($database->getDriverName())->toBe('sqlite')
+        ->and($database->getDatabaseName())->toBe(':memory:')
+        ->and($database->getConfig('url'))->toBeNull()
+        ->and((int) $database->scalar('PRAGMA foreign_keys'))->toBe(1)
+        ->and(Schema::hasColumn('discounts', 'discountable_id'))->toBeTrue()
+        ->and(Schema::hasColumn('addresses', 'street_number'))->toBeTrue()
+        ->and((int) $database->scalar(
             'SELECT "notnull" FROM pragma_table_info(\'addresses\') WHERE name = ?',
             ['street_number'],
-        ));
-        $this->assertDatabaseHas('partners', ['slug' => 'expansion']);
-        $this->assertDatabaseHas('clients', ['slug' => 'test-client']);
+        ))->toBe(1);
+    $this->assertDatabaseHas('partners', ['slug' => 'expansion']);
+    $this->assertDatabaseHas('clients', ['slug' => 'test-client']);
 
-        $database->table('partners')->where('slug', 'expansion')->update(['name' => 'Changed']);
-        $this->assertDatabaseHas('partners', ['slug' => 'expansion', 'name' => 'Changed']);
+    $database->table('partners')->where('slug', 'expansion')->update(['name' => 'Changed']);
+    $this->assertDatabaseHas('partners', ['slug' => 'expansion', 'name' => 'Changed']);
 
-        $this->refreshApplication();
+    $this->refreshApplication();
 
-        $this->assertNotSame($pdo, DB::connection()->getPdo());
-        $this->assertTrue(Schema::hasTable('deals'));
-        $this->assertDatabaseHas('partners', ['slug' => 'expansion', 'name' => 'Test Partner']);
-        $this->assertDatabaseHas('clients', ['slug' => 'test-client']);
-    }
-}
+    expect(DB::connection()->getPdo())->not->toBe($pdo)
+        ->and(Schema::hasTable('deals'))->toBeTrue();
+    $this->assertDatabaseHas('partners', ['slug' => 'expansion', 'name' => 'Test Partner']);
+    $this->assertDatabaseHas('clients', ['slug' => 'test-client']);
+});

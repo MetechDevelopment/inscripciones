@@ -11,7 +11,7 @@ use Spatie\Multitenancy\Models\Tenant;
 
 class WebSession
 {
-    public const MARKER = 'auth.web_session';
+    public const string MARKER = 'auth.web_session';
 
     public function stamp(Request $request, User $user): void
     {
@@ -33,7 +33,8 @@ class WebSession
         $guard = Auth::guard('web');
 
         try {
-            if ($user = $guard->user()) {
+            $user = $guard->user();
+            if ($user !== null) {
                 $this->revoke($user);
             }
 

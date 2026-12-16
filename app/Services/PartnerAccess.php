@@ -14,7 +14,7 @@ use Spatie\Multitenancy\Models\Tenant;
  */
 class PartnerAccess
 {
-    public const SESSION_KEY = 'partner.slug';
+    public const string SESSION_KEY = 'partner.slug';
 
     public function __construct(private WebSession $webSession) {}
 

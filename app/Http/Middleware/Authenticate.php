@@ -11,6 +11,7 @@ use Laravel\Sanctum\TransientToken;
 
 class Authenticate extends Middleware
 {
+    /** @param array<array-key, mixed> $guards */
     protected function authenticate($request = null, array $guards = []): void
     {
         parent::authenticate($request, $guards);

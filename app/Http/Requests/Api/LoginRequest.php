@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class LoginRequest extends FormRequest
 {
-    private const ALLOWED_ORIGINS = [
+    private const array ALLOWED_ORIGINS = [
         'https://trackit.expomark.es:443',
         'https://trackit.metech.es:443',
         'https://trackit-2.pages.dev:443',
@@ -20,6 +20,7 @@ class LoginRequest extends FormRequest
             && in_array(RequestOrigin::fromUrl($this->header('Referer')), self::ALLOWED_ORIGINS, true);
     }
 
+    /** @return array<string, list<string>> */
     public function rules(): array
     {
         return [

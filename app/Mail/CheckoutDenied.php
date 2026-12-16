@@ -13,10 +13,7 @@ class CheckoutDenied extends Mailable
     use Queueable;
     use SerializesModels;
 
-    /**
-     * @var Checkout
-     */
-    public $checkout;
+    public Checkout $checkout;
 
     /**
      * Create a new message instance.
@@ -28,10 +25,8 @@ class CheckoutDenied extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): self
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
@@ -43,9 +38,12 @@ class CheckoutDenied extends Mailable
         $fromAddress = $this->checkout->campaign->from_address;
         $fromName = $this->checkout->campaign->from_name;
 
-        return $this->subject('Aforo completo')
-            ->from($fromAddress, $fromName)
-            ->view('emails.'.$folder.'.checkouts.denied')
-            ->text('emails.'.$folder.'.checkouts.denied_plain');
+        $this->subject('Aforo completo')
+            ->from($fromAddress, $fromName);
+
+        $this->view = 'emails.'.$folder.'.checkouts.denied';
+        $this->textView = 'emails.'.$folder.'.checkouts.denied_plain';
+
+        return $this;
     }
 }

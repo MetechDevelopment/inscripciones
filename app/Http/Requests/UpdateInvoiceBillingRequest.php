@@ -7,10 +7,13 @@ namespace App\Http\Requests;
 use App\Rules\Cif;
 use App\Rules\Nie;
 use App\Rules\Nif;
+use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Stringable;
 
 class UpdateInvoiceBillingRequest extends FormRequest
 {
+    /** @return array<string, list<string|Rule|Stringable>> */
     public function rules(): array
     {
         switch ($this->input('tax_type')) {

@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Checkout;
+use App\Models\Registration;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -13,12 +14,9 @@ class CheckoutPending extends Mailable
     use Queueable;
     use SerializesModels;
 
-    /**
-     * @var Checkout
-     */
-    public $checkout;
+    public Checkout $checkout;
 
-    public $registration;
+    public ?Registration $registration = null;
 
     /**
      * Create a new message instance.
@@ -30,10 +28,8 @@ class CheckoutPending extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): self
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
@@ -45,9 +41,12 @@ class CheckoutPending extends Mailable
         $fromAddress = $this->checkout->campaign->from_address;
         $fromName = $this->checkout->campaign->from_name;
 
-        return $this->subject('Pago por transferencia')
-            ->from($fromAddress, $fromName)
-            ->view('emails.'.$folder.'.checkouts.notpaid')
-            ->text('emails.'.$folder.'.checkouts.notpaid_plain');
+        $this->subject('Pago por transferencia')
+            ->from($fromAddress, $fromName);
+
+        $this->view = 'emails.'.$folder.'.checkouts.notpaid';
+        $this->textView = 'emails.'.$folder.'.checkouts.notpaid_plain';
+
+        return $this;
     }
 }

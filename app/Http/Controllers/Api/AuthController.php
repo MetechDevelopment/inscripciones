@@ -17,7 +17,7 @@ class AuthController extends Controller
     {
         $user = User::query()->where('email', $request->email)->first();
 
-        if (! $user || $user->role === 'customer' || ! $user->password || ! Hash::check($request->password, $user->password)) {
+        if ($user === null || $user->role === 'customer' || $user->password === null || $user->password === '' || $user->password === '0' || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);

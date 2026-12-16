@@ -7,6 +7,7 @@ namespace App\Http\Requests;
 use App\Models\Campaign;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Stringable;
 
 class SaveProductRequest extends FormRequest
 {
@@ -15,10 +16,11 @@ class SaveProductRequest extends FormRequest
         return in_array($this->user()?->role, ['admin', 'financial', 'superadmin'], true);
     }
 
+    /** @return array<string, list<string|\Illuminate\Contracts\Validation\Rule|Stringable>> */
     public function rules(): array
     {
         return [
-            'product_id' => [$this->route('product') ? 'exclude' : 'required', 'string', 'max:255'],
+            'product_id' => [$this->route('product') !== null ? 'exclude' : 'required', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
             'status' => ['sometimes', 'required', Rule::in(['active', 'inactive'])],
             'url' => ['required', 'url:http,https', 'active_url'],

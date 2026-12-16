@@ -6,19 +6,16 @@ namespace Tests\Feature;
 
 use Tests\TestCase;
 
-class ExampleTest extends TestCase
-{
-    public function test_debugbar_endpoint_is_unavailable_even_in_debug_mode(): void
-    {
-        config(['app.debug' => true]);
+pest()->extend(TestCase::class);
 
-        $this->get('/_debugbar/open')->assertNotFound();
-    }
+test('debugbar endpoint is unavailable even in debug mode', function (): void {
+    config(['app.debug' => true]);
 
-    public function test_basic_test(): void
-    {
-        $response = $this->get('/');
+    $this->get('/_debugbar/open')->assertNotFound();
+});
 
-        $response->assertRedirect(route('login'));
-    }
-}
+test('basic test', function (): void {
+    $response = $this->get('/');
+
+    $response->assertRedirect(route('login'));
+});

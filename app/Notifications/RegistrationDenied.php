@@ -6,7 +6,6 @@ use App\Mail\RegistrationDenied as RegistrationMailable;
 use App\Models\Registration;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\View;
 use Spatie\Multitenancy\Jobs\TenantAware;
@@ -17,10 +16,7 @@ class RegistrationDenied extends Notification implements ShouldQueue, TenantAwar
 
     public int $tries = 1;
 
-    /**
-     * @var Registration
-     */
-    public $registration;
+    public Registration $registration;
 
     /**
      * Create a new notification instance.
@@ -33,20 +29,17 @@ class RegistrationDenied extends Notification implements ShouldQueue, TenantAwar
     /**
      * Get the notification's delivery channels.
      *
-     * @param  mixed  $notifiable
+     * @return list<'mail'>
      */
-    public function via($notifiable): array
+    public function via(object $notifiable): array
     {
         return ['mail'];
     }
 
     /**
      * Determine if the notification should be sent.
-     *
-     * @param  mixed  $notifiable
-     * @param  string  $channel
      */
-    public function shouldSend($notifiable, $channel): bool
+    public function shouldSend(object $notifiable, string $channel): bool
     {
         $folder = $this->registration->campaign->folder;
 
@@ -56,11 +49,8 @@ class RegistrationDenied extends Notification implements ShouldQueue, TenantAwar
 
     /**
      * Get the mail representation of the notification.
-     *
-     * @param  mixed  $notifiable
-     * @return MailMessage
      */
-    public function toMail($notifiable)
+    public function toMail(object $notifiable): RegistrationMailable
     {
         return (new RegistrationMailable($this->registration))
             ->mailer($this->registration->campaign->mailer)

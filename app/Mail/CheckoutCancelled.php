@@ -13,10 +13,7 @@ class CheckoutCancelled extends Mailable
     use Queueable;
     use SerializesModels;
 
-    /**
-     * @var Checkout
-     */
-    public $checkout;
+    public Checkout $checkout;
 
     /**
      * Create a new message instance.
@@ -28,10 +25,8 @@ class CheckoutCancelled extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): self
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
@@ -44,15 +39,21 @@ class CheckoutCancelled extends Mailable
         $fromName = $this->checkout->campaign->from_name;
 
         if ($this->checkout->status === 'paid') {
-            return $this->subject('Cancelación de asistencia')
-                ->from($fromAddress, $fromName)
-                ->view('emails.'.$folder.'.checkouts.cancelled_paid')
-                ->text('emails.'.$folder.'.checkouts.cancelled_paid_plain');
+            $this->subject('Cancelación de asistencia')
+                ->from($fromAddress, $fromName);
+
+            $this->view = 'emails.'.$folder.'.checkouts.cancelled_paid';
+            $this->textView = 'emails.'.$folder.'.checkouts.cancelled_paid_plain';
+
+            return $this;
         }
 
-        return $this->subject('Cancelación de asistencia')
-            ->from($fromAddress, $fromName)
-            ->view('emails.'.$folder.'.checkouts.cancelled')
-            ->text('emails.'.$folder.'.checkouts.cancelled_plain');
+        $this->subject('Cancelación de asistencia')
+            ->from($fromAddress, $fromName);
+
+        $this->view = 'emails.'.$folder.'.checkouts.cancelled';
+        $this->textView = 'emails.'.$folder.'.checkouts.cancelled_plain';
+
+        return $this;
     }
 }

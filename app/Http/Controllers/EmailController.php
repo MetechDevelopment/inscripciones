@@ -6,10 +6,11 @@ use App\Models\Checkout;
 use App\Models\Product;
 use App\Notifications\CheckoutClaim;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Http\RedirectResponse;
 
 class EmailController extends Controller
 {
-    public function claim(Product $product)
+    public function claim(Product $product): RedirectResponse
     {
         $checkouts = $product->checkouts()
             ->where(function (Builder $q): void {

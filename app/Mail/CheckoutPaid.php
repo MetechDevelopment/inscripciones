@@ -4,10 +4,12 @@ namespace App\Mail;
 
 use App\Models\Campaign;
 use App\Models\Checkout;
+use App\Models\Registration;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 
@@ -16,14 +18,12 @@ class CheckoutPaid extends Mailable
     use Queueable;
     use SerializesModels;
 
-    /**
-     * @var Checkout
-     */
-    public $checkout;
+    public Checkout $checkout;
 
-    public $registration;
+    public ?Registration $registration = null;
 
-    public $registrations;
+    /** @var Collection<int, Registration>|null */
+    public ?Collection $registrations = null;
 
     /**
      * Create a new message instance.
@@ -35,10 +35,8 @@ class CheckoutPaid extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): self
     {
         $this->allocatePaidCodes();
 
@@ -52,11 +50,13 @@ class CheckoutPaid extends Mailable
         $fromAddress = $this->checkout->campaign->from_address;
         $fromName = $this->checkout->campaign->from_name;
 
-        // return $this->subject($name . ' ' . ($name === 'Expansión' ? 'le' : 'te') . ' da la Bienvenida')
-        return $this->subject('Bienvenido al encuentro')
-            ->from($fromAddress, $fromName)
-            ->view('emails.'.$folder.'.checkouts.paid')
-            ->text('emails.'.$folder.'.checkouts.paid_plain');
+        $this->subject('Bienvenido al encuentro')
+            ->from($fromAddress, $fromName);
+
+        $this->view = 'emails.'.$folder.'.checkouts.paid';
+        $this->textView = 'emails.'.$folder.'.checkouts.paid_plain';
+
+        return $this;
     }
 
     private function allocatePaidCodes(): void
@@ -69,7 +69,7 @@ class CheckoutPaid extends Mailable
 
         $campaign = $this->checkout->campaign;
 
-        if (! $campaign || $campaign->paid_code_counter === null) {
+        if ($campaign === null || $campaign->paid_code_counter === null) {
             return;
         }
 
@@ -79,7 +79,7 @@ class CheckoutPaid extends Mailable
                 ->lockForUpdate()
                 ->first();
 
-            if (! $lockedCampaign || $lockedCampaign->paid_code_counter === null) {
+            if ($lockedCampaign === null || $lockedCampaign->paid_code_counter === null) {
                 return collect();
             }
 

@@ -12,12 +12,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Spatie\Multitenancy\Models\Tenant;
+use Symfony\Component\HttpFoundation\Response;
 
 abstract class TestCase extends BaseTestCase
 {
     use CreatesApplication;
 
-    /** @param array<string, mixed> $extra */
+    /**
+     * @param  array<string, mixed>  $extra
+     * @return TestResponse<Response>
+     */
     protected function loginWithCode(User $user, string $password = 'password', array $extra = [], string $uri = '/login'): TestResponse
     {
         Notification::fake();

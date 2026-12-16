@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Pest\Rector\Set\PestSetList;
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
 use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
@@ -21,7 +22,6 @@ return RectorConfig::configure()
         __DIR__.'/resources',
         __DIR__.'/routes',
         __DIR__.'/tests',
-        __DIR__.'/public',
     ])
     ->withConfiguredRule(RenameMethodRector::class, [
         // Work around rector-laravel v2.1 Laravel 12 set not registering this rename.
@@ -40,6 +40,7 @@ return RectorConfig::configure()
     )
     ->withComposerBased(laravel: true)
     ->withSets([
+        PestSetList::CODING_STYLE,
         LaravelLevelSetList::UP_TO_LARAVEL_130,
         SetList::CODE_QUALITY,
         SetList::CODING_STYLE,
@@ -66,4 +67,4 @@ return RectorConfig::configure()
         ],
     ])
     ->withImportNames(removeUnusedImports: true)
-    ->withPhpVersion(PhpVersion::PHP_84);
+    ->withPhpVersion(PhpVersion::PHP_85);

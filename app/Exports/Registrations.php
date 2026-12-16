@@ -4,11 +4,13 @@ namespace App\Exports;
 
 use App\Models\Registration;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Date;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class Registrations implements FromArray, WithHeadings
 {
+    /** @var Collection<int, Registration> */
     protected Collection $registrations;
 
     /**
@@ -26,7 +28,7 @@ class Registrations implements FromArray, WithHeadings
         foreach ($this->registrations as $registration) {
             $data = [
                 'status' => $registration->status,
-                'fecha' => empty($registration->checkout->paid_at) ? $registration->created_at->translatedFormat('d M Y H:i') : $registration->checkout->paid_at->translatedFormat('d M Y H:i'),
+                'fecha' => $registration->checkout->paid_at === null ? $registration->created_at->translatedFormat('d M Y H:i') : Date::parse($registration->checkout->paid_at)->translatedFormat('d M Y H:i'),
                 'nombre' => $registration->user->full_name,
                 'empresa' => $registration->user->company,
                 'cargo' => $registration->user->position,

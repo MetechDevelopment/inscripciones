@@ -19,14 +19,12 @@ class Nie implements Rule
      * Determine if the validation rule passes.
      *
      * @param  string  $attribute
-     * @param  mixed  $value
-     * @return bool
      */
-    public function passes($attribute, $value)
+    public function passes(mixed $attribute, mixed $value): bool
     {
         $original = strtoupper($value);
 
-        if (ctype_alnum($original) && strlen($original) === 9 && preg_match('/([XYZ]\d{7,8}[A-Z])/', $original)) {
+        if (ctype_alnum($original) && strlen($original) === 9 && preg_match('/([XYZ]\d{7,8}[A-Z])/', $original) === 1) {
             $nie = (int) str_replace(['X', 'Y', 'Z'], ['0', '1', '2'], substr($original, 0, -1));
             $portion = $nie % 23;
             $letter = substr('TRWAGMYFPDXBNJZSQVHLCKE', $portion, 1);
@@ -39,10 +37,8 @@ class Nie implements Rule
 
     /**
      * Get the validation error message.
-     *
-     * @return string
      */
-    public function message()
+    public function message(): string
     {
         return 'Documento de identidad no válido';
     }

@@ -17,118 +17,11 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-class CheckoutControllerTest extends TestCase
+abstract class CheckoutControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_show_renders_billing_without_preuser_when_user_has_no_password(): void
-    {
-        $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: false);
-        $checkoutUser = $checkout->user()->firstOrFail();
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('checkouts', [
-                'checkout' => $checkout,
-                't' => $checkout->token,
-            ]));
-
-        $response->assertOk()->assertViewIs('checkouts.show');
-        $this->assertNull($checkoutUser->fresh()->password);
-        $this->assertGuest();
-    }
-
-    public function test_show_returns_not_found_when_token_is_invalid(): void
-    {
-        $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: true);
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('checkouts', [
-                'checkout' => $checkout,
-                't' => 'invalid-token',
-            ]));
-
-        $response->assertNotFound();
-    }
-
-    public function test_update_with_address_id_creates_or_updates_invoice_and_redirects_to_payment(): void
-    {
-        $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: true);
-
-        $addressId = DB::table('addresses')->insertGetId([
-            'public_id' => strtolower((string) Str::ulid()),
-            'name' => 'Fiscal Name',
-            'tax_type' => 'NIF',
-            'tax_id' => '12345678Z',
-            'street' => 'Calle Test',
-            'street_number' => '10',
-            'zip' => '28001',
-            'city' => 'Madrid',
-            'country' => 'ES',
-            'state' => 'Madrid',
-            'user_id' => $checkout->user_id,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), [
-                'address_id' => Address::query()->findOrFail($addressId)->public_id,
-            ]);
-
-        $response->assertRedirect(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
-
-        $invoice = Invoice::query()->where('checkout_id', $checkout->id)->firstOrFail();
-        $this->assertSame($addressId, $invoice->address_id);
-    }
-
-    public function test_payment_moves_checkout_from_accepted_to_processing_when_has_products(): void
-    {
-        $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: true);
-        $this->addBillingData($checkout);
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
-
-        $response->assertOk();
-        $response->assertViewIs('checkouts.payment');
-
-        $checkout->refresh();
-        $this->assertSame('processing', $checkout->status);
-    }
-
-    public function test_payment_redirects_to_checkout_when_billing_data_is_missing(): void
-    {
-        $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: true);
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
-
-        $response->assertRedirect(route('checkouts', [
-            'checkout' => $checkout,
-            't' => $checkout->token,
-        ]));
-        $response->assertSessionHasErrors(['billing']);
-    }
-
-    public function test_payment_aborts_when_checkout_has_no_products(): void
-    {
-        $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: true);
-
-        Registration::query()->where('checkout_id', $checkout->id)->delete();
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
-
-        $response->assertNotFound();
-    }
-
-    private function addBillingData(Checkout $checkout): void
+    protected function addBillingData(Checkout $checkout): void
     {
         $addressId = DB::table('addresses')->insertGetId([
             'public_id' => strtolower((string) Str::ulid()),
@@ -152,7 +45,7 @@ class CheckoutControllerTest extends TestCase
         ]);
     }
 
-    private function createCheckoutScenario(string $status, bool $withPassword): Checkout
+    protected function createCheckoutScenario(string $status, bool $withPassword): Checkout
     {
         $client = Client::query()->create([
             'name' => 'Unidad Editorial',
@@ -247,3 +140,106 @@ class CheckoutControllerTest extends TestCase
         return $checkout;
     }
 }
+
+pest()->extend(CheckoutControllerTest::class);
+
+test('show renders billing without preuser when user has no password', function (): void {
+    $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: false);
+    $checkoutUser = $checkout->user()->firstOrFail();
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('checkouts', [
+            'checkout' => $checkout,
+            't' => $checkout->token,
+        ]));
+
+    $response->assertOk()->assertViewIs('checkouts.show');
+    expect($checkoutUser->fresh()->password)->toBeNull();
+    $this->assertGuest();
+});
+
+test('show returns not found when token is invalid', function (): void {
+    $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: true);
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('checkouts', [
+            'checkout' => $checkout,
+            't' => 'invalid-token',
+        ]));
+
+    $response->assertNotFound();
+});
+
+test('update with address id creates or updates invoice and redirects to payment', function (): void {
+    $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: true);
+
+    $addressId = DB::table('addresses')->insertGetId([
+        'public_id' => strtolower((string) Str::ulid()),
+        'name' => 'Fiscal Name',
+        'tax_type' => 'NIF',
+        'tax_id' => '12345678Z',
+        'street' => 'Calle Test',
+        'street_number' => '10',
+        'zip' => '28001',
+        'city' => 'Madrid',
+        'country' => 'ES',
+        'state' => 'Madrid',
+        'user_id' => $checkout->user_id,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), [
+            'address_id' => Address::query()->findOrFail($addressId)->public_id,
+        ]);
+
+    $response->assertRedirect(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
+
+    $invoice = Invoice::query()->where('checkout_id', $checkout->id)->firstOrFail();
+    expect($invoice->address_id)->toBe($addressId);
+});
+
+test('payment moves checkout from accepted to processing when has products', function (): void {
+    $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: true);
+    $this->addBillingData($checkout);
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
+
+    $response->assertOk();
+    $response->assertViewIs('checkouts.payment');
+
+    $checkout->refresh();
+    expect($checkout->status)->toBe('processing');
+});
+
+test('payment redirects to checkout when billing data is missing', function (): void {
+    $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: true);
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
+
+    $response->assertRedirect(route('checkouts', [
+        'checkout' => $checkout,
+        't' => $checkout->token,
+    ]));
+    $response->assertSessionHasErrors(['billing']);
+});
+
+test('payment aborts when checkout has no products', function (): void {
+    $checkout = $this->createCheckoutScenario(status: 'accepted', withPassword: true);
+
+    Registration::query()->where('checkout_id', $checkout->id)->delete();
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
+
+    $response->assertNotFound();
+});

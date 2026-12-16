@@ -11,10 +11,7 @@ use Illuminate\Http\Request;
 
 class MaxRegistrations implements Rule
 {
-    /**
-     * @var Request
-     */
-    public $request;
+    public Request $request;
 
     /**
      * Create a new rule instance.
@@ -28,14 +25,16 @@ class MaxRegistrations implements Rule
      * Determine if the validation rule passes.
      *
      * @param  string  $attribute
-     * @param  mixed  $value
-     * @return bool
      */
-    public function passes($attribute, $value)
+    public function passes(mixed $attribute, mixed $value): bool
     {
         $count = [];
 
         foreach ($this->request->products as $productId) {
+            if (! is_int($productId) && ! is_string($productId)) {
+                return false;
+            }
+
             $count[$productId] = isset($count[$productId]) ? $count[$productId] + 1 : 1;
 
             $product = Product::query()->findOrFail($productId);
@@ -61,10 +60,8 @@ class MaxRegistrations implements Rule
 
     /**
      * Get the validation error message.
-     *
-     * @return string
      */
-    public function message()
+    public function message(): string
     {
         return 'No se puede registrar dos veces al mismo evento.';
     }

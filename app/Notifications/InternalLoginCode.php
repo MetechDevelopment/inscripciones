@@ -12,6 +12,7 @@ class InternalLoginCode extends Notification
 {
     public function __construct(#[SensitiveParameter] public string $code) {}
 
+    /** @return list<'mail'> */
     public function via(object $notifiable): array
     {
         return ['mail'];

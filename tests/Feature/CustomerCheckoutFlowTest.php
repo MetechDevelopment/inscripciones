@@ -16,246 +16,18 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Mockery;
 use Omnipay\Common\GatewayFactory;
+use Omnipay\Common\Message\RedirectResponseInterface;
+use Omnipay\Common\Message\ResponseInterface;
 use Omnipay\Omnipay;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Assert;
 use Tests\TestCase;
 
-class CustomerCheckoutFlowTest extends TestCase
+abstract class CustomerCheckoutFlowTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_customer_without_password_goes_straight_to_billing(): void
-    {
-        [$checkout, $user] = $this->checkout();
-        $original = $user->fresh()->getAttributes();
-
-        $response = $this->get(route('checkouts', ['checkout' => $checkout, 't' => $checkout->token]))
-            ->assertOk()->assertViewIs('checkouts.show')->assertSee('Datos de facturación');
-
-        $this->assertNoAccountInputs($response->getContent());
-        $this->assertGuest();
-        $this->assertSame($original, $user->fresh()->getAttributes());
-    }
-
-    public function test_completed_and_pending_links_show_the_status_only_with_the_correct_token(): void
-    {
-        [$checkout] = $this->checkout();
-        foreach (['paid' => 'Tu compra ya está pagada', 'pending' => 'Tu pago está pendiente'] as $status => $label) {
-            $checkout->update(['status' => $status, 'method' => 'transfer']);
-            $this->get(route('checkouts', ['checkout' => $checkout, 't' => $checkout->token]))
-                ->assertOk()->assertSee($label)->assertDontSee('Proceder al pago');
-            $this->get(route('checkouts', ['checkout' => $checkout, 't' => 'incorrecto']))->assertNotFound();
-        }
-    }
-
-    public function test_invalid_checkout_token_does_not_show_billing(): void
-    {
-        [$checkout] = $this->checkout();
-
-        $this->get(route('checkouts', ['checkout' => $checkout, 't' => 'invalid-token']))->assertNotFound();
-    }
-
-    public function test_billing_allows_a_different_payer_without_changing_user_data(): void
-    {
-        [$checkout, $user] = $this->checkout();
-        $original = $user->fresh()->getAttributes();
-
-        $this->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), $this->billing())
-            ->assertSessionHasNoErrors()->assertRedirect(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
-
-        $invoice = $checkout->fresh()->invoice;
-        $this->assertSame('Different Payer Ltd', $invoice->address->name);
-        $this->assertSame($user->id, $invoice->address->user_id);
-        $this->assertSame($original, $user->fresh()->getAttributes());
-
-        $this->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]))->assertOk()->assertViewIs('checkouts.payment');
-        $this->assertSame('processing', $checkout->fresh()->status);
-        $this->assertGuest();
-    }
-
-    public function test_customer_can_reuse_an_existing_billing_address_without_a_password(): void
-    {
-        [$checkout, $user] = $this->checkout();
-        $address = $user->addresses()->create($this->billing());
-        $original = $user->fresh()->getAttributes();
-
-        $this->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), ['address_id' => $address->public_id])
-            ->assertSessionHasNoErrors()->assertRedirect(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
-
-        $this->assertSame($address->id, $checkout->fresh()->invoice->address_id);
-        $this->assertSame(1, $user->addresses()->count());
-        $this->assertSame($original, $user->fresh()->getAttributes());
-    }
-
-    public function test_positive_checkout_still_requires_billing_before_payment(): void
-    {
-        [$checkout] = $this->checkout();
-
-        $this->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]))->assertRedirect(route('checkouts', [
-            'checkout' => $checkout, 't' => $checkout->token,
-        ]))->assertSessionHasErrors('billing');
-
-        $this->assertSame('accepted', $checkout->fresh()->status);
-    }
-
-    public function test_gateway_preparation_does_not_send_customer_credentials_or_profile_data(): void
-    {
-        [$checkout] = $this->checkout();
-        $this->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), $this->billing())->assertRedirect();
-        $this->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]))->assertOk();
-
-        /** @var GatewayFactory&Mockery\MockInterface $factory */
-        $factory = Mockery::mock(GatewayFactory::class);
-        $gateway = Mockery::mock();
-        $paymentRequest = Mockery::mock();
-        $paymentResponse = Mockery::mock();
-        $factory->shouldReceive('create')->once()->with('Redsys_Redirect')->andReturn($gateway);
-        $gateway->shouldReceive('purchase')->once()->with(Mockery::on(function (array $parameters) use ($checkout): true {
-            $this->assertEquals($checkout->amount, $parameters['amount']);
-            $this->assertSame('EUR', $parameters['currency']);
-            $this->assertSame(sprintf('%012d', $checkout->id), $parameters['transactionId']);
-            foreach (['password', 'email', 'name', 'last_name', 'tax_id', 'phone'] as $field) {
-                $this->assertArrayNotHasKey($field, $parameters);
-            }
-
-            return true;
-        }))->andReturn($paymentRequest);
-        $paymentRequest->shouldReceive('send')->once()->andReturn($paymentResponse);
-        $paymentResponse->shouldReceive('redirect')->once();
-        Omnipay::setFactory($factory);
-
-        try {
-            $this->post(route('checkouts.purchase', ['checkout' => $checkout, 't' => $checkout->token]))->assertOk();
-        } finally {
-            Omnipay::setFactory();
-        }
-    }
-
-    public function test_successful_simulated_gateway_callback_marks_billed_checkout_paid(): void
-    {
-        Notification::fake();
-        [$checkout, $user, $registration] = $this->checkout();
-        $this->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), $this->billing())->assertRedirect();
-        $this->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]))->assertOk();
-
-        /** @var GatewayFactory&Mockery\MockInterface $factory */
-        $factory = Mockery::mock(GatewayFactory::class);
-        $gateway = Mockery::mock();
-        $paymentRequest = Mockery::mock();
-        $paymentResponse = Mockery::mock();
-        $factory->shouldReceive('create')->once()->with('Redsys_Redirect')->andReturn($gateway);
-        $gateway->shouldReceive('completePurchase')->once()->andReturn($paymentRequest);
-        $paymentRequest->shouldReceive('send')->once()->andReturn($paymentResponse);
-        $paymentResponse->shouldReceive('getData')->once()->andReturn([
-            'Ds_Order' => sprintf('%012d', $checkout->id), 'Ds_Amount' => '10000', 'Ds_Currency' => '978',
-            'Ds_MerchantCode' => $checkout->campaign->partner->merchant_code, 'Ds_Terminal' => '1',
-        ]);
-        $paymentResponse->shouldReceive('isSuccessful')->twice()->andReturnTrue();
-        $paymentResponse->shouldReceive('getMessage')->twice()->andReturn('synthetic local response');
-        Omnipay::setFactory($factory);
-
-        try {
-            $this->post(route('tpv.notify', $checkout), [
-                'Ds_MerchantParameters' => 'synthetic local payload',
-                'Ds_Signature' => 'synthetic local signature',
-                'Ds_SignatureVersion' => 'HMAC_SHA256_V1',
-            ])->assertNoContent();
-        } finally {
-            Omnipay::setFactory();
-        }
-
-        $this->assertSame('paid', $checkout->fresh()->status);
-        $this->assertSame('paid', $registration->fresh()->status);
-        $this->assertNull($user->fresh()->password);
-        Notification::assertSentTo($user, CheckoutPaid::class);
-    }
-
-    public function test_ticket_assignment_creates_customer_without_credentials(): void
-    {
-        Notification::fake();
-        [, , $registration] = $this->checkout();
-
-        $this->put(route('tickets.update', ['registration' => $registration, 'id' => $registration->unique_id]), [
-            'name' => 'New Attendee',
-            'last_name' => 'Assignment',
-            'email' => 'new-attendee@example.test',
-            'role' => 'superadmin',
-            'password' => 'ignored-password',
-        ])->assertSessionHasNoErrors()->assertRedirect();
-
-        $user = User::query()->where('email', 'new-attendee@example.test')->firstOrFail();
-        $this->assertSame('customer', $user->role);
-        $this->assertNull($user->password);
-        $this->assertSame($user->id, $registration->fresh()->user_id);
-        Notification::assertSentTo($user, RegistrationAsigned::class);
-    }
-
-    public function test_ticket_assignment_preserves_existing_customer_credentials(): void
-    {
-        Notification::fake();
-        [, , $registration] = $this->checkout();
-        $user = User::factory()->create(['role' => 'customer']);
-        $originalHash = $user->password;
-
-        $this->put(route('tickets.update', ['registration' => $registration, 'id' => $registration->unique_id]), [
-            'name' => 'Existing',
-            'last_name' => 'Attendee',
-            'email' => $user->email,
-            'password' => 'ignored-password',
-            'role' => 'superadmin',
-        ])->assertSessionHasNoErrors()->assertRedirect();
-
-        $this->assertSame('customer', $user->fresh()->role);
-        $this->assertSame($originalHash, $user->fresh()->password);
-        $this->assertSame($user->id, $registration->fresh()->user_id);
-    }
-
-    #[DataProvider('internalBuyers')]
-    public function test_ticket_assignment_accepts_internal_accounts_without_modifying_them(string $role): void
-    {
-        Notification::fake();
-        [, , $registration] = $this->checkout();
-        $user = User::factory()->create(['role' => $role]);
-        $originalUser = $user->fresh()->getAttributes();
-
-        $this->put(route('tickets.update', ['registration' => $registration, 'id' => $registration->unique_id]), [
-            'name' => 'Injected',
-            'last_name' => 'Attendee',
-            'email' => $user->email,
-            'password' => 'injected-password',
-            'role' => 'customer',
-            'advertising' => true,
-        ])->assertSessionHasNoErrors()->assertRedirect();
-
-        $this->assertSame($originalUser, $user->fresh()->getAttributes());
-        $this->assertSame($user->id, $registration->fresh()->user_id);
-        $this->assertTrue((bool) $registration->fresh()->asigned);
-        Notification::assertSentTo($user, RegistrationAsigned::class);
-    }
-
-    #[DataProvider('internalBuyers')]
-    public function test_internal_buyers_can_reach_billing_without_changing_their_account(string $role): void
-    {
-        [$checkout, $user] = $this->checkout();
-        $user->update(['role' => $role, 'password' => bcrypt('test-password')]);
-        $originalUser = $user->fresh()->getAttributes();
-
-        $this->get(route('checkouts', ['checkout' => $checkout, 't' => $checkout->token]))
-            ->assertOk()->assertViewIs('checkouts.show');
-        $this->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), $this->billing())
-            ->assertSessionHasNoErrors()->assertRedirect(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
-
-        $this->assertSame($originalUser, $user->fresh()->getAttributes());
-        $this->assertSame('Different Payer Ltd', $checkout->fresh()->invoice->address->name);
-        $this->assertGuest();
-    }
-
-    public static function internalBuyers(): array
-    {
-        return [['admin'], ['superadmin'], ['financial'], ['staff']];
-    }
-
-    private function checkout(): array
+    /** @return array{Checkout, User, Registration} */
+    protected function checkout(): array
     {
         $partner = DB::table('partners')->where('slug', 'expansion')->first();
         DB::table('clients')->where('id', $partner->client_id)->update(['slug' => 'unidadeditorial']);
@@ -302,7 +74,8 @@ class CustomerCheckoutFlowTest extends TestCase
         return [$checkout, $user, $registration];
     }
 
-    private function billing(): array
+    /** @return array{name: string, tax_type: string, tax_id: string, street: string, street_number: string, zip: string, city: string, state: string, country: string} */
+    protected function billing(): array
     {
         return [
             'name' => 'Different Payer Ltd',
@@ -317,12 +90,232 @@ class CustomerCheckoutFlowTest extends TestCase
         ];
     }
 
-    private function assertNoAccountInputs(string $html): void
+    protected function assertNoAccountInputs(string $html): void
     {
         $document = new DOMDocument;
         @$document->loadHTML('<?xml encoding="UTF-8">'.$html);
         $xpath = new DOMXPath($document);
 
-        $this->assertSame(0, $xpath->query('//input[@type="password" or @name="password" or @name="email" or @name="last_name" or @name="advertising"]')->length);
+        expect($xpath->evaluate('count(//input[@type="password" or @name="password" or @name="email" or @name="last_name" or @name="advertising"])'))->toBe(0.0);
     }
 }
+
+pest()->extend(CustomerCheckoutFlowTest::class);
+
+test('customer without password goes straight to billing', function (): void {
+    [$checkout, $user] = $this->checkout();
+    $original = $user->fresh()->getAttributes();
+
+    $response = $this->get(route('checkouts', ['checkout' => $checkout, 't' => $checkout->token]))
+        ->assertOk()->assertViewIs('checkouts.show')->assertSee('Datos de facturación');
+
+    $html = $response->getContent();
+    Assert::assertIsString($html);
+    $this->assertNoAccountInputs($html);
+    $this->assertGuest();
+    expect($user->fresh()->getAttributes())->toBe($original);
+});
+
+test('completed and pending links show the status only with the correct token', function (): void {
+    [$checkout] = $this->checkout();
+    foreach (['paid' => 'Tu compra ya está pagada', 'pending' => 'Tu pago está pendiente'] as $status => $label) {
+        $checkout->update(['status' => $status, 'method' => 'transfer']);
+        $this->get(route('checkouts', ['checkout' => $checkout, 't' => $checkout->token]))
+            ->assertOk()->assertSee($label)->assertDontSee('Proceder al pago');
+        $this->get(route('checkouts', ['checkout' => $checkout, 't' => 'incorrecto']))->assertNotFound();
+    }
+});
+
+test('invalid checkout token does not show billing', function (): void {
+    [$checkout] = $this->checkout();
+
+    $this->get(route('checkouts', ['checkout' => $checkout, 't' => 'invalid-token']))->assertNotFound();
+});
+
+test('billing allows a different payer without changing user data', function (): void {
+    [$checkout, $user] = $this->checkout();
+    $original = $user->fresh()->getAttributes();
+
+    $this->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), $this->billing())
+        ->assertSessionHasNoErrors()->assertRedirect(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
+
+    $invoice = $checkout->fresh()->invoice;
+    expect($invoice->address->name)->toBe('Different Payer Ltd')
+        ->and($invoice->address->user_id)->toBe($user->id)
+        ->and($user->fresh()->getAttributes())->toBe($original);
+
+    $this->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]))->assertOk()->assertViewIs('checkouts.payment');
+    expect($checkout->fresh()->status)->toBe('processing');
+    $this->assertGuest();
+});
+
+test('customer can reuse an existing billing address without a password', function (): void {
+    [$checkout, $user] = $this->checkout();
+    $address = $user->addresses()->create($this->billing());
+    $original = $user->fresh()->getAttributes();
+
+    $this->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), ['address_id' => $address->public_id])
+        ->assertSessionHasNoErrors()->assertRedirect(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
+
+    expect($checkout->fresh()->invoice->address_id)->toBe($address->id)
+        ->and($user->addresses()->count())->toBe(1)
+        ->and($user->fresh()->getAttributes())->toBe($original);
+});
+
+test('positive checkout still requires billing before payment', function (): void {
+    [$checkout] = $this->checkout();
+
+    $this->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]))->assertRedirect(route('checkouts', [
+        'checkout' => $checkout, 't' => $checkout->token,
+    ]))->assertSessionHasErrors('billing');
+
+    expect($checkout->fresh()->status)->toBe('accepted');
+});
+
+test('gateway preparation does not send customer credentials or profile data', function (): void {
+    [$checkout] = $this->checkout();
+    $this->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), $this->billing())->assertRedirect();
+    $this->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]))->assertOk();
+
+    /** @var GatewayFactory&Mockery\MockInterface $factory */
+    $factory = Mockery::mock(GatewayFactory::class);
+    $gateway = Mockery::mock();
+    $paymentRequest = Mockery::mock();
+    $paymentResponse = Mockery::mock(RedirectResponseInterface::class);
+    $factory->shouldReceive('create')->once()->with('Redsys_Redirect')->andReturn($gateway);
+    $gateway->shouldReceive('purchase')->once()->with(Mockery::on(function (array $parameters) use ($checkout): true {
+        expect($parameters['amount'])->toEqual($checkout->amount)
+            ->and($parameters['currency'])->toBe('EUR')
+            ->and($parameters['transactionId'])->toBe(sprintf('%012d', $checkout->id));
+        foreach (['password', 'email', 'name', 'last_name', 'tax_id', 'phone'] as $field) {
+            expect($parameters)->not->toHaveKey($field);
+        }
+
+        return true;
+    }))->andReturn($paymentRequest);
+    $paymentRequest->shouldReceive('send')->once()->andReturn($paymentResponse);
+    $paymentResponse->shouldReceive('redirect')->once();
+    Omnipay::setFactory($factory);
+
+    try {
+        $this->post(route('checkouts.purchase', ['checkout' => $checkout, 't' => $checkout->token]))->assertOk();
+    } finally {
+        Omnipay::setFactory();
+    }
+});
+
+test('successful simulated gateway callback marks billed checkout paid', function (): void {
+    Notification::fake();
+    [$checkout, $user, $registration] = $this->checkout();
+    $this->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), $this->billing())->assertRedirect();
+    $this->get(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]))->assertOk();
+
+    /** @var GatewayFactory&Mockery\MockInterface $factory */
+    $factory = Mockery::mock(GatewayFactory::class);
+    $gateway = Mockery::mock();
+    $paymentRequest = Mockery::mock();
+    $paymentResponse = Mockery::mock(ResponseInterface::class);
+    $factory->shouldReceive('create')->once()->with('Redsys_Redirect')->andReturn($gateway);
+    $gateway->shouldReceive('completePurchase')->once()->andReturn($paymentRequest);
+    $paymentRequest->shouldReceive('send')->once()->andReturn($paymentResponse);
+    $paymentResponse->shouldReceive('getData')->once()->andReturn([
+        'Ds_Order' => sprintf('%012d', $checkout->id), 'Ds_Amount' => '10000', 'Ds_Currency' => '978',
+        'Ds_MerchantCode' => $checkout->campaign->partner->merchant_code, 'Ds_Terminal' => '1',
+    ]);
+    $paymentResponse->shouldReceive('isSuccessful')->twice()->andReturnTrue();
+    $paymentResponse->shouldReceive('getMessage')->twice()->andReturn('synthetic local response');
+    Omnipay::setFactory($factory);
+
+    try {
+        $this->post(route('tpv.notify', $checkout), [
+            'Ds_MerchantParameters' => 'synthetic local payload',
+            'Ds_Signature' => 'synthetic local signature',
+            'Ds_SignatureVersion' => 'HMAC_SHA256_V1',
+        ])->assertNoContent();
+    } finally {
+        Omnipay::setFactory();
+    }
+
+    expect($checkout->fresh()->status)->toBe('paid')
+        ->and($registration->fresh()->status)->toBe('paid')
+        ->and($user->fresh()->password)->toBeNull();
+    Notification::assertSentTo($user, CheckoutPaid::class);
+});
+
+test('ticket assignment creates customer without credentials', function (): void {
+    Notification::fake();
+    [, , $registration] = $this->checkout();
+
+    $this->put(route('tickets.update', ['registration' => $registration, 'id' => $registration->unique_id]), [
+        'name' => 'New Attendee',
+        'last_name' => 'Assignment',
+        'email' => 'new-attendee@example.test',
+        'role' => 'superadmin',
+        'password' => 'ignored-password',
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $user = User::query()->where('email', 'new-attendee@example.test')->firstOrFail();
+    expect($user->role)->toBe('customer')
+        ->and($user->password)->toBeNull()
+        ->and($registration->fresh()->user_id)->toBe($user->id);
+    Notification::assertSentTo($user, RegistrationAsigned::class);
+});
+
+test('ticket assignment preserves existing customer credentials', function (): void {
+    Notification::fake();
+    [, , $registration] = $this->checkout();
+    $user = User::factory()->create(['role' => 'customer']);
+    $originalHash = $user->password;
+
+    $this->put(route('tickets.update', ['registration' => $registration, 'id' => $registration->unique_id]), [
+        'name' => 'Existing',
+        'last_name' => 'Attendee',
+        'email' => $user->email,
+        'password' => 'ignored-password',
+        'role' => 'superadmin',
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    expect($user->fresh()->role)->toBe('customer')
+        ->and($user->fresh()->password)->toBe($originalHash)
+        ->and($registration->fresh()->user_id)->toBe($user->id);
+});
+
+test('ticket assignment accepts internal accounts without modifying them', function (string $role): void {
+    Notification::fake();
+    [, , $registration] = $this->checkout();
+    $user = User::factory()->create(['role' => $role]);
+    $originalUser = $user->fresh()->getAttributes();
+
+    $this->put(route('tickets.update', ['registration' => $registration, 'id' => $registration->unique_id]), [
+        'name' => 'Injected',
+        'last_name' => 'Attendee',
+        'email' => $user->email,
+        'password' => 'injected-password',
+        'role' => 'customer',
+        'advertising' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    expect($user->fresh()->getAttributes())->toBe($originalUser)
+        ->and($registration->fresh()->user_id)->toBe($user->id)
+        ->and($registration->fresh()->asigned)->toBeTruthy();
+    Notification::assertSentTo($user, RegistrationAsigned::class);
+})->with('internalBuyers');
+
+test('internal buyers can reach billing without changing their account', function (string $role): void {
+    [$checkout, $user] = $this->checkout();
+    $user->update(['role' => $role, 'password' => bcrypt('test-password')]);
+    $originalUser = $user->fresh()->getAttributes();
+
+    $this->get(route('checkouts', ['checkout' => $checkout, 't' => $checkout->token]))
+        ->assertOk()->assertViewIs('checkouts.show');
+    $this->post(route('checkouts.update', ['checkout' => $checkout, 't' => $checkout->token]), $this->billing())
+        ->assertSessionHasNoErrors()->assertRedirect(route('checkouts.payment', ['checkout' => $checkout, 't' => $checkout->token]));
+
+    expect($user->fresh()->getAttributes())->toBe($originalUser)
+        ->and($checkout->fresh()->invoice->address->name)->toBe('Different Payer Ltd');
+    $this->assertGuest();
+})->with('internalBuyers');
+
+dataset('internalBuyers', function (): array {
+    return [['admin'], ['superadmin'], ['financial'], ['staff']];
+});

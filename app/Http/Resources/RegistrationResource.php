@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
-use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use JsonSerializable;
 
 class RegistrationResource extends JsonResource
 {
@@ -15,9 +13,9 @@ class RegistrationResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param  Request  $request
-     * @return array|Arrayable|JsonSerializable
+     * @return array{id: mixed, user_id: mixed, product_id: mixed, unique_id: mixed, type: mixed, status: mixed, metadata: array<array-key, mixed>, user: array{name: mixed, email: mixed, last_name: mixed, tax_id: mixed, phone: mixed, company: mixed, position: mixed, data: mixed}, product: array{name: mixed}}
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         $metadata = $this->metadata;
 

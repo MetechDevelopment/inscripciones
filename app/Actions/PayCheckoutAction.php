@@ -20,7 +20,7 @@ class PayCheckoutAction
         }
 
         $checkout->update(['paid_at' => Date::now()]);
-        if ($checkout->amount > 0 && $checkout->invoice) {
+        if ($checkout->amount > 0 && $checkout->invoice !== null) {
             $checkout->invoice->update(['to_bill' => true]);
         }
 

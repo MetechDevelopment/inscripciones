@@ -19,7 +19,7 @@ use Throwable;
 
 class InternalOtp
 {
-    public const CHALLENGE = 'auth.otp_challenge';
+    public const string CHALLENGE = 'auth.otp_challenge';
 
     public function __construct(private WebSession $webSession) {}
 
@@ -53,9 +53,13 @@ class InternalOtp
         }
 
         $otp = InternalOneTimePassword::query()->where('challenge', $challenge)->first();
-        $user = $otp ? User::query()->find($otp->authenticatable_id) : null;
+        if ($otp === null) {
+            return null;
+        }
 
-        if (! $user || ! in_array($user->role, ['admin', 'financial', 'superadmin'], true)
+        $user = User::query()->find($otp->authenticatable_id);
+
+        if ($user === null || ! in_array($user->role, ['admin', 'financial', 'superadmin'], true)
             || $otp->created_at->lt(now()->subMinutes(15))
             || $otp->origin_properties !== InternalOneTimePassword::context($request, $user)) {
             return null;
@@ -75,7 +79,7 @@ class InternalOtp
         $user = (new User)->getConnection()->transaction(function () use ($otp, $code, $request): ?User {
             $user = User::query()->whereKey($otp->authenticatable_id)->lockForUpdate()->first();
 
-            if (! $user) {
+            if ($user === null) {
                 return null;
             }
 
@@ -85,7 +89,7 @@ class InternalOtp
             return $result->isOk() ? $user : null;
         });
 
-        if (! $user) {
+        if ($user === null) {
             return false;
         }
 

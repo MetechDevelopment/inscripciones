@@ -35,7 +35,7 @@ class EnsureCurrentWebSession
                 $user = null;
             }
 
-            if ($user && $this->webSession->matches($request, $user)) {
+            if ($user !== null && $this->webSession->matches($request, $user)) {
                 $guard->setUser($user);
 
                 return $next($request);

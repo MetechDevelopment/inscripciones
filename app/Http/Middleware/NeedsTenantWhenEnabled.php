@@ -4,12 +4,13 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Spatie\Multitenancy\Http\Middleware\NeedsTenant;
+use Symfony\Component\HttpFoundation\Response;
 
 class NeedsTenantWhenEnabled extends NeedsTenant
 {
-    public function handle($request, Closure $next)
+    public function handle(mixed $request, Closure $next): Response
     {
-        if (empty(config('multitenancy.switch_tenant_tasks'))) {
+        if (config('multitenancy.switch_tenant_tasks', []) === []) {
             return $next($request);
         }
 

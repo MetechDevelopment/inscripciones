@@ -8,8 +8,8 @@ use App\Models\Checkout;
 use App\Models\Deal;
 use App\Models\Discount as ModelsDiscount;
 use App\Rules\Discount;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 
 class DealController extends Controller
 {
@@ -31,10 +31,8 @@ class DealController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @return Response
      */
-    public function store(Request $request, Checkout $checkout)
+    public function store(Request $request, Checkout $checkout): RedirectResponse
     {
         abort_unless(in_array($checkout->status, ['new', 'accepted', 'processing'], true), 404);
 

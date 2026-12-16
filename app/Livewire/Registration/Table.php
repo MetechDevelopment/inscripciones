@@ -11,18 +11,20 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Maatwebsite\Excel\Facades\Excel as MaatwebsiteExcel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class Table extends Component
 {
     use WithPagination;
 
-    private const PAGE_SIZE = 50;
+    private const int PAGE_SIZE = 50;
 
     protected string $paginationTheme = 'tailwind';
 
@@ -35,6 +37,7 @@ class Table extends Component
 
     public Product $product;
 
+    /** @var array<int, int|string> */
     public array $selectedRegistrations = [];
 
     public bool $selectedAllRegistrations = false;
@@ -59,7 +62,7 @@ class Table extends Component
     public function render(): Factory|View
     {
         $registrations = $this->filteredRegistrations()
-            ->with(['user', 'checkout.invoice', 'checkout' => fn ($query) => $query->withCount('registrations')])
+            ->with(['user', 'checkout.invoice', 'checkout' => fn (BelongsTo $query) => $query->withCount('registrations')])
             ->paginate(self::PAGE_SIZE);
 
         $selection = $this->selectedRegistrations === [] ? new Collection : $this->productRegistrations()
@@ -126,7 +129,7 @@ class Table extends Component
     {
         $this->bulkFeedback = null;
         $this->selectedRegistrations = $this->selectedAllRegistrations
-            ? $this->filteredRegistrations()->forPage($this->getPage(), self::PAGE_SIZE)->pluck('id')->all()
+            ? $this->filteredRegistrations()->forPage($this->getPage(), self::PAGE_SIZE)->pluck('id')->filter(static fn (mixed $id): bool => is_int($id) || is_string($id))->all()
             : [];
     }
 
@@ -140,7 +143,7 @@ class Table extends Component
     public function selectAllResults(): void
     {
         $this->bulkFeedback = null;
-        $this->selectedRegistrations = $this->filteredRegistrations()->pluck('id')->all();
+        $this->selectedRegistrations = $this->filteredRegistrations()->pluck('id')->filter(static fn (mixed $id): bool => is_int($id) || is_string($id))->all();
         $this->selectedAllRegistrations = $this->selectedRegistrations !== [];
     }
 
@@ -212,7 +215,7 @@ class Table extends Component
         }
 
         $paidRegistrations = $registrations->filter(
-            fn (Registration $registration): bool => $registration->checkout && $registration->checkout->amount > 0
+            fn (Registration $registration): bool => $registration->checkout !== null && $registration->checkout->amount > 0
         );
 
         foreach ($paidRegistrations->pluck('checkout')->filter()->unique('id') as $checkout) {
@@ -226,7 +229,7 @@ class Table extends Component
         }
 
         $freeRegistrations = $registrations->filter(
-            fn (Registration $registration): bool => $registration->checkout && $registration->checkout->amount == 0
+            fn (Registration $registration): bool => $registration->checkout !== null && (float) $registration->checkout->amount === 0.0
         );
 
         foreach ($freeRegistrations as $registration) {
@@ -290,7 +293,7 @@ class Table extends Component
         }
 
         if ($status !== 'denied' && $registrations->every(
-            fn (Registration $registration): bool => $registration->checkout->amount == 0 || $registration->checkout->canApply('deny')
+            fn (Registration $registration): bool => (float) $registration->checkout->amount === 0.0 || $registration->checkout->canApply('deny')
         )) {
             $actions[] = 'deny';
         }
@@ -326,7 +329,7 @@ class Table extends Component
         $this->selectedAllRegistrations = false;
     }
 
-    public function exportRegistrations()
+    public function exportRegistrations(): BinaryFileResponse
     {
         $registrations = $this->filteredRegistrations()->get();
 

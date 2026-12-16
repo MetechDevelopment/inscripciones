@@ -17,11 +17,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class GetRoutesShadowTest extends TestCase
+abstract class GetRoutesShadowTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -38,47 +39,15 @@ class GetRoutesShadowTest extends TestCase
      *     user: User
      * }
      */
-    private array $fixtures;
+    protected array $fixtures;
 
-    public function test_all_get_routes_do_not_return_server_errors(): void
-    {
-        Notification::fake();
-        $this->fixtures = $this->createFixtures();
-
-        $routes = collect(Route::getRoutes()->getRoutes())
-            ->filter(fn (IlluminateRoute $route): bool => in_array('GET', $route->methods(), true))
-            ->reject(fn (IlluminateRoute $route): bool => $this->shouldSkipRoute($route))
-            ->values();
-
-        $failures = [];
-
-        /** @var IlluminateRoute $route */
-        foreach ($routes as $route) {
-            $uri = $this->buildUri($route);
-            $response = $this->hitRoute($route, $uri);
-            $status = $response->getStatusCode();
-
-            if ($status >= Response::HTTP_INTERNAL_SERVER_ERROR) {
-                $failures[] = sprintf(
-                    '[%s] %s (%s) -> %d',
-                    implode('|', $route->methods()),
-                    $route->uri(),
-                    $route->getName() ?? 'unnamed',
-                    $status
-                );
-            }
-        }
-
-        $this->assertSame([], $failures, "GET shadow test found server errors:\n".implode("\n", $failures));
-    }
-
-    private function shouldSkipRoute(IlluminateRoute $route): bool
+    protected function shouldSkipRoute(IlluminateRoute $route): bool
     {
         return str_starts_with($route->uri(), '_ignition/')
             || $this->isLivewireComponentAssetRoute($route);
     }
 
-    private function isLivewireComponentAssetRoute(IlluminateRoute $route): bool
+    protected function isLivewireComponentAssetRoute(IlluminateRoute $route): bool
     {
         if (! str_starts_with($route->uri(), 'livewire-')) {
             return false;
@@ -89,7 +58,7 @@ class GetRoutesShadowTest extends TestCase
             || str_contains($route->uri(), '/{component}.global.css');
     }
 
-    private function buildUri(IlluminateRoute $route): string
+    protected function buildUri(IlluminateRoute $route): string
     {
         $uri = $route->uri();
 
@@ -109,7 +78,7 @@ class GetRoutesShadowTest extends TestCase
         return $resolved;
     }
 
-    private function routeParameterValue(IlluminateRoute $route, string $parameter): string
+    protected function routeParameterValue(IlluminateRoute $route, string $parameter): string
     {
         if ($route->getName() === 'verification.verify') {
             return match ($parameter) {
@@ -120,7 +89,7 @@ class GetRoutesShadowTest extends TestCase
         }
 
         if ($route->bindingFieldFor($parameter) === 'public_id') {
-            return (string) $this->fixtures[$parameter]->public_id;
+            return (string) $this->fixtures[$parameter]->getAttribute('public_id');
         }
 
         return match ($parameter) {
@@ -138,7 +107,8 @@ class GetRoutesShadowTest extends TestCase
         };
     }
 
-    private function hitRoute(IlluminateRoute $route, string $uri)
+    /** @return TestResponse<Response> */
+    protected function hitRoute(IlluminateRoute $route, string $uri): TestResponse
     {
         $request = $this->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test']);
         $middleware = $route->gatherMiddleware();
@@ -163,7 +133,7 @@ class GetRoutesShadowTest extends TestCase
     /**
      * @param  array<int, string>  $middleware
      */
-    private function usesSanctum(array $middleware): bool
+    protected function usesSanctum(array $middleware): bool
     {
         foreach ($middleware as $entry) {
             if (str_contains($entry, 'sanctum')) {
@@ -177,7 +147,7 @@ class GetRoutesShadowTest extends TestCase
     /**
      * @param  array<int, string>  $middleware
      */
-    private function requiresWebAuth(array $middleware): bool
+    protected function requiresWebAuth(array $middleware): bool
     {
         foreach ($middleware as $entry) {
             if ($entry === 'auth' || str_starts_with($entry, 'auth:') || str_contains($entry, 'Authenticate')) {
@@ -188,7 +158,7 @@ class GetRoutesShadowTest extends TestCase
         return false;
     }
 
-    private function isApiRoute(IlluminateRoute $route): bool
+    protected function isApiRoute(IlluminateRoute $route): bool
     {
         return str_starts_with($route->uri(), 'api/');
     }
@@ -206,7 +176,7 @@ class GetRoutesShadowTest extends TestCase
      *     user: User
      * }
      */
-    private function createFixtures(): array
+    protected function createFixtures(): array
     {
         $client = Client::query()->create([
             'name' => 'Unidad Editorial',
@@ -345,3 +315,36 @@ class GetRoutesShadowTest extends TestCase
         ];
     }
 }
+
+pest()->extend(GetRoutesShadowTest::class);
+
+test('all get routes do not return server errors', function (): void {
+    Notification::fake();
+    $this->fixtures = $this->createFixtures();
+
+    $routes = collect(Route::getRoutes()->getRoutes())
+        ->filter(fn (IlluminateRoute $route): bool => in_array('GET', $route->methods(), true))
+        ->reject(fn (IlluminateRoute $route): bool => $this->shouldSkipRoute($route))
+        ->values();
+
+    $failures = [];
+
+    /** @var IlluminateRoute $route */
+    foreach ($routes as $route) {
+        $uri = $this->buildUri($route);
+        $response = $this->hitRoute($route, $uri);
+        $status = $response->getStatusCode();
+
+        if ($status >= Response::HTTP_INTERNAL_SERVER_ERROR) {
+            $failures[] = sprintf(
+                '[%s] %s (%s) -> %d',
+                implode('|', $route->methods()),
+                $route->uri(),
+                $route->getName() ?? 'unnamed',
+                $status
+            );
+        }
+    }
+
+    $this->assertSame([], $failures, "GET shadow test found server errors:\n".implode("\n", $failures));
+});

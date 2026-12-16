@@ -14,79 +14,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-class BackofficeFormsFluxTest extends TestCase
+abstract class BackofficeFormsFluxTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_all_backoffice_forms_render_with_flux_fields(): void
-    {
-        [$admin, $partner, $campaign, $product, $user, $registration] = $this->createBackofficeScenario();
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('users.create'))
-            ->assertOk()->assertSee('Nuevo Usuario')->assertSeeHtml('data-flux-field');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('users.edit', ['user' => $user]))
-            ->assertOk()->assertSee('Editar Usuario')->assertSeeHtml('data-flux-field');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('products.create'))
-            ->assertOk()->assertSee('Nuevo Producto')->assertSeeHtml('data-flux-field');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('products.edit', ['product' => $product]))
-            ->assertOk()->assertSee('Editar Producto')->assertSeeHtml('data-flux-field');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('partners.create'))
-            ->assertOk()->assertSee('Nueva Cabecera')->assertSeeHtml('data-flux-field');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('partners.edit', ['partner' => $partner]))
-            ->assertOk()->assertSee('Editar Cabecera')->assertSeeHtml('data-flux-field');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('campaigns.create'))
-            ->assertOk()->assertSee('Nueva Campaña')->assertSeeHtml('data-flux-field');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('campaigns.edit', ['campaign' => $campaign]))
-            ->assertOk()->assertSee('Editar Campaña')->assertSeeHtml('data-flux-field');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('registrations.create'))
-            ->assertOk()->assertSee('Nueva Inscripción')->assertSeeHtml('data-flux-field');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('registrations.edit', ['registration' => $registration]))
-            ->assertOk()->assertSee('Editar Inscripción')->assertSeeHtml('data-flux-field');
-    }
 
     /**
      * @return array{0: User, 1: Partner, 2: Campaign, 3: Product, 4: User, 5: Registration}
      */
-    private function createBackofficeScenario(): array
+    protected function createBackofficeScenario(): array
     {
         $client = Client::query()->create([
             'name' => 'Unidad Editorial',
@@ -186,3 +121,69 @@ class BackofficeFormsFluxTest extends TestCase
         return [$admin, $partner, $campaign, $product, $user, $registration];
     }
 }
+
+pest()->extend(BackofficeFormsFluxTest::class);
+
+test('all backoffice forms render with flux fields', function (): void {
+    [$admin, $partner, $campaign, $product, $user, $registration] = $this->createBackofficeScenario();
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('users.create'))
+        ->assertOk()->assertSee('Nuevo Usuario')->assertSeeHtml('data-flux-field');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('users.edit', ['user' => $user]))
+        ->assertOk()->assertSee('Editar Usuario')->assertSeeHtml('data-flux-field');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('products.create'))
+        ->assertOk()->assertSee('Nuevo Producto')->assertSeeHtml('data-flux-field');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('products.edit', ['product' => $product]))
+        ->assertOk()->assertSee('Editar Producto')->assertSeeHtml('data-flux-field');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('partners.create'))
+        ->assertOk()->assertSee('Nueva Cabecera')->assertSeeHtml('data-flux-field');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('partners.edit', ['partner' => $partner]))
+        ->assertOk()->assertSee('Editar Cabecera')->assertSeeHtml('data-flux-field');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('campaigns.create'))
+        ->assertOk()->assertSee('Nueva Campaña')->assertSeeHtml('data-flux-field');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('campaigns.edit', ['campaign' => $campaign]))
+        ->assertOk()->assertSee('Editar Campaña')->assertSeeHtml('data-flux-field');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('registrations.create'))
+        ->assertOk()->assertSee('Nueva Inscripción')->assertSeeHtml('data-flux-field');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('registrations.edit', ['registration' => $registration]))
+        ->assertOk()->assertSee('Editar Inscripción')->assertSeeHtml('data-flux-field');
+});

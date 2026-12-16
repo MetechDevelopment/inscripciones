@@ -13,10 +13,7 @@ class CheckoutCreated extends Mailable
     use Queueable;
     use SerializesModels;
 
-    /**
-     * @var Checkout
-     */
-    public $checkout;
+    public Checkout $checkout;
 
     /** @param list<int> $acknowledgementProductIds */
     public function __construct(Checkout $checkout, public array $acknowledgementProductIds = [])
@@ -31,10 +28,8 @@ class CheckoutCreated extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): self
     {
         $partner = $this->checkout->campaign->partner;
 
@@ -48,13 +43,16 @@ class CheckoutCreated extends Mailable
         $fromAddress = $this->checkout->campaign->from_address;
         $fromName = $this->checkout->campaign->from_name;
 
-        return $this->subject('Solicitud registrada')
+        $this->subject('Solicitud registrada')
             ->from($fromAddress, $fromName)
             ->with([
                 'partner' => $partner,
                 'acknowledgementEventNames' => $this->checkout->products->unique('id')->pluck('name')->implode(', '),
-            ])
-            ->view('emails.'.$folder.'.checkouts.created')
-            ->text('emails.'.$folder.'.checkouts.created_plain');
+            ]);
+
+        $this->view = 'emails.'.$folder.'.checkouts.created';
+        $this->textView = 'emails.'.$folder.'.checkouts.created_plain';
+
+        return $this;
     }
 }

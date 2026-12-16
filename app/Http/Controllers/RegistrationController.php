@@ -18,6 +18,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use LogicException;
+use RuntimeException;
 
 class RegistrationController extends Controller
 {
@@ -44,13 +47,13 @@ class RegistrationController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $request->validate([
             'user_id' => [
                 'required',
                 'exists:users,id',
-                Rule::unique('registrations')->where(function ($query) use ($request) {
+                Rule::unique('registrations')->where(function (\Illuminate\Database\Query\Builder $query) use ($request): \Illuminate\Database\Query\Builder {
                     return $query->where('user_id', $request->user_id)
                         ->where('product_id', $request->product_id);
                 }),
@@ -88,13 +91,13 @@ class RegistrationController extends Controller
         ]);
     }
 
-    public function update(Request $request, Registration $registration)
+    public function update(Request $request, Registration $registration): RedirectResponse
     {
         $request->validate([
             'user_id' => [
                 'required',
                 'exists:users,id',
-                Rule::unique('registrations')->where(function ($query) use ($request) {
+                Rule::unique('registrations')->where(function (\Illuminate\Database\Query\Builder $query) use ($request): \Illuminate\Database\Query\Builder {
                     return $query->where('user_id', $request->user_id)
                         ->where('product_id', $request->product_id);
                 }),
@@ -124,7 +127,7 @@ class RegistrationController extends Controller
 
         $user = User::query()->where('email', $request->email)->first();
 
-        if (! $user) {
+        if ($user === null) {
             $user = User::query()->create([
                 'name' => $request->name,
                 'last_name' => $request->last_name,
@@ -159,7 +162,14 @@ class RegistrationController extends Controller
             $registration->checkout->apply($action);
             $registration->checkout->save();
         } else {
-            $registration->$action();
+            match ($action) {
+                'accept' => $registration->accept(),
+                'deny' => $registration->deny(),
+                'cancel' => $registration->cancel(),
+                'pay' => $registration->pay(),
+                'invite' => $registration->invite(),
+                default => throw new LogicException('Unsupported registration action.'),
+            };
         }
 
         if ($action === 'deny') {
@@ -176,11 +186,11 @@ class RegistrationController extends Controller
         return back();
     }
 
-    public function destroy(Registration $registration)
+    public function destroy(Registration $registration): RedirectResponse
     {
         $checkout = $registration->checkout()->where('status', '!=', 'disabled')->first();
 
-        if ($checkout) {
+        if ($checkout !== null) {
             $checkout->delete();
         }
 
@@ -189,7 +199,7 @@ class RegistrationController extends Controller
         return to_route('registrations.index');
     }
 
-    public function import(Request $request)
+    public function import(Request $request): RedirectResponse
     {
         $request->validate([
             'import' => ['required', 'mimes:csv,txt'],
@@ -201,17 +211,20 @@ class RegistrationController extends Controller
 
         $errors = [];
         $fileName = $request->file('import')->store('registrations/import');
+        throw_if($fileName === false, RuntimeException::class, 'Unable to store the registration import.');
         $path = Storage::disk('local')->path($fileName);
 
         $delimiter = $this->detectDelimiter($path);
 
-        $data = array_map(function ($v) use ($delimiter): array {
+        $lines = file($path);
+        throw_if($lines === false, RuntimeException::class, 'Unable to read the registration import.');
+        $data = array_map(function (string $v) use ($delimiter): array {
             return str_getcsv($v, $delimiter);
-        }, file($path));
+        }, $lines);
 
-        $headers = array_shift($data);
+        $headers = array_shift($data) ?? [];
 
-        if (! in_array('name', $headers) || ! in_array('last_name', $headers) || ! in_array('email', $headers) || ! in_array('type', $headers)) {
+        if (! in_array('name', $headers, true) || ! in_array('last_name', $headers, true) || ! in_array('email', $headers, true) || ! in_array('type', $headers, true)) {
             $errors[] = 'El archivo debe contener las columnas: name, last_name, email y type';
         }
 
@@ -235,61 +248,57 @@ class RegistrationController extends Controller
                 $filteredData = [...$import];
                 unset($filteredData['name'], $filteredData['last_name'], $filteredData['email'], $filteredData['type'], $filteredData['company'], $filteredData['position']);
 
-                if ($user) {
-                    $product = Product::query()->findOrFail($request->product_id);
-                    $amount = $product->price;
+                $product = Product::query()->findOrFail($request->integer('product_id'));
+                $amount = $product->price;
 
-                    $checkout = Checkout::query()->where('user_id', $user->id)
-                        ->whereHas('products', function (Builder $query) use ($product): void {
-                            $query->where('products.id', $product->id);
-                        })->first();
+                $checkout = Checkout::query()->where('user_id', $user->id)
+                    ->whereHas('products', function (Builder $query) use ($product): void {
+                        $query->where('products.id', $product->id);
+                    })->first();
 
-                    if (! $checkout || ($product->max_quantity > 1 || $product->max_quantity === 0)) {
-                        $registrationsCount = 0;
+                if ($checkout === null || ($product->max_quantity > 1 || $product->max_quantity === 0)) {
+                    $registrationsCount = 0;
 
-                        if (! $checkout) {
-                            $checkout = Checkout::query()->create([
-                                'user_id' => $user->id,
-                                'amount' => $amount,
-                                'token' => Str::random(64),
-                            ]);
-                        } else {
-                            $registrationsCount = $checkout->registrations()->count();
+                    if ($checkout === null) {
+                        $checkout = Checkout::query()->create([
+                            'user_id' => $user->id,
+                            'amount' => $amount,
+                            'token' => Str::random(64),
+                        ]);
+                    } else {
+                        $registrationsCount = $checkout->registrations()->count();
+                    }
+
+                    if ($product->max_quantity > $registrationsCount) {
+                        $user->registrations()->create([
+                            'product_id' => $product->id,
+                            'checkout_id' => $checkout->id,
+                            'promo' => $request->promo,
+                            'type' => $import['type'],
+                            'metadata' => $filteredData,
+                        ]);
+
+                        $firstAction = $product->first_action;
+
+                        if ($import['type'] !== 'asistente') {
+                            $firstAction = 'pay';
                         }
 
-                        if ($product->max_quantity > $registrationsCount) {
-                            $user->registrations()->create([
-                                'product_id' => $product->id,
-                                'checkout_id' => $checkout->id,
-                                'promo' => $request->promo,
-                                'type' => $import['type'],
-                                'metadata' => $filteredData,
-                            ]);
+                        $checkout = $checkout->fresh();
 
-                            $firstAction = $product->first_action;
-
-                            if ($import['type'] !== 'asistente') {
-                                $firstAction = 'pay';
-                            }
-
-                            $checkout = $checkout->fresh();
-
-                            if ($firstAction) {
-                                $checkout->apply($firstAction);
-                                $checkout->save();
-                            } else {
-                                event(new CheckoutCreatedEvent($checkout));
-
-                                $checkout->user->notify(new CheckoutCreated($checkout));
-                            }
+                        if (! in_array($firstAction, [null, '', '0'], true)) {
+                            $checkout->apply($firstAction);
+                            $checkout->save();
                         } else {
-                            $errors[$index] = implode(separator: ' ', array: $import).': Registro duplicado';
+                            event(new CheckoutCreatedEvent($checkout));
+
+                            $checkout->user->notify(new CheckoutCreated($checkout));
                         }
                     } else {
                         $errors[$index] = implode(separator: ' ', array: $import).': Registro duplicado';
                     }
                 } else {
-                    $errors[$index] = implode(separator: ' ', array: $import).': Datos no válidos';
+                    $errors[$index] = implode(separator: ' ', array: $import).': Registro duplicado';
                 }
             }
         }
@@ -307,13 +316,17 @@ class RegistrationController extends Controller
         return back()->with('success', '<strong>Registros añadidos correctamente</strong>');
     }
 
-    private function detectDelimiter($csvFile): string
+    private function detectDelimiter(string $csvFile): string
     {
         $delimiters = [';' => 0, ',' => 0, "\t" => 0, '|' => 0];
 
         $handle = fopen($csvFile, 'r');
+        throw_if($handle === false, RuntimeException::class, 'Unable to open the registration import.');
         $firstLine = fgets($handle);
         fclose($handle);
+        if ($firstLine === false) {
+            throw ValidationException::withMessages(['import' => 'El archivo no contiene una cabecera válida.']);
+        }
         foreach ($delimiters as $delimiter => &$count) {
             $count = count(str_getcsv($firstLine, $delimiter));
         }

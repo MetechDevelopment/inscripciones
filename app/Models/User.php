@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
 use App\Services\MailSafetyLimits;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Log;
@@ -50,7 +52,10 @@ use Throwable;
 class User extends Authenticatable
 {
     use HasApiTokens;
+
+    /** @use HasFactory<UserFactory> */
     use HasFactory;
+
     use HasPublicId;
     use Notifiable;
     use UsesTenantConnection;
@@ -97,24 +102,30 @@ class User extends Authenticatable
 
     /**
      * Get the addresses for the user
+     *
+     * @return HasMany<Address, $this>
      */
-    public function addresses()
+    public function addresses(): HasMany
     {
         return $this->hasMany(Address::class);
     }
 
     /**
      * Get the checkouts for the user
+     *
+     * @return HasMany<Checkout, $this>
      */
-    public function checkouts()
+    public function checkouts(): HasMany
     {
         return $this->hasMany(Checkout::class);
     }
 
     /**
      * Get all of the invoices for the user.
+     *
+     * @return HasManyThrough<Invoice, Checkout, $this>
      */
-    public function invoices()
+    public function invoices(): HasManyThrough
     {
         return $this->hasManyThrough(Invoice::class, Checkout::class);
     }
@@ -129,16 +140,18 @@ class User extends Authenticatable
         return $this->hasMany(Registration::class);
     }
 
+    /** @return Attribute<string, never> */
     protected function fullName(): Attribute
     {
-        return Attribute::make(get: function (): string {
+        return Attribute::get(function (): string {
             return sprintf('%s %s', $this->name, $this->last_name);
         });
     }
 
+    /** @return Attribute<string, never> */
     protected function fullNameUppercase(): Attribute
     {
-        return Attribute::make(get: function (): string {
+        return Attribute::get(function (): string {
             return $this->name.' '.strtoupper($this->last_name);
         });
     }

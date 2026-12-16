@@ -13,10 +13,7 @@ class RegistrationPaid extends Mailable
     use Queueable;
     use SerializesModels;
 
-    /**
-     * @var Registration
-     */
-    public $registration;
+    public Registration $registration;
 
     /**
      * Create a new message instance.
@@ -28,10 +25,8 @@ class RegistrationPaid extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): self
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
@@ -43,9 +38,12 @@ class RegistrationPaid extends Mailable
         $fromAddress = $this->registration->campaign->from_address;
         $fromName = $this->registration->campaign->from_name;
 
-        return $this->subject('Bienvenido al '.$this->registration->product->name)
-            ->from($fromAddress, $fromName)
-            ->view('emails.'.$folder.'.registrations.paid')
-            ->text('emails.'.$folder.'.registrations.paid_plain');
+        $this->subject('Bienvenido al '.$this->registration->product->name)
+            ->from($fromAddress, $fromName);
+
+        $this->view = 'emails.'.$folder.'.registrations.paid';
+        $this->textView = 'emails.'.$folder.'.registrations.paid_plain';
+
+        return $this;
     }
 }

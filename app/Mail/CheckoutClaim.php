@@ -16,10 +16,7 @@ class CheckoutClaim extends Mailable implements ShouldQueue
 
     public int $tries = 1;
 
-    /**
-     * @var Checkout
-     */
-    public $checkout;
+    public Checkout $checkout;
 
     /**
      * Create a new message instance.
@@ -31,10 +28,8 @@ class CheckoutClaim extends Mailable implements ShouldQueue
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): self
     {
         $partner = $this->checkout->campaign->partner;
 
@@ -49,9 +44,12 @@ class CheckoutClaim extends Mailable implements ShouldQueue
         $fromAddress = $this->checkout->campaign->from_address;
         $fromName = $this->checkout->campaign->from_name;
 
-        return $this->subject('Facturación incompleta')
-            ->from($fromAddress, $fromName)
-            ->view('emails.'.$folder.'.checkouts.claim')
-            ->text('emails.'.$folder.'.checkouts.claim_plain');
+        $this->subject('Facturación incompleta')
+            ->from($fromAddress, $fromName);
+
+        $this->view = 'emails.'.$folder.'.checkouts.claim';
+        $this->textView = 'emails.'.$folder.'.checkouts.claim_plain';
+
+        return $this;
     }
 }

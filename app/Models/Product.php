@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -58,28 +59,29 @@ use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 ])]
 class Product extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
+
     use HasPublicId;
     use UsesTenantConnection;
 
     /**
      * The "booted" method of the model.
-     *
-     * @return void
      */
-    protected static function booted()
+    protected static function booted(): void
     {
-        static::creating(function ($model): void {
-            $model->price = $model->price ?: 0.00;
+        static::creating(function (Product $model): void {
+            $price = $model->price;
+            $model->price = in_array($price, [null, false, 0, 0.0, '', '0'], true) ? 0.00 : $price;
         });
     }
 
     /**
      * Get the product discounts
      *
-     * @return MorphMany
+     * @return MorphMany<Discount, $this>
      */
-    public function discounts()
+    public function discounts(): MorphMany
     {
         return $this->morphMany(Discount::class, 'discountable');
     }
@@ -87,9 +89,9 @@ class Product extends Model
     /**
      * Get the campaign that owns the product.
      *
-     * @return BelongsTo
+     * @return BelongsTo<Campaign, $this>
      */
-    public function campaign()
+    public function campaign(): BelongsTo
     {
         return $this->belongsTo(Campaign::class);
     }
@@ -97,9 +99,9 @@ class Product extends Model
     /**
      * Get the checkouts for the product
      *
-     * @return HasManyThrough
+     * @return HasManyThrough<Checkout, Registration, $this>
      */
-    public function checkouts()
+    public function checkouts(): HasManyThrough
     {
         return $this->hasManyThrough(Checkout::class, Registration::class, 'product_id', 'id', 'id', 'checkout_id');
     }
@@ -107,9 +109,9 @@ class Product extends Model
     /**
      * The partners that belong to the product.
      *
-     * @return HasOneThrough
+     * @return HasOneThrough<Partner, Campaign, $this>
      */
-    public function partner()
+    public function partner(): HasOneThrough
     {
         return $this->hasOneThrough(Partner::class, Campaign::class, 'partner_id', 'id', 'campaign_id');
     }
@@ -117,9 +119,9 @@ class Product extends Model
     /**
      * Get the registrations for the product.
      *
-     * @return HasMany
+     * @return HasMany<Registration, $this>
      */
-    public function registrations()
+    public function registrations(): HasMany
     {
         return $this->hasMany(Registration::class);
     }
@@ -128,17 +130,18 @@ class Product extends Model
      * Scope a query to only include active products.
      *
      * @param  Builder<static>  $query
-     * @return Builder
+     * @return Builder<static>
      */
     #[Scope]
-    protected function active($query)
+    protected function active(Builder $query): Builder
     {
         return $query->where('end_date', '>', Date::now());
     }
 
+    /** @return Attribute<int, never> */
     protected function newRegistrationsCount(): Attribute
     {
-        return Attribute::make(get: function ($value) {
+        return Attribute::get(function (mixed $value): int {
             if ($value !== null) {
                 return (int) $value;
             }
@@ -149,9 +152,10 @@ class Product extends Model
         });
     }
 
+    /** @return Attribute<int, never> */
     protected function registrationsAcceptedCount(): Attribute
     {
-        return Attribute::make(get: function ($value) {
+        return Attribute::get(function (mixed $value): int {
             if ($value !== null) {
                 return (int) $value;
             }
@@ -164,9 +168,10 @@ class Product extends Model
         });
     }
 
+    /** @return Attribute<int, never> */
     protected function registrationsVerifiedCount(): Attribute
     {
-        return Attribute::make(get: function ($value) {
+        return Attribute::get(function (mixed $value): int {
             if ($value !== null) {
                 return (int) $value;
             }
@@ -177,9 +182,10 @@ class Product extends Model
         });
     }
 
+    /** @return Attribute<int, never> */
     protected function registrationsPendingCount(): Attribute
     {
-        return Attribute::make(get: function ($value) {
+        return Attribute::get(function (mixed $value): int {
             if ($value !== null) {
                 return (int) $value;
             }
@@ -193,9 +199,10 @@ class Product extends Model
         });
     }
 
+    /** @return Attribute<int, never> */
     protected function registrationsPaidCount(): Attribute
     {
-        return Attribute::make(get: function ($value) {
+        return Attribute::get(function (mixed $value): int {
             if ($value !== null) {
                 return (int) $value;
             }
@@ -206,9 +213,10 @@ class Product extends Model
         });
     }
 
+    /** @return Attribute<int, never> */
     protected function registrationsDeniedCount(): Attribute
     {
-        return Attribute::make(get: function ($value) {
+        return Attribute::get(function (mixed $value): int {
             if ($value !== null) {
                 return (int) $value;
             }
@@ -219,9 +227,10 @@ class Product extends Model
         });
     }
 
+    /** @return Attribute<int, never> */
     protected function registrationsCancelledCount(): Attribute
     {
-        return Attribute::make(get: function ($value) {
+        return Attribute::get(function (mixed $value): int {
             if ($value !== null) {
                 return (int) $value;
             }
@@ -232,16 +241,18 @@ class Product extends Model
         });
     }
 
+    /** @return Attribute<int, never> */
     protected function registrationsEntourageCount(): Attribute
     {
-        return Attribute::make(get: function (): int {
+        return Attribute::get(function (): int {
             $count = 0;
             $registrations = $this->registrations()
                 ->where('registrations.status', 'paid')
                 ->get();
             foreach ($registrations as $registration) {
-                if (! empty($registration->metadata['entourage'])) {
-                    $count += count($registration->metadata['entourage']) + 1;
+                $entourage = $registration->metadata['entourage'] ?? null;
+                if (! in_array($entourage, [null, [], false, '', '0', 0, 0.0], true)) {
+                    $count += count($entourage) + 1;
                 } else {
                     $count += 1;
                 }

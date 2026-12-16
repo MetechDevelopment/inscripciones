@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -23,9 +24,9 @@ class UserFactory extends Factory
     /**
      * Define the model's default state.
      *
-     * @return array
+     * @return array{name: string, last_name: string, email: string, email_verified_at: Carbon, password: string, remember_token: string}
      */
-    public function definition()
+    public function definition(): array
     {
         return [
             'name' => fake()->name(),

@@ -10,6 +10,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use UnexpectedValueException;
 
 class Table extends Component
 {
@@ -39,7 +40,11 @@ class Table extends Component
 
         $users = User::query()->where('role', $role)
             ->when(trim($this->search) !== '', function (Builder $query): void {
-                foreach (preg_split('/\s+/u', trim($this->search)) as $term) {
+                $terms = preg_split('/\s+/u', trim($this->search));
+
+                throw_if($terms === false, UnexpectedValueException::class, 'Unable to split search terms.');
+
+                foreach ($terms as $term) {
                     $query->whereAny(['name', 'last_name', 'email', 'tax_id', 'phone', 'company', 'position'], 'like', '%'.$term.'%');
                 }
             })

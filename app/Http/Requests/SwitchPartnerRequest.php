@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\PartnerAccess;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Stringable;
 
 class SwitchPartnerRequest extends FormRequest
 {
@@ -27,6 +28,7 @@ class SwitchPartnerRequest extends FormRequest
         return $this->availablePartners !== [];
     }
 
+    /** @return array<string, list<string|\Illuminate\Contracts\Validation\Rule|Stringable>> */
     public function rules(): array
     {
         return [

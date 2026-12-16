@@ -12,12 +12,14 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\OneTimePasswords\Actions\CreateOneTimePasswordAction;
+use TypeError;
 
 class CreateInternalOneTimePassword extends CreateOneTimePasswordAction
 {
-    /** @param User $user */
     public function execute(Authenticatable $user, ?int $expiresInMinutes = null, ?Request $request = null): InternalOneTimePassword
     {
+        throw_unless($user instanceof User, TypeError::class, 'Internal one-time passwords require an application user.');
+
         $request ??= request();
 
         return $user->getConnection()->transaction(function () use ($user, $request): InternalOneTimePassword {
@@ -35,11 +37,11 @@ class CreateInternalOneTimePassword extends CreateOneTimePasswordAction
                 ->lockForUpdate()->first();
             $context = InternalOneTimePassword::context($request, $user);
 
-            if ($otp && ($otp->origin_properties !== $context || $otp->attempts >= 5 || $otp->created_at->lt(now()->subMinutes(15)))) {
+            if ($otp !== null && ($otp->origin_properties !== $context || $otp->attempts >= 5 || $otp->created_at->lt(now()->subMinutes(15)))) {
                 throw ValidationException::withMessages(['code' => 'Inicia sesión de nuevo para solicitar un código.']);
             }
 
-            if (! $otp) {
+            if ($otp === null) {
                 InternalOneTimePassword::query()->where('authenticatable_type', User::class)
                     ->where('authenticatable_id', $user->getKey())->update(['expires_at' => now()]);
                 $otp = new InternalOneTimePassword([

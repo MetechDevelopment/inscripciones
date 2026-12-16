@@ -15,10 +15,8 @@ class RouteServiceProvider extends ServiceProvider
      * The path to the "home" route for your application.
      *
      * This is used by Laravel authentication to redirect users after login.
-     *
-     * @var string
      */
-    public const HOME = '/dashboard';
+    public const string HOME = '/dashboard';
 
     /**
      * The controller namespace for the application.
@@ -49,12 +47,10 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Configure the rate limiters for the application.
-     *
-     * @return void
      */
-    protected function configureRateLimiting()
+    protected function configureRateLimiting(): void
     {
-        RateLimiter::for('api', function (Request $request) {
+        RateLimiter::for('api', function (Request $request): Limit {
             if ($request->routeIs('api.verify') && $request->user() !== null) {
                 $token = $request->user()->currentAccessToken();
                 $identity = $token instanceof PersonalAccessToken && $token->getKey() !== null
@@ -64,7 +60,9 @@ class RouteServiceProvider extends ServiceProvider
                 return Limit::perMinute(600)->by('verify:'.$request->getHost().':'.$identity);
             }
 
-            return Limit::perMinute(30)->by($request->user()?->id ?: $request->ip());
+            $userId = $request->user()?->id;
+
+            return Limit::perMinute(30)->by(in_array($userId, [null, 0, '0', ''], true) ? $request->ip() : $userId);
         });
     }
 }

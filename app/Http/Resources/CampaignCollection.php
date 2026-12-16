@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class CampaignCollection extends ResourceCollection
 {
+    /** @return array{data: array<int, array{id: string, name: string, image: string|null, url: string}>} */
     public function toArray(Request $request): array
     {
         return [

@@ -18,184 +18,11 @@ use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyExceptio
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class LivewireInvoiceTableTest extends TestCase
+abstract class LivewireInvoiceTableTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_both_lists_are_paginated_in_the_database_and_preload_row_relations(): void
-    {
-        $product = $this->product('Evento Finanzas');
-        $oldestPending = $this->invoice($product);
-        $oldestBilled = $this->invoice($product, true);
-        for ($i = 0; $i < 25; $i++) {
-            $this->invoice($product);
-            $this->invoice($product, true);
-        }
-        $actor = User::factory()->create(['role' => 'financial']);
-
-        foreach ([false => $oldestPending, true => $oldestBilled] as $billed => $oldest) {
-            DB::connection()->enableQueryLog();
-            DB::connection()->flushQueryLog();
-            $table = Livewire::actingAs($actor)->test(Table::class, ['billed' => (bool) $billed]);
-            $queries = DB::connection()->getQueryLog();
-            DB::connection()->disableQueryLog();
-
-            $table->assertViewHas('invoices', function ($invoices): bool {
-                $this->assertSame(26, $invoices->total());
-                $this->assertCount(25, $invoices);
-                foreach ($invoices as $invoice) {
-                    $this->assertTrue($invoice->relationLoaded('checkout'));
-                    $this->assertTrue($invoice->relationLoaded('address'));
-                    $this->assertTrue($invoice->checkout->relationLoaded('user'));
-                    $this->assertTrue($invoice->checkout->relationLoaded('products'));
-                }
-
-                return true;
-            });
-            $this->assertLessThanOrEqual(8, count($queries), 'Rendering 25 invoices must not run queries per row.');
-            $this->assertTrue(collect($queries)->contains(fn (array $query): bool => str_contains(strtolower($query['query']), 'limit 25')));
-            $table->assertDontSee($oldest->checkout->user->email);
-            $table->call('gotoPage', 2, $billed ? 'billed-page' : 'pending-page');
-            $table->assertSee($oldest->checkout->user->email);
-            $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->count() === 1);
-        }
-
-        $this->actingAsWebUser($actor)->get(route('invoices.index', ['pending-page' => 2]))
-            ->assertOk()
-            ->assertSee($oldestPending->checkout->user->email)
-            ->assertDontSee($oldestBilled->checkout->user->email);
-    }
-
-    public function test_search_finds_records_outside_the_first_page_and_resets_pagination(): void
-    {
-        $product = $this->product('Congreso Finanzas');
-        $match = $this->invoice($product, true);
-        $match->forceFill(['number' => 'INV-NEEDLE'])->save();
-        $match->checkout->user->update(['name' => 'Ana', 'last_name' => 'Gomez']);
-        for ($i = 0; $i < 25; $i++) {
-            $this->invoice($product, true);
-        }
-
-        $table = Livewire::actingAs(User::factory()->create(['role' => 'financial']))
-            ->test(Table::class, ['billed' => true]);
-        $table->assertDontSee('INV-NEEDLE');
-        $table->call('gotoPage', 2, 'billed-page')->assertSee('INV-NEEDLE');
-        foreach (['INV-NEEDLE', $match->checkout->user->email, 'Ana Gomez'] as $term) {
-            $table->set('search', $term)->assertSet('paginators.billed-page', 1)->assertSee('INV-NEEDLE');
-            $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->total() === 1);
-        }
-        $table->set('search', 'Congreso Finanzas');
-        $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->total() === 26);
-        $table->set('search', 'no-such-result')->assertSee('No hay facturas que coincidan con la búsqueda.');
-        $table->set('search', '   ');
-        $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->total() === 26);
-    }
-
-    public function test_page_sizes_are_bounded_and_reset_only_the_correct_paginator(): void
-    {
-        $product = $this->product('Evento');
-        for ($i = 0; $i < 26; $i++) {
-            $this->invoice($product);
-        }
-        $table = Livewire::actingAs(User::factory()->create(['role' => 'admin']))->test(Table::class);
-        $table->call('gotoPage', 2, 'pending-page');
-        $table->set('perPage', 50)->assertSet('paginators.pending-page', 1);
-        $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->count() === 26);
-        $table->set('perPage', 100000)->assertStatus(422);
-    }
-
-    public function test_pending_eligibility_and_export_are_preserved_while_searching(): void
-    {
-        $product = $this->product('Evento');
-        $eligible = $this->invoice($product);
-        $zero = $this->invoice($product);
-        $zero->checkout->update(['amount' => 0]);
-
-        $excluded = $this->invoice($product);
-        $excluded->update(['to_bill' => false]);
-
-        $numbered = $this->invoice($product);
-        $numbered->forceFill(['number' => 'PARTIAL'])->save();
-        $this->invoice($product, true);
-
-        $table = Livewire::actingAs(User::factory()->create(['role' => 'financial']))->test(Table::class);
-        $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->modelKeys() === [$eligible->id]);
-        $table->assertSee('Editar')->assertSee('Generar lote de facturación');
-        $table->set('search', 'no-such-result')->assertSee('Generar lote de facturación');
-
-        $billed = Livewire::test(Table::class, ['billed' => true]);
-        $billed->assertViewHas('invoices', fn ($invoices): bool => $invoices->total() === 1);
-        $billed->assertDontSee('Editar')->assertDontSee('Generar lote de facturación');
-    }
-
-    public function test_global_batch_requires_the_previewed_set_and_moves_entries_to_sent(): void
-    {
-        Storage::fake('local');
-        $actor = User::factory()->create(['role' => 'financial']);
-        $one = $this->invoice($this->product('Campaña A'));
-        $table = Livewire::actingAs($actor)->test(Table::class, ['campaignId' => $one->checkout->products->firstOrFail()->campaign_id]);
-        $oldSignature = $table->viewData('batchSignature');
-        $two = $this->invoice($this->product('Campaña B'));
-
-        $this->actingAsWebUser($actor)->post(route('invoices.export'), ['batch' => $oldSignature])->assertSessionHas('warning');
-        $this->assertNull($one->fresh()->billed_at);
-        $table->set('search', $one->checkout->user->email)->assertViewHas('batchCount', 2);
-        $batch = $table->viewData('batchSignature');
-        $this->post(route('invoices.export'), ['batch' => $batch])->assertDownload();
-        $this->assertNotNull($two->fresh()->billed_at);
-        $table->set('section', 'sent')->assertSee($one->checkout->user->email)->assertDontSee($two->checkout->user->email);
-        $this->post(route('invoices.export'), ['batch' => $batch])->assertSessionHas('warning');
-    }
-
-    public function test_campaign_filter_and_billed_date_order_are_preserved(): void
-    {
-        $first = $this->product('Primera campaña');
-        $other = $this->product('Segunda campaña');
-        $older = $this->invoice($first, true);
-        $older->forceFill(['billed_at' => now()->subDay()])->save();
-        $newer = $this->invoice($first, true);
-        $foreign = $this->invoice($other, true);
-
-        $table = Livewire::actingAs(User::factory()->create(['role' => 'financial']))
-            ->test(Table::class, ['billed' => true, 'campaignId' => $first->campaign_id]);
-        $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->modelKeys() === [$newer->id, $older->id]);
-        $table->set('search', $foreign->checkout->user->email);
-        $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->isEmpty());
-    }
-
-    public function test_client_cannot_change_the_campaign_scope(): void
-    {
-        $this->expectException(CannotUpdateLockedPropertyException::class);
-        Livewire::actingAs(User::factory()->create(['role' => 'admin']))->test(Table::class)->set('campaignId', 99);
-    }
-
-    public function test_client_cannot_change_the_billing_scope(): void
-    {
-        $this->expectException(CannotUpdateLockedPropertyException::class);
-        Livewire::actingAs(User::factory()->create(['role' => 'admin']))->test(Table::class)->set('billed', true);
-    }
-
-    public function test_search_rechecks_authorization(): void
-    {
-        $user = User::factory()->create(['role' => 'financial']);
-        $table = Livewire::actingAs($user)->test(Table::class);
-        $user->update(['role' => 'staff']);
-        $table->set('search', 'anything')->assertForbidden();
-    }
-
-    public function test_guests_cannot_render_invoices(): void
-    {
-        Livewire::test(Table::class)->assertForbidden();
-    }
-
-    public function test_campaign_query_parameter_is_validated(): void
-    {
-        $this->actingAsWebUser(User::factory()->create(['role' => 'financial']))
-            ->getJson(route('invoices.index', ['campaign' => 'invalid']))
-            ->assertUnprocessable()->assertJsonValidationErrors('campaign');
-    }
-
-    private function product(string $name): Product
+    protected function product(string $name): Product
     {
         $campaign = Campaign::query()->forceCreate([
             'name' => $name, 'folder' => fake()->uuid(),
@@ -211,7 +38,7 @@ class LivewireInvoiceTableTest extends TestCase
         ]);
     }
 
-    private function invoice(Product $product, bool $billed = false): Invoice
+    protected function invoice(Product $product, bool $billed = false): Invoice
     {
         $user = User::factory()->create(['role' => 'customer']);
         $address = Address::query()->forceCreate([
@@ -235,3 +62,165 @@ class LivewireInvoiceTableTest extends TestCase
         ]);
     }
 }
+
+pest()->extend(LivewireInvoiceTableTest::class);
+
+test('both lists are paginated in the database and preload row relations', function (): void {
+    $product = $this->product('Evento Finanzas');
+    $oldestPending = $this->invoice($product);
+    $oldestBilled = $this->invoice($product, true);
+    for ($i = 0; $i < 25; $i++) {
+        $this->invoice($product);
+        $this->invoice($product, true);
+    }
+    $actor = User::factory()->create(['role' => 'financial']);
+
+    foreach ([[false, $oldestPending], [true, $oldestBilled]] as [$billed, $oldest]) {
+        DB::connection()->enableQueryLog();
+        DB::connection()->flushQueryLog();
+        $table = Livewire::actingAs($actor)->test(Table::class, ['billed' => $billed]);
+        $queries = DB::connection()->getQueryLog();
+        DB::connection()->disableQueryLog();
+
+        $table->assertViewHas('invoices', function ($invoices): bool {
+            expect($invoices->total())->toBe(26)
+                ->and($invoices)->toHaveCount(25);
+            foreach ($invoices as $invoice) {
+                expect($invoice->relationLoaded('checkout'))->toBeTrue()
+                    ->and($invoice->relationLoaded('address'))->toBeTrue()
+                    ->and($invoice->checkout->relationLoaded('user'))->toBeTrue()
+                    ->and($invoice->checkout->relationLoaded('products'))->toBeTrue();
+            }
+
+            return true;
+        });
+        $this->assertLessThanOrEqual(8, count($queries), 'Rendering 25 invoices must not run queries per row.');
+        expect(collect($queries)->contains(fn (array $query): bool => str_contains(strtolower($query['query']), 'limit 25')))->toBeTrue();
+        $table->assertDontSee($oldest->checkout->user->email);
+        $table->call('gotoPage', 2, $billed ? 'billed-page' : 'pending-page');
+        $table->assertSee($oldest->checkout->user->email);
+        $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->count() === 1);
+    }
+
+    $this->actingAsWebUser($actor)->get(route('invoices.index', ['pending-page' => 2]))
+        ->assertOk()
+        ->assertSee($oldestPending->checkout->user->email)
+        ->assertDontSee($oldestBilled->checkout->user->email);
+});
+
+test('search finds records outside the first page and resets pagination', function (): void {
+    $product = $this->product('Congreso Finanzas');
+    $match = $this->invoice($product, true);
+    $match->forceFill(['number' => 'INV-NEEDLE'])->save();
+    $match->checkout->user->update(['name' => 'Ana', 'last_name' => 'Gomez']);
+    for ($i = 0; $i < 25; $i++) {
+        $this->invoice($product, true);
+    }
+
+    $table = Livewire::actingAs(User::factory()->create(['role' => 'financial']))
+        ->test(Table::class, ['billed' => true]);
+    $table->assertDontSee('INV-NEEDLE');
+    $table->call('gotoPage', 2, 'billed-page')->assertSee('INV-NEEDLE');
+    foreach (['INV-NEEDLE', $match->checkout->user->email, 'Ana Gomez'] as $term) {
+        $table->set('search', $term)->assertSet('paginators.billed-page', 1)->assertSee('INV-NEEDLE');
+        $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->total() === 1);
+    }
+    $table->set('search', 'Congreso Finanzas');
+    $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->total() === 26);
+    $table->set('search', 'no-such-result')->assertSee('No hay facturas que coincidan con la búsqueda.');
+    $table->set('search', '   ');
+    $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->total() === 26);
+});
+
+test('page sizes are bounded and reset only the correct paginator', function (): void {
+    $product = $this->product('Evento');
+    for ($i = 0; $i < 26; $i++) {
+        $this->invoice($product);
+    }
+    $table = Livewire::actingAs(User::factory()->create(['role' => 'admin']))->test(Table::class);
+    $table->call('gotoPage', 2, 'pending-page');
+    $table->set('perPage', 50)->assertSet('paginators.pending-page', 1);
+    $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->count() === 26);
+    $table->set('perPage', 100000)->assertStatus(422);
+});
+
+test('pending eligibility and export are preserved while searching', function (): void {
+    $product = $this->product('Evento');
+    $eligible = $this->invoice($product);
+    $zero = $this->invoice($product);
+    $zero->checkout->update(['amount' => 0]);
+
+    $excluded = $this->invoice($product);
+    $excluded->update(['to_bill' => false]);
+
+    $numbered = $this->invoice($product);
+    $numbered->forceFill(['number' => 'PARTIAL'])->save();
+    $this->invoice($product, true);
+
+    $table = Livewire::actingAs(User::factory()->create(['role' => 'financial']))->test(Table::class);
+    $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->modelKeys() === [$eligible->id]);
+    $table->assertSee('Editar')->assertSee('Generar lote de facturación');
+    $table->set('search', 'no-such-result')->assertSee('Generar lote de facturación');
+
+    $billed = Livewire::test(Table::class, ['billed' => true]);
+    $billed->assertViewHas('invoices', fn ($invoices): bool => $invoices->total() === 1);
+    $billed->assertDontSee('Editar')->assertDontSee('Generar lote de facturación');
+});
+
+test('global batch requires the previewed set and moves entries to sent', function (): void {
+    Storage::fake('local');
+    $actor = User::factory()->create(['role' => 'financial']);
+    $one = $this->invoice($this->product('Campaña A'));
+    $table = Livewire::actingAs($actor)->test(Table::class, ['campaignId' => $one->checkout->products->firstOrFail()->campaign_id]);
+    $oldSignature = $table->viewData('batchSignature');
+    $two = $this->invoice($this->product('Campaña B'));
+
+    $this->actingAsWebUser($actor)->post(route('invoices.export'), ['batch' => $oldSignature])->assertSessionHas('warning');
+    expect($one->fresh()->billed_at)->toBeNull();
+    $table->set('search', $one->checkout->user->email)->assertViewHas('batchCount', 2);
+    $batch = $table->viewData('batchSignature');
+    $this->post(route('invoices.export'), ['batch' => $batch])->assertDownload();
+    expect($two->fresh()->billed_at)->not->toBeNull();
+    $table->set('section', 'sent')->assertSee($one->checkout->user->email)->assertDontSee($two->checkout->user->email);
+    $this->post(route('invoices.export'), ['batch' => $batch])->assertSessionHas('warning');
+});
+
+test('campaign filter and billed date order are preserved', function (): void {
+    $first = $this->product('Primera campaña');
+    $other = $this->product('Segunda campaña');
+    $older = $this->invoice($first, true);
+    $older->forceFill(['billed_at' => now()->subDay()])->save();
+    $newer = $this->invoice($first, true);
+    $foreign = $this->invoice($other, true);
+
+    $table = Livewire::actingAs(User::factory()->create(['role' => 'financial']))
+        ->test(Table::class, ['billed' => true, 'campaignId' => $first->campaign_id]);
+    $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->modelKeys() === [$newer->id, $older->id]);
+    $table->set('search', $foreign->checkout->user->email);
+    $table->assertViewHas('invoices', fn ($invoices): bool => $invoices->isEmpty());
+});
+
+test('client cannot change the campaign scope', function (): void {
+    expect(fn () => Livewire::actingAs(User::factory()->create(['role' => 'admin']))->test(Table::class)->set('campaignId', 99))->toThrow(CannotUpdateLockedPropertyException::class);
+});
+
+test('client cannot change the billing scope', function (): void {
+    expect(fn () => Livewire::actingAs(User::factory()->create(['role' => 'admin']))->test(Table::class)->set('billed', true))->toThrow(CannotUpdateLockedPropertyException::class);
+});
+
+test('search rechecks authorization', function (): void {
+    $user = User::factory()->create(['role' => 'financial']);
+    $table = Livewire::actingAs($user)->test(Table::class);
+    $user->update(['role' => 'staff']);
+    $table->set('search', 'anything')->assertForbidden();
+});
+
+test('guests cannot render invoices', function (): void {
+    Livewire::test(Table::class)->assertForbidden();
+});
+
+test('campaign query parameter is validated', function (): void {
+    $this->actingAsWebUser(User::factory()->create(['role' => 'financial']))
+        ->getJson(route('invoices.index', ['campaign' => 'invalid']))
+        ->assertUnprocessable()->assertJsonValidationErrors('campaign');
+});

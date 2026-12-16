@@ -21,10 +21,7 @@ class CheckoutCreated extends Notification implements ShouldQueue, TenantAware
     /** @var list<int> */
     public array $acknowledgementProductIds = [];
 
-    /**
-     * @var Checkout
-     */
-    public $checkout;
+    public Checkout $checkout;
 
     /**
      * Create a new notification instance.
@@ -37,9 +34,9 @@ class CheckoutCreated extends Notification implements ShouldQueue, TenantAware
     /**
      * Get the notification's delivery channels.
      *
-     * @param  mixed  $notifiable
+     * @return list<'mail'>
      */
-    public function via($notifiable): array
+    public function via(object $notifiable): array
     {
         return ['mail'];
     }
@@ -73,9 +70,9 @@ class CheckoutCreated extends Notification implements ShouldQueue, TenantAware
     /**
      * Get the array representation of the notification.
      *
-     * @param  mixed  $notifiable
+     * @return array{}
      */
-    public function toArray($notifiable): array
+    public function toArray(object $notifiable): array
     {
         return [
             //

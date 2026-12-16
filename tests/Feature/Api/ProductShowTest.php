@@ -14,50 +14,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-class ProductShowTest extends TestCase
+abstract class ProductShowTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_show_is_removed_without_filters(): void
-    {
-        [$product] = $this->createProductWithRegistrations();
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->getJson(sprintf('/api/v1/products/%s', $product->public_id));
-
-        $response->assertNotFound()->assertJsonMissingPath('product')->assertJsonMissingPath('registrations');
-    }
-
-    public function test_show_is_removed_with_type_and_metadata_filters(): void
-    {
-        [$product] = $this->createProductWithRegistrations();
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->getJson(sprintf(
-                '/api/v1/products/%s?filter[type]=vip&filter[metadata]=mesa,1',
-                $product->public_id,
-            ));
-
-        $response->assertNotFound()->assertJsonMissingPath('registrations');
-    }
-
-    public function test_show_is_removed_with_unknown_filter_keys(): void
-    {
-        [$product] = $this->createProductWithRegistrations();
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->getJson(sprintf('/api/v1/products/%s?filter[unknown]=value', $product->public_id));
-
-        $response->assertNotFound();
-    }
 
     /**
      * @return array{0: Product, 1: User}
      */
-    private function createProductWithRegistrations(): array
+    protected function createProductWithRegistrations(): array
     {
         $client = Client::query()->create([
             'name' => 'Unidad Editorial',
@@ -196,3 +160,38 @@ class ProductShowTest extends TestCase
         return [$product, $user];
     }
 }
+
+pest()->extend(ProductShowTest::class);
+
+test('show is removed without filters', function (): void {
+    [$product] = $this->createProductWithRegistrations();
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->getJson(sprintf('/api/v1/products/%s', $product->public_id));
+
+    $response->assertNotFound()->assertJsonMissingPath('product')->assertJsonMissingPath('registrations');
+});
+
+test('show is removed with type and metadata filters', function (): void {
+    [$product] = $this->createProductWithRegistrations();
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->getJson(sprintf(
+            '/api/v1/products/%s?filter[type]=vip&filter[metadata]=mesa,1',
+            $product->public_id,
+        ));
+
+    $response->assertNotFound()->assertJsonMissingPath('registrations');
+});
+
+test('show is removed with unknown filter keys', function (): void {
+    [$product] = $this->createProductWithRegistrations();
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->getJson(sprintf('/api/v1/products/%s?filter[unknown]=value', $product->public_id));
+
+    $response->assertNotFound();
+});

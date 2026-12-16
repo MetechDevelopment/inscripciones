@@ -13,6 +13,7 @@ class FilterInvoicesRequest extends FormRequest
         return in_array($this->user()?->role, ['admin', 'financial', 'superadmin'], true);
     }
 
+    /** @return array<string, list<string>> */
     public function rules(): array
     {
         return ['campaign' => ['nullable', 'integer', 'min:0']];

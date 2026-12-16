@@ -6,7 +6,6 @@ use App\Mail\CheckoutClaim as CheckoutClaimMailable;
 use App\Models\Checkout;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
@@ -16,10 +15,7 @@ class CheckoutClaim extends Notification implements ShouldQueue, TenantAware
 
     public int $tries = 1;
 
-    /**
-     * @var Checkout
-     */
-    public $checkout;
+    public Checkout $checkout;
 
     /**
      * Create a new notification instance.
@@ -32,31 +28,25 @@ class CheckoutClaim extends Notification implements ShouldQueue, TenantAware
     /**
      * Get the notification's delivery channels.
      *
-     * @param  mixed  $notifiable
+     * @return list<'mail'>
      */
-    public function via($notifiable): array
+    public function via(object $notifiable): array
     {
         return ['mail'];
     }
 
     /**
      * Determine if the notification should be sent.
-     *
-     * @param  mixed  $notifiable
-     * @param  string  $channel
      */
-    public function shouldSend($notifiable, $channel): bool
+    public function shouldSend(object $notifiable, string $channel): bool
     {
         return $this->checkout->amount > 0;
     }
 
     /**
      * Get the mail representation of the notification.
-     *
-     * @param  mixed  $notifiable
-     * @return MailMessage
      */
-    public function toMail($notifiable)
+    public function toMail(object $notifiable): CheckoutClaimMailable
     {
         return (new CheckoutClaimMailable($this->checkout))
             ->mailer($this->checkout->campaign->mailer)
@@ -66,9 +56,9 @@ class CheckoutClaim extends Notification implements ShouldQueue, TenantAware
     /**
      * Get the array representation of the notification.
      *
-     * @param  mixed  $notifiable
+     * @return array{}
      */
-    public function toArray($notifiable): array
+    public function toArray(object $notifiable): array
     {
         return [
             //

@@ -18,8 +18,8 @@ use Livewire\WithPagination;
 
 /**
  * @property-read EloquentCollection<int, Campaign> $campaigns
- * @property-read array<int, int> $activeCampaignIds
- * @property-read LengthAwarePaginator $products
+ * @property-read array<int, int|string> $activeCampaignIds
+ * @property-read LengthAwarePaginator<int, Product> $products
  */
 class ProductsTable extends Component
 {
@@ -55,6 +55,7 @@ class ProductsTable extends Component
         $this->resetPage();
     }
 
+    /** @return EloquentCollection<int, Campaign> */
     #[Computed]
     public function campaigns(): EloquentCollection
     {
@@ -65,12 +66,14 @@ class ProductsTable extends Component
             ->get(['campaigns.id', 'campaigns.name']);
     }
 
+    /** @return array<int, int|string> */
     #[Computed]
     public function activeCampaignIds(): array
     {
         return $this->campaigns->modelKeys();
     }
 
+    /** @return LengthAwarePaginator<int, Product> */
     #[Computed]
     public function products(): LengthAwarePaginator
     {

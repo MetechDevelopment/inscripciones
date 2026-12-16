@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Fixed
+- Keep invoices unbilled when an imported billing date is invalid, and export registration payment dates stored as strings correctly.
 - Show all registration metadata in the product registration table’s Details column, with one escaped key/value pair per line.
 
 ### Added
@@ -19,6 +20,8 @@ All notable changes to this project will be documented in this file.
 - Add bulk verification for registrations and campaign-specific transactional email templates.
 
 ### Changed
+- Migrate the test suite to Pest while retaining the existing assertions, datasets and isolated test databases; type fixtures and helpers for strict static analysis.
+- Align Pest tooling with Cobra: parallel test runs, local TIA caching, Livewire and Rector plugins, strict PHPStan analysis and type-coverage checks; complete application type declarations, including constants, callbacks and notification hooks, without weakening static-analysis or type-coverage requirements.
 - Make dashboard review links and invoice imports easier to spot, show the active user category, remove the duplicate registration creation action, let the registration list scroll with the page on mobile, and separate save and cancel from duplicate and delete in the product and campaign editors.
 - Keep product editing and duplication in the catalogue, simplify the product detail view, and make copyable public identifiers accessible through a visible button.
 - Show the user's given name without surnames beside the avatar in the sidebar and mobile account menu.

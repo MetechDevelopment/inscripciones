@@ -46,7 +46,7 @@ class CampaignController extends Controller
                 throw_unless($path, RuntimeException::class, 'No se pudo guardar la imagen.');
             } elseif ($request->filled('source_campaign_id')) {
                 $source = Campaign::query()->findOrFail($request->integer('source_campaign_id'));
-                if ($source->image) {
+                if (! in_array($source->image, [null, '', '0'], true)) {
                     $path = 'campaigns/'.Str::uuid().'.'.pathinfo($source->image, PATHINFO_EXTENSION);
                     if (! Storage::disk('public')->copy($source->image, $path)) {
                         throw ValidationException::withMessages([
@@ -58,7 +58,7 @@ class CampaignController extends Controller
 
             $campaign = Campaign::query()->create($data + ['image' => $path]);
         } catch (Throwable $throwable) {
-            if ($path) {
+            if (is_string($path) && $path !== '' && $path !== '0') {
                 Storage::disk('public')->delete($path);
             }
             throw $throwable;
@@ -105,7 +105,7 @@ class CampaignController extends Controller
 
             $campaign->update($data);
         } catch (Throwable $throwable) {
-            if ($path) {
+            if (is_string($path) && $path !== '' && $path !== '0') {
                 Storage::disk('public')->delete($path);
             }
             throw $throwable;

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class IICongresoController extends Controller
 {
-    public function streaming(Request $request)
+    /** @return array{congreso: string, meditacion: string, health: string, alimentos: string, piel: string}|JsonResponse */
+    public function streaming(Request $request): array|JsonResponse
     {
         $user = auth()->user();
 
@@ -19,7 +21,7 @@ class IICongresoController extends Controller
                 continue;
             }
 
-            if (! in_array($registration->product_id, $products)) {
+            if (! in_array($registration->product_id, $products, true)) {
                 continue;
             }
 
@@ -33,6 +35,7 @@ class IICongresoController extends Controller
         return $this->getStream();
     }
 
+    /** @return array{congreso: string, meditacion: string, health: string, alimentos: string, piel: string} */
     private function getStream(): array
     {
         return [

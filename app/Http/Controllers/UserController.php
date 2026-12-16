@@ -145,7 +145,7 @@ class UserController extends Controller
             'role' => $role,
         ];
 
-        if ($request->data) {
+        if ($request->data !== null && $request->data !== []) {
             $currentData = is_array($user->data) ? $user->data : [];
             $attributes['data'] = array_unique(array_merge($currentData, $request->data), SORT_REGULAR);
 

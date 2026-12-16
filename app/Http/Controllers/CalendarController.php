@@ -17,8 +17,8 @@ class CalendarController extends Controller
         $calendar = Calendar::create($product->campaign->name)
             ->event(
                 Event::create($product->campaign->name)
-                    ->description($product->description ?: '')
-                    ->address($product->place ?: '')
+                    ->description(in_array($product->description, [null, '', '0'], true) ? '' : $product->description)
+                    ->address(in_array($product->place, [null, '', '0'], true) ? '' : $product->place)
                     ->startsAt(Date::parse($product->start_date))
                     ->endsAt(Date::parse($product->end_date))
             );

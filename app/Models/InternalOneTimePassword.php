@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Http\Request;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
@@ -17,7 +18,9 @@ use Spatie\OneTimePasswords\Models\OneTimePassword;
 #[Table(name: 'one_time_passwords')]
 class InternalOneTimePassword extends OneTimePassword
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
+
     use UsesTenantConnection;
 
     public ?string $plainTextPassword = null;
@@ -45,6 +48,7 @@ class InternalOneTimePassword extends OneTimePassword
         ];
     }
 
+    /** @return Builder<static> */
     public function prunable(): Builder
     {
         return static::query()->where('last_sent_at', '<', now()->subDay());

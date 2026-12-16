@@ -3,12 +3,13 @@
 namespace App\Listeners;
 
 use App\Events\CheckoutCreated as CheckoutCreatedEvent;
+use App\Models\Checkout;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Spatie\Multitenancy\Jobs\TenantAware;
 
 class CheckoutCreated implements ShouldQueue, TenantAware
 {
-    const PREMIOSMESA_ID = 16;
+    const int PREMIOSMESA_ID = 16;
 
     /**
      * Create the event listener.
@@ -23,12 +24,12 @@ class CheckoutCreated implements ShouldQueue, TenantAware
      */
     public function handle(CheckoutCreatedEvent $event): void
     {
-        if ($event->checkout->products()->where('products.id', self::PREMIOSMESA_ID)->count()) {
+        if ($event->checkout->products()->where('products.id', self::PREMIOSMESA_ID)->exists()) {
             $this->mesaJuridicoTenInscriptions($event->checkout);
         }
     }
 
-    private function mesaJuridicoTenInscriptions($checkout): void
+    private function mesaJuridicoTenInscriptions(Checkout $checkout): void
     {
         $registrations = $checkout->registrations;
         $registration = $checkout->registrations[0];

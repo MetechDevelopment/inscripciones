@@ -13,10 +13,7 @@ class InvoiceCreated extends Mailable
     use Queueable;
     use SerializesModels;
 
-    /**
-     * @var Invoice
-     */
-    public $invoice;
+    public Invoice $invoice;
 
     /**
      * Create a new message instance.
@@ -28,10 +25,8 @@ class InvoiceCreated extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): self
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
@@ -43,9 +38,12 @@ class InvoiceCreated extends Mailable
         $fromAddress = $this->invoice->checkout->campaign->from_address;
         $fromName = $this->invoice->checkout->campaign->from_name;
 
-        return $this->subject('Aquí tiene su factura')
-            ->from($fromAddress, $fromName)
-            ->view('emails.'.$folder.'.invoices.created')
-            ->text('emails.'.$folder.'.invoices.created_plain');
+        $this->subject('Aquí tiene su factura')
+            ->from($fromAddress, $fromName);
+
+        $this->view = 'emails.'.$folder.'.invoices.created';
+        $this->textView = 'emails.'.$folder.'.invoices.created_plain';
+
+        return $this;
     }
 }

@@ -13,111 +13,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-class BackofficePagesFluxTest extends TestCase
+abstract class BackofficePagesFluxTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_backoffice_index_and_show_pages_render_flux_layouts(): void
-    {
-        [$admin, $partner, $campaign, $product, $user, $registration] = $this->createBackofficeScenario();
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('users.index', ['role' => 'customer']))
-            ->assertOk()->assertSee('Gestión de usuarios')->assertSeeHtml('data-flux-table');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('users.show', ['user' => $user]))
-            ->assertOk()
-            ->assertDontSee('Tokens API')
-            ->assertSee($user->full_name);
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('products.index'))
-            ->assertOk()
-            ->assertSee('Catálogo de productos')
-            ->assertSee($product->name);
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('products.show', ['product' => $product]))
-            ->assertOk()
-            ->assertSee('Ficha del producto')
-            ->assertSee('Inscripciones');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('partners.index'))
-            ->assertOk()
-            ->assertSee('Cabeceras')
-            ->assertSee($partner->name);
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('partners.show', ['partner' => $partner]))
-            ->assertOk()
-            ->assertSee('Productos')
-            ->assertSee($product->name);
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('campaigns.index'))
-            ->assertOk()
-            ->assertSee('Campañas')
-            ->assertSee($campaign->name);
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('registrations.index'))
-            ->assertOk()
-            ->assertSee('Listado de inscripciones')
-            ->assertSee($user->full_name);
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('registrations.show', ['registration' => $registration]))
-            ->assertOk()
-            ->assertSee('Inscripción')
-            ->assertSee('Sin valorar');
-
-        $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('invoices.index'))
-            ->assertOk()
-            ->assertSee('Facturación')
-            ->assertSee('Enviadas a facturar');
-    }
-
-    public function test_superadmin_can_manage_staff_api_tokens_in_flux_profile(): void
-    {
-        $superadmin = User::factory()->create(['role' => 'superadmin']);
-        $staff = User::factory()->create(['role' => 'staff']);
-
-        $this->actingAsWebUser($superadmin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('users.show', ['user' => $staff]))
-            ->assertOk()
-            ->assertSee('Tokens API')
-            ->assertSeeHtml('data-flux-heading')
-            ->assertSee($staff->full_name);
-    }
 
     /**
      * @return array{0: User, 1: Partner, 2: Campaign, 3: Product, 4: User, 5: Registration}
      */
-    private function createBackofficeScenario(): array
+    protected function createBackofficeScenario(): array
     {
         $now = now();
         $partner = Partner::query()->where('slug', 'expansion')->firstOrFail();
@@ -192,3 +95,100 @@ class BackofficePagesFluxTest extends TestCase
         return [$admin, $partner, $campaign, $product, $user, $registration];
     }
 }
+
+pest()->extend(BackofficePagesFluxTest::class);
+
+test('backoffice index and show pages render flux layouts', function (): void {
+    [$admin, $partner, $campaign, $product, $user, $registration] = $this->createBackofficeScenario();
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('users.index', ['role' => 'customer']))
+        ->assertOk()->assertSee('Gestión de usuarios')->assertSeeHtml('data-flux-table');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('users.show', ['user' => $user]))
+        ->assertOk()
+        ->assertDontSee('Tokens API')
+        ->assertSee($user->full_name);
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('products.index'))
+        ->assertOk()
+        ->assertSee('Catálogo de productos')
+        ->assertSee($product->name);
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('products.show', ['product' => $product]))
+        ->assertOk()
+        ->assertSee('Ficha del producto')
+        ->assertSee('Inscripciones');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('partners.index'))
+        ->assertOk()
+        ->assertSee('Cabeceras')
+        ->assertSee($partner->name);
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('partners.show', ['partner' => $partner]))
+        ->assertOk()
+        ->assertSee('Productos')
+        ->assertSee($product->name);
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('campaigns.index'))
+        ->assertOk()
+        ->assertSee('Campañas')
+        ->assertSee($campaign->name);
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('registrations.index'))
+        ->assertOk()
+        ->assertSee('Listado de inscripciones')
+        ->assertSee($user->full_name);
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('registrations.show', ['registration' => $registration]))
+        ->assertOk()
+        ->assertSee('Inscripción')
+        ->assertSee('Sin valorar');
+
+    $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('invoices.index'))
+        ->assertOk()
+        ->assertSee('Facturación')
+        ->assertSee('Enviadas a facturar');
+});
+
+test('superadmin can manage staff api tokens in flux profile', function (): void {
+    $superadmin = User::factory()->create(['role' => 'superadmin']);
+    $staff = User::factory()->create(['role' => 'staff']);
+
+    $this->actingAsWebUser($superadmin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('users.show', ['user' => $staff]))
+        ->assertOk()
+        ->assertSee('Tokens API')
+        ->assertSeeHtml('data-flux-heading')
+        ->assertSee($staff->full_name);
+});

@@ -9,6 +9,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use UnexpectedValueException;
 
 class Table extends Component
 {
@@ -63,7 +64,7 @@ class Table extends Component
         $query = Invoice::query()
             ->with(['checkout.products', 'checkout.user', 'address'])
             ->whereHas('checkout', function (Builder $query): void {
-                if ($this->campaignId) {
+                if ($this->campaignId !== null && $this->campaignId !== 0) {
                     $query->whereHas('products', function (Builder $query): void {
                         $query->where('campaign_id', $this->campaignId)
                             ->whereHas('campaign', function (Builder $query): void {
@@ -76,7 +77,11 @@ class Table extends Component
         $batchIds = $this->section === 'pending' ? Invoice::billingBatch()->orderBy('id')->pluck('id') : collect();
 
         $query->when(trim($this->search) !== '', function (Builder $query): void {
-            foreach (preg_split('/\s+/u', trim($this->search)) as $word) {
+            $terms = preg_split('/\s+/u', trim($this->search));
+
+            throw_if($terms === false, UnexpectedValueException::class, 'Unable to split search terms.');
+
+            foreach ($terms as $word) {
                 $term = '%'.$word.'%';
                 $query->where(function (Builder $query) use ($term): void {
                     $query->where('number', 'like', $term)

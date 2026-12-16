@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Models\Address;
+use App\Models\Checkout;
 use App\Rules\Cif;
 use App\Rules\Nie;
 use App\Rules\Nif;
@@ -17,8 +18,11 @@ class CheckoutBillingRequest extends FormRequest
     public function rules(): array
     {
         if ($this->has('address_id')) {
+            $checkout = $this->route('checkout');
+            abort_unless($checkout instanceof Checkout, 404);
+
             return [
-                'address_id' => ['required', 'ulid', Rule::exists(Address::class, 'public_id')->where('user_id', $this->route('checkout')->user_id)],
+                'address_id' => ['required', 'ulid', Rule::exists(Address::class, 'public_id')->where('user_id', $checkout->user_id)],
             ];
         }
 

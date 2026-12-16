@@ -6,12 +6,13 @@ use App\Models\Checkout;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Omnipay\Common\Exception\InvalidResponseException;
 
 class TpvController extends Controller
 {
-    public function notify(Request $request, Checkout $checkout)
+    public function notify(Request $request, Checkout $checkout): Response
     {
         if (! $this->isRedsysCallback($request)) {
             Log::warning('TPV notify ignored: invalid payload.', [
@@ -77,7 +78,7 @@ class TpvController extends Controller
                 $checkout->apply('hang');
                 $checkout->save();
             }
-        } elseif ($checkout->status != 'paid') {
+        } elseif ($checkout->status !== 'paid') {
             $template = 'payments.error';
         }
 

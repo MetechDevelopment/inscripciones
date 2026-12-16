@@ -36,7 +36,7 @@ return [
      *
      * A valid task is any class that implements Spatie\Multitenancy\Tasks\SwitchTenantTask
      */
-    'switch_tenant_tasks' => env('MULTITENANCY_ENABLED', true)
+    'switch_tenant_tasks' => ! in_array(env('MULTITENANCY_ENABLED', true), [false, '', '0'], true)
         ? [
             // \Spatie\Multitenancy\Tasks\PrefixCacheTask::class,
             SwitchTenantDatabaseTask::class,

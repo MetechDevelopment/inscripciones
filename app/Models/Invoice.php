@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,11 +21,14 @@ use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 ])]
 class Invoice extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
+
     use UsesTenantConnection;
 
-    public const PARTNERS_UE = [1, 2, 3, 4, 5];
+    public const array PARTNERS_UE = [1, 2, 3, 4, 5];
 
+    /** @return Builder<self> */
     public static function billingBatch(): Builder
     {
         return self::query()->whereNull('billed_at')->whereNull('number')->where('to_bill', true)

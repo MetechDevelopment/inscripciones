@@ -15,100 +15,92 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
+use PHPUnit\Framework\Assert;
 use Tests\TestCase;
 
-class EmailVerificationTest extends TestCase
-{
-    use RefreshDatabase;
+pest()->extend(TestCase::class)->use(RefreshDatabase::class);
 
-    public function test_resends_are_limited_without_claiming_another_email_was_sent(): void
-    {
-        Notification::fake();
-        $user = User::factory()->create(['email_verified_at' => null, 'role' => 'admin']);
-        $this->actingAsWebUser($user)->post('/email/verification-notification')->assertSessionHas('status', 'verification-link-sent');
-        $this->post('/email/verification-notification')->assertSessionHasErrors('email');
-        Notification::assertSentToTimes($user, VerifyEmail::class, 1);
-    }
+test('resends are limited without claiming another email was sent', function (): void {
+    Notification::fake();
+    $user = User::factory()->create(['email_verified_at' => null, 'role' => 'admin']);
+    $this->actingAsWebUser($user)->post('/email/verification-notification')->assertSessionHas('status', 'verification-link-sent');
+    $this->post('/email/verification-notification')->assertSessionHasErrors('email');
+    Notification::assertSentToTimes($user, VerifyEmail::class, 1);
+});
 
-    public function test_api_budget_does_not_block_web_email_verification(): void
-    {
-        config(['mail_limits.mail_per_minute' => 1]);
-        resolve(MailSafetyLimits::class)->reserveMail();
-        $user = User::factory()->create(['email_verified_at' => null, 'role' => 'admin']);
-        $this->actingAsWebUser($user)->post('/email/verification-notification')
-            ->assertSessionHas('status', 'verification-link-sent')->assertSessionHasNoErrors();
-        $transport = Mail::mailer('array')->getSymfonyTransport();
-        $this->assertInstanceOf(ArrayTransport::class, $transport);
-        $this->assertCount(1, $transport->messages());
-        $this->assertSame(1, MailSafetyCounter::query()->findOrFail('mail-hour')->hits);
-    }
+test('api budget does not block web email verification', function (): void {
+    config(['mail_limits.mail_per_minute' => 1]);
+    resolve(MailSafetyLimits::class)->reserveMail();
+    $user = User::factory()->create(['email_verified_at' => null, 'role' => 'admin']);
+    $this->actingAsWebUser($user)->post('/email/verification-notification')
+        ->assertSessionHas('status', 'verification-link-sent')->assertSessionHasNoErrors();
+    $transport = Mail::mailer('array')->getSymfonyTransport();
+    Assert::assertInstanceOf(ArrayTransport::class, $transport);
+    expect($transport->messages())->toHaveCount(1)
+        ->and(MailSafetyCounter::query()->findOrFail('mail-hour')->hits)->toBe(1);
+});
 
-    public function test_verified_recipient_does_not_consume_a_verification_or_global_slot(): void
-    {
-        $user = User::factory()->create(['role' => 'admin']);
-        $user->sendEmailVerificationNotification();
-        $this->assertSame(0, MailSafetyCounter::query()->count());
-    }
+test('verified recipient does not consume a verification or global slot', function (): void {
+    $user = User::factory()->create(['role' => 'admin']);
+    $user->sendEmailVerificationNotification();
 
-    public function test_verification_storage_failure_does_not_send_email(): void
-    {
-        Schema::connection('landlord')->drop('mail_safety_counters');
-        $user = User::factory()->create(['email_verified_at' => null, 'role' => 'admin']);
-        $this->actingAsWebUser($user)->post('/email/verification-notification')->assertSessionHasErrors('email');
-        $transport = Mail::mailer('array')->getSymfonyTransport();
-        $this->assertInstanceOf(ArrayTransport::class, $transport);
-        $this->assertCount(0, $transport->messages());
-    }
+    expect(MailSafetyCounter::query()->count())->toBe(0);
+});
 
-    public function test_email_verification_screen_can_be_rendered(): void
-    {
-        $user = User::factory()->create([
-            'email_verified_at' => null,
-            'role' => 'admin',
-        ]);
+test('verification storage failure does not send email', function (): void {
+    Schema::connection('landlord')->drop('mail_safety_counters');
+    $user = User::factory()->create(['email_verified_at' => null, 'role' => 'admin']);
+    $this->actingAsWebUser($user)->post('/email/verification-notification')->assertSessionHasErrors('email');
+    $transport = Mail::mailer('array')->getSymfonyTransport();
+    Assert::assertInstanceOf(ArrayTransport::class, $transport);
+    expect($transport->messages())->toBeEmpty();
+});
 
-        $response = $this->actingAsWebUser($user)->get('/verify-email');
+test('email verification screen can be rendered', function (): void {
+    $user = User::factory()->create([
+        'email_verified_at' => null,
+        'role' => 'admin',
+    ]);
 
-        $response->assertOk();
-    }
+    $response = $this->actingAsWebUser($user)->get('/verify-email');
 
-    public function test_email_can_be_verified(): void
-    {
-        Event::fake();
+    $response->assertOk();
+});
 
-        $user = User::factory()->create([
-            'email_verified_at' => null,
-            'role' => 'admin',
-        ]);
+test('email can be verified', function (): void {
+    Event::fake();
 
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1($user->email)]
-        );
+    $user = User::factory()->create([
+        'email_verified_at' => null,
+        'role' => 'admin',
+    ]);
 
-        $response = $this->actingAsWebUser($user)->get($verificationUrl);
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(60),
+        ['id' => $user->id, 'hash' => sha1($user->email)]
+    );
 
-        Event::assertDispatched(Verified::class);
-        $this->assertTrue($user->fresh()->hasVerifiedEmail());
-        $response->assertRedirect(RouteServiceProvider::HOME.'?verified=1');
-    }
+    $response = $this->actingAsWebUser($user)->get($verificationUrl);
 
-    public function test_email_is_not_verified_with_invalid_hash(): void
-    {
-        $user = User::factory()->create([
-            'email_verified_at' => null,
-            'role' => 'admin',
-        ]);
+    Event::assertDispatched(Verified::class);
+    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+    $response->assertRedirect(RouteServiceProvider::HOME.'?verified=1');
+});
 
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1('wrong-email')]
-        );
+test('email is not verified with invalid hash', function (): void {
+    $user = User::factory()->create([
+        'email_verified_at' => null,
+        'role' => 'admin',
+    ]);
 
-        $this->actingAsWebUser($user)->get($verificationUrl);
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(60),
+        ['id' => $user->id, 'hash' => sha1('wrong-email')]
+    );
 
-        $this->assertFalse($user->fresh()->hasVerifiedEmail());
-    }
-}
+    $this->actingAsWebUser($user)->get($verificationUrl);
+
+    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+});

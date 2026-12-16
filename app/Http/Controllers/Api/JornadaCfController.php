@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class JornadaCfController extends Controller
 {
-    public function streaming(Request $request)
+    public function streaming(Request $request): Response|JsonResponse
     {
         $user = auth()->user();
 
@@ -19,7 +21,7 @@ class JornadaCfController extends Controller
                 continue;
             }
 
-            if (! in_array($registration->product_id, $products)) {
+            if (! in_array($registration->product_id, $products, true)) {
                 continue;
             }
 

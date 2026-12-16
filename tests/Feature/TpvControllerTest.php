@@ -15,168 +15,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Mockery;
+use Omnipay\Common\Message\ResponseInterface;
+use PHPUnit\Framework\Assert;
 use Tests\TestCase;
 
-class TpvControllerTest extends TestCase
+abstract class TpvControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_notify_ignores_invalid_payload_and_keeps_checkout_unchanged(): void
-    {
-        $checkout = $this->createCheckoutScenario(status: 'processing');
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->post(route('tpv.notify', ['checkout' => $checkout]), []);
-
-        $response->assertNoContent();
-
-        $checkout->refresh();
-
-        $this->assertSame('processing', $checkout->status);
-        $this->assertNull($checkout->tpv);
-    }
-
-    public function test_notify_is_idempotent_for_already_paid_checkouts(): void
-    {
-        $checkout = $this->createCheckoutScenario(status: 'paid');
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->post(route('tpv.notify', ['checkout' => $checkout]), [
-                'Ds_MerchantParameters' => 'dummy',
-                'Ds_Signature' => 'dummy',
-                'Ds_SignatureVersion' => 'HMAC_SHA256_V1',
-            ]);
-
-        $response->assertNoContent();
-
-        $checkout->refresh();
-
-        $this->assertSame('paid', $checkout->status);
-    }
-
-    public function test_return_with_transfer_method_renders_success_view(): void
-    {
-        Notification::fake();
-
-        $checkout = $this->createCheckoutScenario(status: 'processing');
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('tpv.return', [
-                'checkout' => $checkout,
-                'method' => 'transfer',
-                't' => $checkout->token,
-            ]));
-
-        $response->assertOk();
-        $response->assertViewIs('payments.success');
-
-        $checkout->refresh();
-        $this->assertSame('transfer', $checkout->method);
-    }
-
-    public function test_return_with_transfer_method_requires_valid_checkout_token(): void
-    {
-        Notification::fake();
-
-        $checkout = $this->createCheckoutScenario(status: 'processing');
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('tpv.return', [
-                'checkout' => $checkout,
-                'method' => 'transfer',
-                't' => 'invalid-token',
-            ]));
-
-        $response->assertNotFound();
-
-        $checkout->refresh();
-        $this->assertSame('card', $checkout->method);
-        $this->assertSame('processing', $checkout->status);
-    }
-
-    public function test_return_for_unpaid_checkout_renders_error_view(): void
-    {
-        $checkout = $this->createCheckoutScenario(status: 'processing');
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->get(route('tpv.return', ['checkout' => $checkout, 't' => $checkout->token]));
-
-        $response->assertOk();
-        $response->assertViewIs('payments.error');
-    }
-
-    public function test_notify_with_failed_tpv_response_regenerates_id_when_processing(): void
-    {
-        $checkout = $this->makeCheckoutDouble(
-            successful: false,
-            status: 'processing',
-            message: 'SIS0051 Error de firma'
-        );
-
-        $request = Request::create('/tpv/notify/1', 'POST', [
-            'Ds_MerchantParameters' => 'payload',
-            'Ds_Signature' => 'signature',
-            'Ds_SignatureVersion' => 'HMAC_SHA256_V1',
-        ]);
-
-        $response = resolve(TpvController::class)->notify($request, $checkout);
-
-        $this->assertSame(204, $response->getStatusCode());
-        $this->assertSame('SIS0051 Error de firma', $checkout->tpv);
-        $this->assertTrue($checkout->wasRegenerated);
-        $this->assertSame(1, $checkout->saveCalls);
-    }
-
-    public function test_notify_with_failed_tpv_response_does_not_regenerate_when_not_processing(): void
-    {
-        $checkout = $this->makeCheckoutDouble(
-            successful: false,
-            status: 'denied',
-            message: 'KO'
-        );
-
-        $request = Request::create('/tpv/notify/1', 'POST', [
-            'Ds_MerchantParameters' => 'payload',
-            'Ds_Signature' => 'signature',
-            'Ds_SignatureVersion' => 'HMAC_SHA256_V1',
-        ]);
-
-        $response = resolve(TpvController::class)->notify($request, $checkout);
-
-        $this->assertSame(204, $response->getStatusCode());
-        $this->assertSame('KO', $checkout->tpv);
-        $this->assertFalse($checkout->wasRegenerated);
-        $this->assertSame(1, $checkout->saveCalls);
-    }
-
-    public function test_notify_with_successful_tpv_response_applies_pay_and_never_regenerates_id(): void
-    {
-        $checkout = $this->makeCheckoutDouble(
-            successful: true,
-            status: 'processing',
-            canApplyPay: true
-        );
-
-        $request = Request::create('/tpv/notify/1', 'POST', [
-            'Ds_MerchantParameters' => 'payload',
-            'Ds_Signature' => 'signature',
-            'Ds_SignatureVersion' => 'HMAC_SHA256_V1',
-        ]);
-
-        $response = resolve(TpvController::class)->notify($request, $checkout);
-
-        $this->assertSame(204, $response->getStatusCode());
-        $this->assertSame(['pay'], $checkout->appliedTransitions);
-        $this->assertFalse($checkout->wasRegenerated);
-        $this->assertSame(1, $checkout->saveCalls);
-    }
-
-    private function createCheckoutScenario(string $status): Checkout
+    protected function createCheckoutScenario(string $status): Checkout
     {
         $client = Client::query()->create([
             'name' => 'Unidad Editorial',
@@ -270,7 +118,7 @@ class TpvControllerTest extends TestCase
         return $checkout;
     }
 
-    private function makeCheckoutDouble(
+    protected function makeCheckoutDouble(
         bool $successful,
         string $status,
         bool $canApplyPay = true,
@@ -284,6 +132,155 @@ class TpvControllerTest extends TestCase
         );
     }
 }
+
+pest()->extend(TpvControllerTest::class);
+
+test('notify ignores invalid payload and keeps checkout unchanged', function (): void {
+    $checkout = $this->createCheckoutScenario(status: 'processing');
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->post(route('tpv.notify', ['checkout' => $checkout]), []);
+
+    $response->assertNoContent();
+
+    $checkout->refresh();
+
+    expect($checkout->status)->toBe('processing')
+        ->and($checkout->tpv)->toBeNull();
+});
+
+test('notify is idempotent for already paid checkouts', function (): void {
+    $checkout = $this->createCheckoutScenario(status: 'paid');
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->post(route('tpv.notify', ['checkout' => $checkout]), [
+            'Ds_MerchantParameters' => 'dummy',
+            'Ds_Signature' => 'dummy',
+            'Ds_SignatureVersion' => 'HMAC_SHA256_V1',
+        ]);
+
+    $response->assertNoContent();
+
+    $checkout->refresh();
+
+    expect($checkout->status)->toBe('paid');
+});
+
+test('return with transfer method renders success view', function (): void {
+    Notification::fake();
+
+    $checkout = $this->createCheckoutScenario(status: 'processing');
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('tpv.return', [
+            'checkout' => $checkout,
+            'method' => 'transfer',
+            't' => $checkout->token,
+        ]));
+
+    $response->assertOk();
+    $response->assertViewIs('payments.success');
+
+    $checkout->refresh();
+    expect($checkout->method)->toBe('transfer');
+});
+
+test('return with transfer method requires valid checkout token', function (): void {
+    Notification::fake();
+
+    $checkout = $this->createCheckoutScenario(status: 'processing');
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('tpv.return', [
+            'checkout' => $checkout,
+            'method' => 'transfer',
+            't' => 'invalid-token',
+        ]));
+
+    $response->assertNotFound();
+
+    $checkout->refresh();
+    expect($checkout->method)->toBe('card')
+        ->and($checkout->status)->toBe('processing');
+});
+
+test('return for unpaid checkout renders error view', function (): void {
+    $checkout = $this->createCheckoutScenario(status: 'processing');
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->get(route('tpv.return', ['checkout' => $checkout, 't' => $checkout->token]));
+
+    $response->assertOk();
+    $response->assertViewIs('payments.error');
+});
+
+test('notify with failed tpv response regenerates id when processing', function (): void {
+    $checkout = $this->makeCheckoutDouble(
+        successful: false,
+        status: 'processing',
+        message: 'SIS0051 Error de firma'
+    );
+
+    $request = Request::create('/tpv/notify/1', 'POST', [
+        'Ds_MerchantParameters' => 'payload',
+        'Ds_Signature' => 'signature',
+        'Ds_SignatureVersion' => 'HMAC_SHA256_V1',
+    ]);
+
+    $response = resolve(TpvController::class)->notify($request, $checkout);
+
+    expect($response->getStatusCode())->toBe(204)
+        ->and($checkout->getAttribute('tpv'))->toBe('SIS0051 Error de firma')
+        ->and($checkout->wasRegenerated)->toBeTrue()
+        ->and($checkout->saveCalls)->toBe(1);
+});
+
+test('notify with failed tpv response does not regenerate when not processing', function (): void {
+    $checkout = $this->makeCheckoutDouble(
+        successful: false,
+        status: 'denied',
+        message: 'KO'
+    );
+
+    $request = Request::create('/tpv/notify/1', 'POST', [
+        'Ds_MerchantParameters' => 'payload',
+        'Ds_Signature' => 'signature',
+        'Ds_SignatureVersion' => 'HMAC_SHA256_V1',
+    ]);
+
+    $response = resolve(TpvController::class)->notify($request, $checkout);
+
+    expect($response->getStatusCode())->toBe(204)
+        ->and($checkout->getAttribute('tpv'))->toBe('KO')
+        ->and($checkout->wasRegenerated)->toBeFalse()
+        ->and($checkout->saveCalls)->toBe(1);
+});
+
+test('notify with successful tpv response applies pay and never regenerates id', function (): void {
+    $checkout = $this->makeCheckoutDouble(
+        successful: true,
+        status: 'processing',
+        canApplyPay: true
+    );
+
+    $request = Request::create('/tpv/notify/1', 'POST', [
+        'Ds_MerchantParameters' => 'payload',
+        'Ds_Signature' => 'signature',
+        'Ds_SignatureVersion' => 'HMAC_SHA256_V1',
+    ]);
+
+    $response = resolve(TpvController::class)->notify($request, $checkout);
+
+    expect($response->getStatusCode())->toBe(204)
+        ->and($checkout->appliedTransitions)->toBe(['pay'])
+        ->and($checkout->wasRegenerated)->toBeFalse()
+        ->and($checkout->saveCalls)->toBe(1);
+});
 
 class FakeCheckout extends Checkout
 {
@@ -312,33 +309,18 @@ class FakeCheckout extends Checkout
         return $this;
     }
 
-    public function gatewayResponse(): object
+    public function gatewayResponse(): ResponseInterface
     {
-        return new class($this->successful, $this->responseMessage)
-        {
-            private bool $successful;
+        $response = Mockery::mock(ResponseInterface::class);
+        Assert::assertInstanceOf(ResponseInterface::class, $response);
+        $response->shouldReceive('isSuccessful')->andReturn($this->successful);
+        $response->shouldReceive('getMessage')->andReturn($this->responseMessage);
 
-            private string $message;
-
-            public function __construct(bool $successful, string $message)
-            {
-                $this->successful = $successful;
-                $this->message = $message;
-            }
-
-            public function isSuccessful(): bool
-            {
-                return $this->successful;
-            }
-
-            public function getMessage(): string
-            {
-                return $this->message;
-            }
-        };
+        return $response;
     }
 
-    public function canApply($transition, $context = []): bool
+    /** @param array<array-key, mixed> $context */
+    public function canApply(mixed $transition, mixed $context = []): bool
     {
         if ($transition === 'pay') {
             return $this->canApplyPay;
@@ -347,7 +329,8 @@ class FakeCheckout extends Checkout
         return true;
     }
 
-    public function apply($transition, $soft = false, $context = []): bool
+    /** @param array<array-key, mixed> $context */
+    public function apply(mixed $transition, mixed $soft = false, mixed $context = []): bool
     {
         $this->appliedTransitions[] = (string) $transition;
 

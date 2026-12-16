@@ -16,6 +16,7 @@ class LoginRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      */
+    /** @return array<string, list<string>> */
     public function rules(): array
     {
         return [
@@ -36,7 +37,7 @@ class LoginRequest extends FormRequest
         $user = User::query()->where('email', $this->input('email'))->lockForUpdate()->first();
 
         if (! Auth::guard('web')->validate($this->only('email', 'password'))
-            || ! $user || ! in_array($user->role, ['admin', 'financial', 'superadmin'], true)) {
+            || $user === null || ! in_array($user->role, ['admin', 'financial', 'superadmin'], true)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

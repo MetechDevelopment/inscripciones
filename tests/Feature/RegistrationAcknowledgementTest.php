@@ -18,106 +18,15 @@ use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Assert;
 use Tests\TestCase;
 
-class RegistrationAcknowledgementTest extends TestCase
+abstract class RegistrationAcknowledgementTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_repeated_acknowledgements_are_suppressed_but_new_products_are_allowed(): void
-    {
-        [$checkout, $first, $second] = $this->checkout();
-        $notification = new CheckoutCreated($checkout);
-        $this->assertTrue($notification->shouldSend($checkout->user, 'mail'));
-        $this->assertSame([$first->id], $notification->acknowledgementProductIds);
-
-        $repeat = new CheckoutCreated($checkout);
-        $this->assertFalse($repeat->shouldSend($checkout->user, 'mail'));
-
-        $checkout->registrations()->create(['user_id' => $checkout->user_id, 'product_id' => $second->id]);
-        $mixed = new CheckoutCreated($checkout);
-        $this->assertTrue($mixed->shouldSend($checkout->user, 'mail'));
-        $this->assertSame([$second->id], $mixed->acknowledgementProductIds);
-        $this->assertSame(2, RegistrationAcknowledgement::query()->count());
-
-        $mail = $mixed->toMail($checkout->user);
-        $this->assertInstanceOf(CheckoutCreatedMail::class, $mail);
-        $this->assertSame([$second->id], $mail->checkout->products->modelKeys());
-        $mail->build();
-        $this->assertSame('Second event', $mail->viewData['acknowledgementEventNames']);
-        $this->assertStringContainsString('Second event', $mail->render());
-        $this->assertStringNotContainsString('First event', $mail->render());
-        $this->assertSame(2, $checkout->registrations()->count());
-    }
-
-    public function test_all_acknowledgement_templates_name_only_new_events(): void
-    {
-        [$checkout, $first, $second] = $this->checkout();
-        $checkout->registrations()->create(['user_id' => $checkout->user_id, 'product_id' => $second->id]);
-        $mail = new CheckoutCreatedMail($checkout, [$second->id]);
-        $mail->build();
-
-        $data = $mail->viewData + ['checkout' => $mail->checkout];
-
-        foreach (glob(resource_path('views/emails/*/checkouts/created*.blade.php')) as $template) {
-            $relative = substr($template, strlen(resource_path('views/')), -strlen('.blade.php'));
-            $rendered = view(str_replace('/', '.', $relative), $data)->render();
-            $this->assertStringContainsString('Second event', $rendered, $relative);
-            $this->assertStringNotContainsString('First event', $rendered, $relative);
-        }
-    }
-
-    public function test_budget_block_consumes_the_only_acknowledgement_attempt_without_removing_registration(): void
-    {
-        [$checkout] = $this->checkout();
-        config(['mail_limits.mail_per_minute' => 1]);
-        Context::addHidden('api_mail', true);
-        resolve(MailSafetyLimits::class)->reserveMail();
-        $checkout->user->notifyNow(new CheckoutCreated($checkout));
-        $transport = Mail::mailer('array')->getSymfonyTransport();
-        $this->assertInstanceOf(ArrayTransport::class, $transport);
-        $this->assertCount(0, $transport->messages());
-        $this->assertSame(1, $checkout->registrations()->count());
-        $this->travel(61)->seconds();
-        $checkout->user->notifyNow(new CheckoutCreated($checkout));
-        $this->assertCount(0, $transport->messages());
-    }
-
-    public function test_actual_notification_transports_only_one_acknowledgement_for_the_same_event(): void
-    {
-        [$checkout] = $this->checkout();
-        $checkout->user->notifyNow(new CheckoutCreated($checkout));
-        $checkout->user->notifyNow(new CheckoutCreated($checkout));
-
-        $transport = Mail::mailer('array')->getSymfonyTransport();
-        $this->assertInstanceOf(ArrayTransport::class, $transport);
-        $this->assertCount(1, $transport->messages());
-    }
-
-    public function test_deduplication_is_independent_of_checkout_and_recipient_casing(): void
-    {
-        [$checkout, $first] = $this->checkout();
-        $this->assertTrue((new CheckoutCreated($checkout))->shouldSend($checkout->user, 'mail'));
-
-        $other = $checkout->replicate();
-        $other->token = 'another-checkout';
-        $other->save();
-        $other->registrations()->create(['user_id' => $checkout->user_id, 'product_id' => $first->id]);
-        $checkout->user->update(['email' => strtoupper($checkout->user->email)]);
-        $this->assertFalse((new CheckoutCreated($other))->shouldSend($other->user, 'mail'));
-    }
-
-    public function test_unavailable_deduplication_storage_blocks_without_deleting_registration(): void
-    {
-        [$checkout] = $this->checkout();
-        DB::statement('ALTER TABLE registration_acknowledgements RENAME TO unavailable_acknowledgements');
-
-        $this->assertFalse((new CheckoutCreated($checkout))->shouldSend($checkout->user, 'mail'));
-        $this->assertSame(1, $checkout->registrations()->count());
-    }
-
     /** @return array{Checkout, Product, Product} */
-    private function checkout(): array
+    protected function checkout(): array
     {
         $this->removeLegacyCheckoutProductColumn();
         $campaign = Campaign::query()->create([
@@ -142,3 +51,96 @@ class RegistrationAcknowledgementTest extends TestCase
         return [$checkout, ...$products];
     }
 }
+
+pest()->extend(RegistrationAcknowledgementTest::class);
+
+test('repeated acknowledgements are suppressed but new products are allowed', function (): void {
+    [$checkout, $first, $second] = $this->checkout();
+    $notification = new CheckoutCreated($checkout);
+    expect($notification->shouldSend($checkout->user, 'mail'))->toBeTrue()
+        ->and($notification->acknowledgementProductIds)->toBe([$first->id]);
+
+    $repeat = new CheckoutCreated($checkout);
+    expect($repeat->shouldSend($checkout->user, 'mail'))->toBeFalse();
+
+    $checkout->registrations()->create(['user_id' => $checkout->user_id, 'product_id' => $second->id]);
+    $mixed = new CheckoutCreated($checkout);
+    expect($mixed->shouldSend($checkout->user, 'mail'))->toBeTrue()
+        ->and($mixed->acknowledgementProductIds)->toBe([$second->id])
+        ->and(RegistrationAcknowledgement::query()->count())->toBe(2);
+
+    $mail = $mixed->toMail($checkout->user);
+    expect($mail->checkout->products->modelKeys())->toBe([$second->id]);
+    $mail->build();
+    expect($mail->viewData['acknowledgementEventNames'])->toBe('Second event')
+        ->and($mail->render())->toContain('Second event')
+        ->and($mail->render())->not->toContain('First event')
+        ->and($checkout->registrations()->count())->toBe(2);
+});
+
+test('all acknowledgement templates name only new events', function (): void {
+    [$checkout, , $second] = $this->checkout();
+    $checkout->registrations()->create(['user_id' => $checkout->user_id, 'product_id' => $second->id]);
+    $mail = new CheckoutCreatedMail($checkout, [$second->id]);
+    $mail->build();
+
+    $data = $mail->viewData + ['checkout' => $mail->checkout];
+
+    $templates = glob(resource_path('views/emails/*/checkouts/created*.blade.php'));
+    Assert::assertNotFalse($templates);
+    expect($templates)->not->toBeEmpty();
+
+    foreach ($templates as $template) {
+        $relative = substr($template, strlen(resource_path('views/')), -strlen('.blade.php'));
+        $view = str_replace('/', '.', $relative);
+        Assert::assertTrue(view()->exists($view), $view);
+        $rendered = view($view, $data)->render();
+        $this->assertStringContainsString('Second event', $rendered, $relative);
+        $this->assertStringNotContainsString('First event', $rendered, $relative);
+    }
+});
+
+test('budget block consumes the only acknowledgement attempt without removing registration', function (): void {
+    [$checkout] = $this->checkout();
+    config(['mail_limits.mail_per_minute' => 1]);
+    Context::addHidden('api_mail', true);
+    resolve(MailSafetyLimits::class)->reserveMail();
+    $checkout->user->notifyNow(new CheckoutCreated($checkout));
+    $transport = Mail::mailer('array')->getSymfonyTransport();
+    Assert::assertInstanceOf(ArrayTransport::class, $transport);
+    expect($transport->messages())->toBeEmpty()
+        ->and($checkout->registrations()->count())->toBe(1);
+    $this->travel(61)->seconds();
+    $checkout->user->notifyNow(new CheckoutCreated($checkout));
+    expect($transport->messages())->toBeEmpty();
+});
+
+test('actual notification transports only one acknowledgement for the same event', function (): void {
+    [$checkout] = $this->checkout();
+    $checkout->user->notifyNow(new CheckoutCreated($checkout));
+    $checkout->user->notifyNow(new CheckoutCreated($checkout));
+
+    $transport = Mail::mailer('array')->getSymfonyTransport();
+    Assert::assertInstanceOf(ArrayTransport::class, $transport);
+    expect($transport->messages())->toHaveCount(1);
+});
+
+test('deduplication is independent of checkout and recipient casing', function (): void {
+    [$checkout, $first] = $this->checkout();
+    expect((new CheckoutCreated($checkout))->shouldSend($checkout->user, 'mail'))->toBeTrue();
+
+    $other = $checkout->replicate();
+    $other->token = 'another-checkout';
+    $other->save();
+    $other->registrations()->create(['user_id' => $checkout->user_id, 'product_id' => $first->id]);
+    $checkout->user->update(['email' => strtoupper($checkout->user->email)]);
+    expect((new CheckoutCreated($other))->shouldSend($other->user, 'mail'))->toBeFalse();
+});
+
+test('unavailable deduplication storage blocks without deleting registration', function (): void {
+    [$checkout] = $this->checkout();
+    DB::statement('ALTER TABLE registration_acknowledgements RENAME TO unavailable_acknowledgements');
+
+    expect((new CheckoutCreated($checkout))->shouldSend($checkout->user, 'mail'))->toBeFalse()
+        ->and($checkout->registrations()->count())->toBe(1);
+});

@@ -1,16 +1,25 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+    - vendor/pestphp/pest-plugin-phpstan/extension.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - phar://phpstan.phar/conf/bleedingEdge.neon
     - phpstan-baseline.neon
 
 parameters:
+    strictRules:
+        dynamicCallOnStaticMethod: false
+
     paths:
         - app
         - config
         - database
         - routes
         - tests
+        - bootstrap/app.php
+        - public/index.php
 
-    level: 5
+    level: 7
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: false
 

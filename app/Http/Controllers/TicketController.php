@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\RegistrationAsigned as RegistrationAsignedNotification;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 
@@ -19,9 +20,9 @@ class TicketController extends Controller
         setlocale(LC_TIME, 'es_ES');
     }
 
-    public function showCheckout(Checkout $checkout, $token): Factory|View
+    public function showCheckout(Checkout $checkout, string $token): Factory|View
     {
-        abort_unless(is_string($token) && hash_equals($checkout->token, $token), 404);
+        abort_unless(hash_equals($checkout->token, $token), 404);
 
         $user = $checkout->user;
 
@@ -32,9 +33,9 @@ class TicketController extends Controller
         ]);
     }
 
-    public function showRegistrations(Checkout $checkout, $token): Factory|View
+    public function showRegistrations(Checkout $checkout, string $token): Factory|View
     {
-        abort_unless(is_string($token) && hash_equals($checkout->token, $token), 404);
+        abort_unless(hash_equals($checkout->token, $token), 404);
 
         $user = $checkout->user;
 
@@ -46,9 +47,9 @@ class TicketController extends Controller
         ]);
     }
 
-    public function show(Registration $registration, $id)
+    public function show(Registration $registration, string $id): Factory|View|RedirectResponse
     {
-        abort_unless(is_string($id) && hash_equals($registration->unique_id, $id), 404);
+        abort_unless(hash_equals($registration->unique_id, $id), 404);
 
         if (! $registration->asigned) {
             return to_route('tickets.assign', ['registration' => $registration, 'id' => $registration->unique_id]);
@@ -60,22 +61,22 @@ class TicketController extends Controller
         ]);
     }
 
-    public function assign(Registration $registration, $id): Factory|View
+    public function assign(Registration $registration, string $id): Factory|View
     {
-        abort_unless(is_string($id) && hash_equals($registration->unique_id, $id), 404);
+        abort_unless(hash_equals($registration->unique_id, $id), 404);
 
         return view('tickets.assign', [
             'registration' => $registration,
         ]);
     }
 
-    public function update(Request $request, Registration $registration, $id)
+    public function update(Request $request, Registration $registration, string $id): RedirectResponse
     {
-        abort_unless(is_string($id) && hash_equals($registration->unique_id, $id), 404);
+        abort_unless(hash_equals($registration->unique_id, $id), 404);
 
         $user = User::query()->where('email', $request->email)->first();
 
-        $unique = $user ? null : 'unique:users';
+        $unique = $user !== null ? null : 'unique:users';
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -84,21 +85,21 @@ class TicketController extends Controller
             'advertising' => ['nullable', 'boolean'],
         ]);
 
-        if (! $user) {
+        if ($user === null) {
             $user = User::query()->create([
                 'name' => $request->name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
                 'role' => 'customer',
                 'password' => null,
-                'advertising' => $request->advertising ?: 0,
+                'advertising' => $request->boolean('advertising'),
             ]);
         } elseif ($user->role === 'customer') {
             $user->update([
                 'name' => $request->name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
-                'advertising' => $request->advertising ?: 0,
+                'advertising' => $request->boolean('advertising'),
             ]);
         }
 
@@ -117,6 +118,7 @@ class TicketController extends Controller
         ]);
     }
 
+    /** @return array{logo: null, color: array{int, int, int}} */
     private function getBrand(Checkout $checkout): array
     {
         $domain = $checkout->campaign->partner->slug;

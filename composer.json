@@ -36,7 +36,13 @@
         "laravel/pint": "^1.18",
         "mockery/mockery": "^1.4.2",
         "nunomaduro/collision": "v8.x-dev",
-        "phpunit/phpunit": "^13.0",
+        "pestphp/pest": "^5.0",
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "pestphp/pest-plugin-livewire": "^5.0",
+        "pestphp/pest-plugin-phpstan": "^5.4",
+        "pestphp/pest-plugin-rector": "^5.0",
+        "pestphp/pest-plugin-type-coverage": "^5.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
         "rector/rector": "^2.3",
         "spatie/laravel-ignition": "^2.0"
     },
@@ -52,7 +58,8 @@
             }
         },
         "allow-plugins": {
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "pestphp/pest-plugin": true
         }
     },
     "extra": {
@@ -95,11 +102,14 @@
             "./vendor/bin/pint --parallel --test",
             "./vendor/bin/rector --dry-run"
         ],
-        "test:types": "./vendor/bin/phpstan analyse --ansi",
-        "test:unit": "php artisan test",
+        "test:type-coverage": "php -d memory_limit=1G ./vendor/bin/pest --type-coverage --compact --min=100",
+        "test:coverage": "@php -d memory_limit=1G ./vendor/bin/pest --parallel --no-tia --coverage --compact --passthru-php='-d memory_limit=1G'",
+        "test:types": "./vendor/bin/phpstan analyse --ansi --memory-limit=1G",
+        "test:unit": "./vendor/bin/pest --colors=always --parallel --compact --passthru-php='-d memory_limit=1G'",
         "test": [
             "@test:fix",
             "@test:types",
+            "@test:type-coverage",
             "@test:unit",
             "composer audit"
         ],

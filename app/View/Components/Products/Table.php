@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Components\Products;
 
+use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\Component;
@@ -11,12 +12,15 @@ use Illuminate\View\Component;
 class Table extends Component
 {
     /**
-     * @var Collection
+     * @var Collection<int, Product>
      */
-    public $products;
+    public Collection $products;
 
     /**
      * Create a new component instance.
+     *
+     * @param  Collection<int, Product>  $products
+     * @param  array<string, string|int>  $context
      */
     public function __construct(Collection $products, public array $context = [])
     {
@@ -25,10 +29,8 @@ class Table extends Component
 
     /**
      * Get the view / contents that represent the component.
-     *
-     * @return View|string
      */
-    public function render()
+    public function render(): View
     {
         return view('components.products.table');
     }

@@ -18,35 +18,33 @@ class Cif implements Rule
      * Determine if the validation rule passes.
      *
      * @param  string  $attribute
-     * @param  mixed  $value
-     * @return bool
      */
-    public function passes($attribute, $value)
+    public function passes(mixed $attribute, mixed $value): bool
     {
         $cif = strtoupper($value);
 
         $cif_codes = 'JABCDEFGHI';
 
-        if (ctype_alnum($cif) && strlen($cif) === 9 && preg_match('/([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])/', $cif)) {
+        if (ctype_alnum($cif) && strlen($cif) === 9 && preg_match('/([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])/', $cif) === 1) {
             $sum = (string) $this->getCifSum($cif);
             $n = (10 - (int) substr($sum, -1)) % 10;
-            if (preg_match('/^[ABCDEFGHJNPQRSUVW]{1}/', $cif)) {
+            if (preg_match('/^[ABCDEFGHJNPQRSUVW]{1}/', $cif) === 1) {
                 if (in_array($cif[0], ['A', 'B', 'E', 'H'], true)) {
                     // Numerico
-                    return $cif[8] == $n;
+                    return $cif[8] === (string) $n;
                 }
 
                 if (in_array($cif[0], ['K', 'P', 'Q', 'S'], true)) {
                     // Letras
-                    return $cif[8] == $cif_codes[$n];
+                    return $cif[8] === $cif_codes[$n];
                 }
 
                 if (is_numeric($cif[8])) {
                     // Alfanumérico
-                    return $cif[8] == $n;
+                    return $cif[8] === (string) $n;
                 }
 
-                return $cif[8] == $cif_codes[$n];
+                return $cif[8] === $cif_codes[$n];
             }
         }
 
@@ -70,10 +68,8 @@ class Cif implements Rule
 
     /**
      * Get the validation error message.
-     *
-     * @return string
      */
-    public function message()
+    public function message(): string
     {
         return 'Documento de identidad no válido';
     }

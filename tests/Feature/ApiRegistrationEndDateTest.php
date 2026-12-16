@@ -11,132 +11,18 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class ApiRegistrationEndDateTest extends TestCase
+abstract class ApiRegistrationEndDateTest extends TestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->removeLegacyCheckoutProductColumn();
-
-        $this->withHeaders([
-            'User-Agent' => 'Registration test browser',
-            'Referer' => 'https://events.example.test/form',
-        ]);
-    }
-
-    #[DataProvider('registrationDates')]
-    public function test_registration_checks_the_product_end_date(string $endpoint, bool $singleProduct, int $seconds): void
-    {
-        $this->travelTo(now()->startOfSecond());
-        Notification::fake();
-        Event::fake([CheckoutCreated::class]);
-        Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
-        $user = User::factory()->create(['role' => 'customer']);
-        $campaign = $this->campaign();
-        $product = $this->product($campaign, $seconds);
-        $payload = ['user_id' => $user->id];
-        $payload[$singleProduct ? 'product_id' : 'products'] = $singleProduct ? $product->public_id : [$product->public_id];
-
-        if ($endpoint === '/api/v1/registration') {
-            $this->authenticateCampaign($campaign);
-            $payload = array_merge($payload, [
-                'name' => $user->name,
-                'last_name' => 'Test',
-                'email' => $user->email,
-            ]);
-            unset($payload['user_id']);
-        }
-
-        $response = $this->postJson($endpoint, $payload);
-
-        if ($endpoint === '/api/v1/trackit/registration') {
-            $response->assertNotFound();
-            $this->assertDatabaseCount('checkouts', 0);
-            $this->assertDatabaseCount('registrations', 0);
-            Notification::assertNothingSent();
-
-            return;
-        }
-
-        if ($seconds < 0) {
-            $response->assertUnprocessable()->assertJsonValidationErrors(['products.0']);
-            $this->assertDatabaseCount('checkouts', 0);
-            $this->assertDatabaseCount('registrations', 0);
-            Notification::assertNothingSent();
-        } else {
-            $response->assertOk()->assertContent('');
-            $this->assertSame(1, $user->registrations()->count());
-        }
-    }
-
-    #[DataProvider('batchEndpoints')]
-    public function test_one_expired_product_rejects_the_entire_batch(string $endpoint): void
-    {
-        $this->travelTo(now()->startOfSecond());
-        Notification::fake();
-        Event::fake([CheckoutCreated::class]);
-        Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
-        $user = User::factory()->create(['role' => 'customer']);
-        $campaign = $this->campaign();
-        $open = $this->product($campaign, 60);
-        $expired = $this->product($campaign, -1);
-
-        if ($endpoint === '/api/v1/registration') {
-            $this->authenticateCampaign($campaign);
-        }
-
-        $response = $this->postJson($endpoint, [
-            'user_id' => $user->id,
-            'name' => $user->name,
-            'last_name' => 'Test',
-            'email' => $user->email,
-            'products' => [$open->public_id, $expired->public_id],
-        ]);
-
-        if ($endpoint === '/api/v1/registration') {
-            $response->assertUnprocessable()->assertJsonValidationErrors(['products.1']);
-        } else {
-            $response->assertNotFound();
-        }
-
-        $this->assertDatabaseCount('checkouts', 0);
-        $this->assertDatabaseCount('registrations', 0);
-        Notification::assertNothingSent();
-    }
-
-    public static function registrationDates(): array
-    {
-        $cases = [];
-        foreach ([
-            'normal' => ['/api/v1/registration', false],
-            'trackit' => ['/api/v1/trackit/registration', false],
-            'trackit product_id' => ['/api/v1/trackit/registration', true],
-        ] as $name => [$endpoint, $singleProduct]) {
-            foreach (['expired' => -1, 'exactly now' => 0, 'future' => 1] as $date => $seconds) {
-                $cases[$name.' '.$date] = [$endpoint, $singleProduct, $seconds];
-            }
-        }
-
-        return $cases;
-    }
-
-    public static function batchEndpoints(): array
-    {
-        return [['/api/v1/registration'], ['/api/v1/trackit/registration']];
-    }
-
-    private function authenticateCampaign(Campaign $campaign): void
+    protected function authenticateCampaign(Campaign $campaign): void
     {
         $token = $campaign->plainTextRegistrationToken;
-        $this->assertNotNull($token);
+        expect($token)->not->toBeNull();
         $this->withToken($token);
     }
 
-    private function campaign(): Campaign
+    protected function campaign(): Campaign
     {
         return Campaign::query()->create([
             'name' => 'End date test event',
@@ -152,7 +38,7 @@ class ApiRegistrationEndDateTest extends TestCase
         ]);
     }
 
-    private function product(Campaign $campaign, int $seconds): Product
+    protected function product(Campaign $campaign, int $seconds): Product
     {
         return Product::query()->create([
             'campaign_id' => $campaign->id,
@@ -166,3 +52,110 @@ class ApiRegistrationEndDateTest extends TestCase
         ]);
     }
 }
+
+pest()->extend(ApiRegistrationEndDateTest::class);
+
+beforeEach(function (): void {
+
+    $this->removeLegacyCheckoutProductColumn();
+
+    $this->withHeaders([
+        'User-Agent' => 'Registration test browser',
+        'Referer' => 'https://events.example.test/form',
+    ]);
+});
+
+test('registration checks the product end date', function (string $endpoint, bool $singleProduct, int $seconds): void {
+    $this->travelTo(now()->startOfSecond());
+    Notification::fake();
+    Event::fake([CheckoutCreated::class]);
+    Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
+    $user = User::factory()->create(['role' => 'customer']);
+    $campaign = $this->campaign();
+    $product = $this->product($campaign, $seconds);
+    $payload = ['user_id' => $user->id];
+    $payload[$singleProduct ? 'product_id' : 'products'] = $singleProduct ? $product->public_id : [$product->public_id];
+
+    if ($endpoint === '/api/v1/registration') {
+        $this->authenticateCampaign($campaign);
+        $payload = array_merge($payload, [
+            'name' => $user->name,
+            'last_name' => 'Test',
+            'email' => $user->email,
+        ]);
+        unset($payload['user_id']);
+    }
+
+    $response = $this->postJson($endpoint, $payload);
+
+    if ($endpoint === '/api/v1/trackit/registration') {
+        $response->assertNotFound();
+        $this->assertDatabaseCount('checkouts', 0);
+        $this->assertDatabaseCount('registrations', 0);
+        Notification::assertNothingSent();
+
+        return;
+    }
+
+    if ($seconds < 0) {
+        $response->assertUnprocessable()->assertJsonValidationErrors(['products.0']);
+        $this->assertDatabaseCount('checkouts', 0);
+        $this->assertDatabaseCount('registrations', 0);
+        Notification::assertNothingSent();
+    } else {
+        $response->assertOk()->assertContent('');
+        expect($user->registrations()->count())->toBe(1);
+    }
+})->with('registrationDates');
+
+test('one expired product rejects the entire batch', function (string $endpoint): void {
+    $this->travelTo(now()->startOfSecond());
+    Notification::fake();
+    Event::fake([CheckoutCreated::class]);
+    Sanctum::actingAs(User::factory()->create(['role' => 'staff']));
+    $user = User::factory()->create(['role' => 'customer']);
+    $campaign = $this->campaign();
+    $open = $this->product($campaign, 60);
+    $expired = $this->product($campaign, -1);
+
+    if ($endpoint === '/api/v1/registration') {
+        $this->authenticateCampaign($campaign);
+    }
+
+    $response = $this->postJson($endpoint, [
+        'user_id' => $user->id,
+        'name' => $user->name,
+        'last_name' => 'Test',
+        'email' => $user->email,
+        'products' => [$open->public_id, $expired->public_id],
+    ]);
+
+    if ($endpoint === '/api/v1/registration') {
+        $response->assertUnprocessable()->assertJsonValidationErrors(['products.1']);
+    } else {
+        $response->assertNotFound();
+    }
+
+    $this->assertDatabaseCount('checkouts', 0);
+    $this->assertDatabaseCount('registrations', 0);
+    Notification::assertNothingSent();
+})->with('batchEndpoints');
+
+dataset('registrationDates', function (): array {
+    $cases = [];
+    foreach ([
+        'normal' => ['/api/v1/registration', false],
+        'trackit' => ['/api/v1/trackit/registration', false],
+        'trackit product_id' => ['/api/v1/trackit/registration', true],
+    ] as $name => [$endpoint, $singleProduct]) {
+        foreach (['expired' => -1, 'exactly now' => 0, 'future' => 1] as $date => $seconds) {
+            $cases[$name.' '.$date] = [$endpoint, $singleProduct, $seconds];
+        }
+    }
+
+    return $cases;
+});
+
+dataset('batchEndpoints', function (): array {
+    return [['/api/v1/registration'], ['/api/v1/trackit/registration']];
+});

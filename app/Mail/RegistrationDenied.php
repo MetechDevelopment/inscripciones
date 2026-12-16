@@ -13,10 +13,7 @@ class RegistrationDenied extends Mailable
     use Queueable;
     use SerializesModels;
 
-    /**
-     * @var Registration
-     */
-    public $registration;
+    public Registration $registration;
 
     /**
      * Create a new message instance.
@@ -28,10 +25,8 @@ class RegistrationDenied extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): ?self
     {
         $protocol = config('app.env') === 'production' ? 'https' : 'http';
         $local = config('app.env') === 'production' ? '' : '.localhost';
@@ -44,10 +39,15 @@ class RegistrationDenied extends Mailable
         $fromName = $this->registration->campaign->from_name;
 
         if (view()->exists('emails.'.$folder.'.registrations.denied')) {
-            return $this->subject('Aforo completo')
-                ->from($fromAddress, $fromName)
-                ->view('emails.'.$folder.'.registrations.denied')
-                ->text('emails.'.$folder.'.registrations.denied_plain');
+            $this->subject('Aforo completo')
+                ->from($fromAddress, $fromName);
+
+            $this->view = 'emails.'.$folder.'.registrations.denied';
+            $this->textView = 'emails.'.$folder.'.registrations.denied_plain';
+
+            return $this;
         }
+
+        return null;
     }
 }

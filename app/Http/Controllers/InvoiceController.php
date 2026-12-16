@@ -17,12 +17,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InvoiceController extends Controller
 {
     public function index(FilterInvoicesRequest $request): Factory|View
     {
-        $campaignId = $request->integer('campaign') ?: null;
+        $campaignId = $request->integer('campaign');
+        $campaignId = $campaignId === 0 ? null : $campaignId;
 
         $campaigns = Campaign::query()->whereIn('partner_id', Invoice::PARTNERS_UE)
             ->whereHas('products', function (Builder $q): void {
@@ -87,7 +89,7 @@ class InvoiceController extends Controller
 
             $address = $invoice->address;
 
-            if (! $address) {
+            if ($address === null) {
                 return false;
             }
 
@@ -115,7 +117,7 @@ class InvoiceController extends Controller
             ->with('success', '<strong>Datos de facturación actualizados correctamente</strong>');
     }
 
-    public function export(Request $request)
+    public function export(Request $request): RedirectResponse|StreamedResponse
     {
         return (new Invoice)->getConnection()->transaction(function () use ($request) {
             $invoices = Invoice::billingBatch()->orderBy('id')->lockForUpdate()->get();
@@ -139,11 +141,11 @@ class InvoiceController extends Controller
 
                 $corporation = $checkout->campaign->partner->corporation;
 
-                if ($taxType == 'CIF') {
+                if ($taxType === 'CIF') {
                     $tax = 'ATIC';
-                } elseif ($taxType == 'Pasaporte' || $taxType == 'Extranjero') {
+                } elseif ($taxType === 'Pasaporte' || $taxType === 'Extranjero') {
                     $tax = 'COEX';
-                } elseif ($taxType == 'NIF' || $taxType == 'NIE') {
+                } elseif ($taxType === 'NIF' || $taxType === 'NIE') {
                     $tax = 'ATIN';
                 } else {
                     $tax = 'ATIN';
@@ -166,9 +168,9 @@ class InvoiceController extends Controller
                     $address->zip = str_pad($address->zip, 5, '0', STR_PAD_LEFT);
                 }
 
-                if ($taxType == 'CIF') {
+                if ($taxType === 'CIF') {
                     $clientCode = '@'.$taxId;
-                } elseif ($taxType == 'Pasaporte' || $taxType == 'Extranjero') {
+                } elseif ($taxType === 'Pasaporte' || $taxType === 'Extranjero') {
                     $clientCode = 'CEX9'.str_pad((string) $checkout->user->id, 6, '0', STR_PAD_LEFT);
                 } else {
                     $clientCode = '0'.$taxId;
@@ -188,8 +190,9 @@ class InvoiceController extends Controller
                         ? $productsGrossAmount / $quantity
                         : $product->price;
 
-                    $class = $product->order ? 'ZCF' : 'ZFO';
-                    if ($product->order) {
+                    $hasOrder = ! in_array($product->order, [null, '', '0'], true);
+                    $class = $hasOrder ? 'ZCF' : 'ZFO';
+                    if ($hasOrder) {
                         $type = $checkout->amount > 0 ? 'ZL2N' : 'ZG2N';
                     } else {
                         $type = $checkout->amount > 0 ? 'L2N' : 'G2N';
@@ -206,7 +209,7 @@ class InvoiceController extends Controller
                         ' ',
                         ' ',
                         ' ',
-                        date('d.m.Y', strtotime(date('Y-m-d H:i:s'))),
+                        date('d.m.Y'),
                         $vat > 0 ? 'SDPATROCPUB' : 'SDPATROCPUB0',
                         $checkout->id,
                         $type,
@@ -226,8 +229,8 @@ class InvoiceController extends Controller
                         $clientCode,
                         strtoupper($address->name),
                         strtoupper($address->getAttribute('contact')),
-                        strtoupper($address->street ?: ' '),
-                        strtoupper($address->getAttribute('street_number') ?: ' '), // Debe existir?
+                        strtoupper(in_array($address->street, ['', '0'], true) ? ' ' : $address->street),
+                        strtoupper(in_array($address->getAttribute('street_number'), [null, false, 0, 0.0, '', '0', []], true) ? ' ' : $address->getAttribute('street_number')), // Debe existir?
                         strtoupper($address->city),
                         strtoupper($address->zip),
                         strtoupper($address->country),
@@ -280,15 +283,15 @@ class InvoiceController extends Controller
                         ' ',
                         ' ',
                         ' ',
-                        $address->ofcont ? $address->ofcont : ' ',
-                        $address->gestor ? $address->gestor : ' ',
-                        $address->untram ? $address->untram : ' ',
+                        in_array($address->ofcont, [null, '', '0'], true) ? ' ' : $address->ofcont,
+                        in_array($address->gestor, [null, '', '0'], true) ? ' ' : $address->gestor,
+                        in_array($address->untram, [null, '', '0'], true) ? ' ' : $address->untram,
                     ];
 
                     $contents .= implode("\t", $input).PHP_EOL;
                 }
 
-                if ($deals && $checkout->amount > 0) {
+                if ($checkout->amount > 0) {
                     foreach ($deals as $deal) {
                         $input = [
                             $counter,
@@ -301,7 +304,7 @@ class InvoiceController extends Controller
                             ' ',
                             ' ',
                             ' ',
-                            date('d.m.Y', strtotime(date('Y-m-d H:i:s'))),
+                            date('d.m.Y'),
                             $vat > 0 ? 'SDPATROCPUB' : 'SDPATROCPUB0',
                             $checkout->id,
                             $type,
@@ -321,8 +324,8 @@ class InvoiceController extends Controller
                             $clientCode,
                             strtoupper($address->name),
                             strtoupper($address->getAttribute('contact')),
-                            strtoupper($address->street ?: ' '),
-                            strtoupper($address->getAttribute('street_number') ?: ' '), // Debe existir?
+                            strtoupper(in_array($address->street, ['', '0'], true) ? ' ' : $address->street),
+                            strtoupper(in_array($address->getAttribute('street_number'), [null, false, 0, 0.0, '', '0', []], true) ? ' ' : $address->getAttribute('street_number')), // Debe existir?
                             strtoupper($address->city),
                             strtoupper($address->zip),
                             strtoupper($address->country),
@@ -375,9 +378,9 @@ class InvoiceController extends Controller
                             ' ',
                             ' ',
                             ' ',
-                            $address->ofcont ? $address->ofcont : ' ',
-                            $address->gestor ? $address->gestor : ' ',
-                            $address->untram ? $address->untram : ' ',
+                            in_array($address->ofcont, [null, '', '0'], true) ? ' ' : $address->ofcont,
+                            in_array($address->gestor, [null, '', '0'], true) ? ' ' : $address->gestor,
+                            in_array($address->untram, [null, '', '0'], true) ? ' ' : $address->untram,
                         ];
 
                         $contents .= implode("\t", $input).PHP_EOL;
@@ -403,21 +406,24 @@ class InvoiceController extends Controller
         });
     }
 
-    public function import(Request $request)
+    public function import(Request $request): RedirectResponse
     {
         $request->validate([
             'import' => ['required', 'mimes:csv,txt'],
         ]);
 
         $fileName = $request->file('import')->store('invoices/import');
+        throw_if($fileName === false, RuntimeException::class, 'Unable to store the invoice import.');
         $path = Storage::disk('local')->path($fileName);
-        $data = array_map(function ($v): array {
+        $lines = file($path);
+        throw_if($lines === false, RuntimeException::class, 'Unable to read the invoice import.');
+        $data = array_map(function (string $v): array {
             return str_getcsv($v, ';');
-        }, file($path));
+        }, $lines);
         $errors = [];
 
         foreach ($data as $index => $import) {
-            if (isset($import[1]) && $import[1] == 'Factura') {
+            if (isset($import[1]) && $import[1] === 'Factura') {
                 continue;
             }
 
@@ -428,10 +434,16 @@ class InvoiceController extends Controller
             $invoice = Invoice::query()->where('checkout_id', $import[0])
                 ->first();
 
-            if ($invoice) {
-                if (! $invoice->number && $import[1]) {
+            if ($invoice !== null) {
+                if (in_array($invoice->number, [null, '', '0'], true) && ! in_array($import[1], [null, '', '0'], true)) {
+                    $timestamp = strtotime($import[2]);
+                    if ($timestamp === false) {
+                        $errors[$index] = $import;
+
+                        continue;
+                    }
                     $invoice->number = $import[1];
-                    $invoice->billed_at = date('Y-m-d H:i:s', strtotime($import[2]));
+                    $invoice->billed_at = date('Y-m-d H:i:s', $timestamp);
 
                     $invoice->save();
 

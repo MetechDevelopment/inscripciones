@@ -24,8 +24,8 @@ class CancelInvoice implements ShouldQueue, TenantAware
         $checkout = $event->checkout;
         $invoice = $checkout->invoice;
 
-        if ($invoice && $checkout->status === 'cancelled') {
-            if ($invoice->billed_at) {
+        if ($invoice !== null && $checkout->status === 'cancelled') {
+            if (! in_array($invoice->billed_at, [null, '', '0'], true)) {
                 $negativeCheckout = $checkout->replicate();
                 $negativeCheckout->amount = $checkout->amount * -1;
                 $negativeCheckout->status = 'paid';

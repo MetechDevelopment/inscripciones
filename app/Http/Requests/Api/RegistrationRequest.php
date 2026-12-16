@@ -18,6 +18,7 @@ class RegistrationRequest extends FormRequest
             && RequestOrigin::fromUrl($this->header('Referer')) !== null;
     }
 
+    /** @return array<string, list<string>> */
     public function rules(): array
     {
         return [

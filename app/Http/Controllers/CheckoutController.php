@@ -78,7 +78,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function purchase(Checkout $checkout)
+    public function purchase(Checkout $checkout): ?RedirectResponse
     {
         abort_unless(in_array($checkout->status, ['accepted', 'processing'], true), 404);
         if ($checkout->amount > 0 && ! $checkout->hasBillingData()) {
@@ -96,5 +96,7 @@ class CheckoutController extends Controller
         $response = $checkout->gateway();
 
         $response->redirect();
+
+        return null;
     }
 }

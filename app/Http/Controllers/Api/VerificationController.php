@@ -78,6 +78,7 @@ class VerificationController extends Controller
         });
     }
 
+    /** @param Builder<Registration> $query */
     private function scopeToTarget(Builder $query, VerificationRequest $request): void
     {
         if ($request->filled('campaign_id')) {

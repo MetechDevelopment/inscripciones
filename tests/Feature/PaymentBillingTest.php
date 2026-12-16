@@ -13,86 +13,78 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Mockery;
 use Mockery\MockInterface;
+use Omnipay\Common\Message\ResponseInterface;
 use Sebdesign\SM\Event\TransitionEvent;
 use Tests\TestCase;
 
-class PaymentBillingTest extends TestCase
-{
-    public function test_positive_checkout_requires_billing_data(): void
-    {
-        $checkout = new Checkout(['amount' => 100]);
-        $checkout->setRelation('invoice', null);
+pest()->extend(TestCase::class);
 
-        $this->assertFalse($checkout->hasBillingData());
+test('positive checkout requires billing data', function (): void {
+    $checkout = new Checkout(['amount' => 100]);
+    $checkout->setRelation('invoice', null);
 
-        $invoice = new Invoice;
-        $invoice->setRelation('address', new Address);
+    expect($checkout->hasBillingData())->toBeFalse();
 
-        $checkout->setRelation('invoice', $invoice);
+    $invoice = new Invoice;
+    $invoice->setRelation('address', new Address);
 
-        $this->assertTrue($checkout->hasBillingData());
-    }
+    $checkout->setRelation('invoice', $invoice);
 
-    public function test_free_checkout_does_not_require_billing_data(): void
-    {
-        $checkout = new Checkout(['amount' => 0]);
-        $checkout->setRelation('invoice', null);
+    expect($checkout->hasBillingData())->toBeTrue();
+});
 
-        $this->assertFalse($checkout->hasBillingData());
-    }
+test('free checkout does not require billing data', function (): void {
+    $checkout = new Checkout(['amount' => 0]);
+    $checkout->setRelation('invoice', null);
 
-    public function test_purchase_redirects_to_billing_without_billing_data(): void
-    {
-        $checkout = new Checkout(['amount' => 100, 'status' => 'accepted']);
-        $checkout->setAttribute('id', 123);
-        $checkout->setAttribute('public_id', '01arz3ndektsv4rrffq69g5fav');
-        $checkout->setAttribute('token', 'checkout-token');
-        $checkout->setRelation('invoice', null);
+    expect($checkout->hasBillingData())->toBeFalse();
+});
 
-        $response = (new CheckoutController)->purchase($checkout);
+test('purchase redirects to billing without billing data', function (): void {
+    $checkout = new Checkout(['amount' => 100, 'status' => 'accepted']);
+    $checkout->setAttribute('id', 123);
+    $checkout->setAttribute('public_id', '01arz3ndektsv4rrffq69g5fav');
+    $checkout->setAttribute('token', 'checkout-token');
+    $checkout->setRelation('invoice', null);
 
-        $this->assertInstanceOf(RedirectResponse::class, $response);
-        $this->assertSame(
-            route('checkouts', ['checkout' => '01arz3ndektsv4rrffq69g5fav', 't' => 'checkout-token']),
-            $response->getTargetUrl()
-        );
-    }
+    $response = (new CheckoutController)->purchase($checkout);
 
-    public function test_tpv_success_does_not_mark_positive_checkout_without_billing_data_as_paid(): void
-    {
-        $gatewayResponse = Mockery::mock();
-        $gatewayResponse->shouldReceive('isSuccessful')->andReturn(true);
-        $gatewayResponse->shouldReceive('getMessage')->andReturn('local fixture');
+    expect($response)->toBeInstanceOf(RedirectResponse::class)
+        ->and($response->getTargetUrl())->toBe(route('checkouts', ['checkout' => '01arz3ndektsv4rrffq69g5fav', 't' => 'checkout-token']));
+});
 
-        /** @var Checkout&MockInterface $checkout */
-        $checkout = Mockery::mock(Checkout::class)->makePartial();
-        $checkout->setAttribute('amount', 100);
-        $checkout->setRelation('invoice', null);
-        $checkout->shouldReceive('gatewayResponse')->andReturn($gatewayResponse);
-        $checkout->shouldNotReceive('apply');
-        $checkout->shouldNotReceive('save');
+test('tpv success does not mark positive checkout without billing data as paid', function (): void {
+    $gatewayResponse = Mockery::mock(ResponseInterface::class);
+    $gatewayResponse->shouldReceive('isSuccessful')->andReturn(true);
+    $gatewayResponse->shouldReceive('getMessage')->andReturn('local fixture');
 
-        $request = Request::create('/tpv/notify', 'POST', [
-            'Ds_MerchantParameters' => 'fixture',
-            'Ds_Signature' => 'fixture',
-            'Ds_SignatureVersion' => 'fixture',
-        ]);
+    /** @var Checkout&MockInterface $checkout */
+    $checkout = Mockery::mock(Checkout::class)->makePartial();
+    $checkout->setAttribute('amount', 100);
+    $checkout->setRelation('invoice', null);
+    $checkout->shouldReceive('gatewayResponse')->andReturn($gatewayResponse);
+    $checkout->shouldNotReceive('apply');
+    $checkout->shouldNotReceive('save');
 
-        $response = (new TpvController)->notify($request, $checkout);
+    $request = Request::create('/tpv/notify', 'POST', [
+        'Ds_MerchantParameters' => 'fixture',
+        'Ds_Signature' => 'fixture',
+        'Ds_SignatureVersion' => 'fixture',
+    ]);
 
-        $this->assertSame(204, $response->getStatusCode());
-    }
+    $response = (new TpvController)->notify($request, $checkout);
 
-    public function test_pay_transition_rejects_positive_checkout_without_billing_data(): void
-    {
-        $checkout = new Checkout(['amount' => 100]);
-        $checkout->setRelation('invoice', null);
+    expect($response->getStatusCode())->toBe(204);
+});
 
-        $this->expectException(ValidationException::class);
+test('pay transition rejects positive checkout without billing data', function (): void {
+    $checkout = new Checkout(['amount' => 100]);
+    $checkout->setRelation('invoice', null);
 
-        /** @var TransitionEvent&MockInterface $event */
-        $event = Mockery::mock(TransitionEvent::class);
+    $this->expectException(ValidationException::class);
 
-        PayCheckoutAction::before($checkout, $event);
-    }
-}
+    /** @var TransitionEvent&MockInterface $event */
+    $event = Mockery::mock(TransitionEvent::class);
+
+    PayCheckoutAction::before($checkout, $event);
+});

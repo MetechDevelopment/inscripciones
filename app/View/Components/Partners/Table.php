@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Components\Partners;
 
+use App\Models\Partner;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\Component;
@@ -11,12 +12,14 @@ use Illuminate\View\Component;
 class Table extends Component
 {
     /**
-     * @var Collection
+     * @var Collection<int, Partner>
      */
-    public $partners;
+    public Collection $partners;
 
     /**
      * Create a new component instance.
+     *
+     * @param  Collection<int, Partner>  $partners
      */
     public function __construct(Collection $partners)
     {
@@ -25,10 +28,8 @@ class Table extends Component
 
     /**
      * Get the view / contents that represent the component.
-     *
-     * @return View|string
      */
-    public function render()
+    public function render(): View
     {
         return view('components.partners.table');
     }

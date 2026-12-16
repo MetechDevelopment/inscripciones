@@ -9,82 +9,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-class UserControllerUpdateTest extends TestCase
+abstract class UserControllerUpdateTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_update_ignores_customer_password_and_deduplicates_user_data(): void
-    {
-        $admin = $this->createAdminWithDomainContext();
-
-        $user = User::factory()->create([
-            'role' => 'customer',
-            'password' => Hash::make('old-password'),
-            'data' => null,
-        ]);
-
-        $response = $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->put(route('users.update', ['user' => $user]), [
-                'name' => 'Nombre Nuevo',
-                'last_name' => 'Apellidos',
-                'email' => 'updated@example.com',
-                'role' => 'customer',
-                'tax_id' => '12345678A',
-                'phone' => '999999999',
-                'company' => 'UE',
-                'position' => 'Manager',
-                'password' => 'new-password',
-                'data' => ['A', 'B', 'A'],
-            ]);
-
-        $response->assertRedirect(route('users.show', ['user' => $user]));
-
-        $user->refresh();
-
-        $this->assertSame('updated@example.com', $user->email);
-        $this->assertSame(['A', 'B'], $user->data);
-        $this->assertTrue(Hash::check('old-password', $user->password));
-        $this->assertFalse(Hash::check('new-password', $user->password));
-    }
-
-    public function test_update_preserves_password_when_not_sent_and_merges_data(): void
-    {
-        $admin = $this->createAdminWithDomainContext();
-
-        $user = User::factory()->create([
-            'role' => 'customer',
-            'password' => Hash::make('initial-password'),
-            'data' => ['vip', 'newsletter'],
-        ]);
-
-        $originalPassword = $user->password;
-
-        $response = $this
-            ->actingAsWebUser($admin)
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->put(route('users.update', ['user' => $user]), [
-                'name' => $user->name,
-                'last_name' => $user->last_name,
-                'email' => $user->email,
-                'role' => 'customer',
-                'tax_id' => $user->tax_id,
-                'phone' => $user->phone,
-                'company' => $user->company,
-                'position' => $user->position,
-                'data' => ['newsletter', 'speaker'],
-            ]);
-
-        $response->assertRedirect(route('users.show', ['user' => $user]));
-
-        $user->refresh();
-
-        $this->assertSame($originalPassword, $user->password);
-        $this->assertSame(['vip', 'newsletter', 'speaker'], $user->data);
-    }
-
-    private function createAdminWithDomainContext(): User
+    protected function createAdminWithDomainContext(): User
     {
         $client = Client::query()->create([
             'name' => 'Unidad Editorial',
@@ -121,3 +50,74 @@ class UserControllerUpdateTest extends TestCase
         return User::query()->findOrFail($admin->id);
     }
 }
+
+pest()->extend(UserControllerUpdateTest::class);
+
+test('update ignores customer password and deduplicates user data', function (): void {
+    $admin = $this->createAdminWithDomainContext();
+
+    $user = User::factory()->create([
+        'role' => 'customer',
+        'password' => Hash::make('old-password'),
+        'data' => null,
+    ]);
+
+    $response = $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->put(route('users.update', ['user' => $user]), [
+            'name' => 'Nombre Nuevo',
+            'last_name' => 'Apellidos',
+            'email' => 'updated@example.com',
+            'role' => 'customer',
+            'tax_id' => '12345678A',
+            'phone' => '999999999',
+            'company' => 'UE',
+            'position' => 'Manager',
+            'password' => 'new-password',
+            'data' => ['A', 'B', 'A'],
+        ]);
+
+    $response->assertRedirect(route('users.show', ['user' => $user]));
+
+    $user->refresh();
+
+    expect($user->email)->toBe('updated@example.com')
+        ->and($user->data)->toBe(['A', 'B'])
+        ->and(Hash::check('old-password', $user->password))->toBeTrue()
+        ->and(Hash::check('new-password', $user->password))->toBeFalse();
+});
+
+test('update preserves password when not sent and merges data', function (): void {
+    $admin = $this->createAdminWithDomainContext();
+
+    $user = User::factory()->create([
+        'role' => 'customer',
+        'password' => Hash::make('initial-password'),
+        'data' => ['vip', 'newsletter'],
+    ]);
+
+    $originalPassword = $user->password;
+
+    $response = $this
+        ->actingAsWebUser($admin)
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->put(route('users.update', ['user' => $user]), [
+            'name' => $user->name,
+            'last_name' => $user->last_name,
+            'email' => $user->email,
+            'role' => 'customer',
+            'tax_id' => $user->tax_id,
+            'phone' => $user->phone,
+            'company' => $user->company,
+            'position' => $user->position,
+            'data' => ['newsletter', 'speaker'],
+        ]);
+
+    $response->assertRedirect(route('users.show', ['user' => $user]));
+
+    $user->refresh();
+
+    expect($user->password)->toBe($originalPassword)
+        ->and($user->data)->toBe(['vip', 'newsletter', 'speaker']);
+});

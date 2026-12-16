@@ -9,11 +9,13 @@ use App\Notifications\CheckoutCreated as CheckoutCreatedNotification;
 use App\Notifications\CheckoutDenied as CheckoutDeniedNotification;
 use App\Notifications\CheckoutPaid as CheckoutPaidNotification;
 use App\Notifications\CheckoutPending as CheckoutPendingNotification;
+use BadMethodCallException;
 use Exception;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,12 +24,14 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 use Omnipay\Common\Exception\InvalidResponseException;
+use Omnipay\Common\Message\RedirectResponseInterface;
+use Omnipay\Common\Message\ResponseInterface;
 use Omnipay\Omnipay;
 use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 
 /**
  * @property string $public_id
- * @property-read Campaign $campaign
+ * @property-read Campaign|null $campaign
  * @property-read User $user
  * @property-read Invoice|null $invoice
  * @property-read Collection<int, Deal> $deals
@@ -45,17 +49,20 @@ use Spatie\Multitenancy\Models\Concerns\UsesTenantConnection;
 ])]
 class Checkout extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
+
     use HasPublicId;
     use Statable;
     use UsesTenantConnection;
 
-    public const PREMIOSMESA_ID = 16;
+    public const int PREMIOSMESA_ID = 16;
 
     protected static function booted(): void
     {
         static::creating(function (Checkout $checkout): void {
-            $checkout->token = $checkout->token ?: Str::random(64);
+            $token = $checkout->token;
+            $checkout->token = in_array($token, [null, false, 0, 0.0, '', '0'], true) ? Str::random(64) : $token;
         });
     }
 
@@ -76,8 +83,10 @@ class Checkout extends Model
 
     /**
      * Get the deal associated with the checkout.
+     *
+     * @return HasMany<Deal, $this>
      */
-    public function deals()
+    public function deals(): HasMany
     {
         return $this->hasMany(Deal::class);
     }
@@ -89,19 +98,21 @@ class Checkout extends Model
 
     /**
      * Get the campaing tha owns the checkout.
+     *
+     * @return Attribute<Campaign|null, never>
      */
     protected function campaign(): Attribute
     {
-        return Attribute::make(get: function (): ?Campaign {
+        return Attribute::get(function (): ?Campaign {
             $product = $this->relationLoaded('products')
                 ? $this->products->first()
                 : $this->products()->first();
 
-            if (! $product && $this->product_id) {
+            if ($product === null && ! in_array($this->product_id, [null, false, 0, 0.0, '', '0'], true)) {
                 $product = Product::query()->whereKey($this->product_id)->first();
             }
 
-            return $product
+            return $product !== null
                 ? Campaign::query()->whereKey($product->campaign_id)->first()
                 : null;
         });
@@ -137,7 +148,7 @@ class Checkout extends Model
         return $this->hasMany(Registration::class);
     }
 
-    public function initialAmount()
+    public function initialAmount(): int|float
     {
         return $this->products->sum('price');
     }
@@ -153,7 +164,7 @@ class Checkout extends Model
         return $amount;
     }
 
-    public function regenerateId()
+    public function regenerateId(): static
     {
         $checkout = $this->replicate();
 
@@ -175,13 +186,13 @@ class Checkout extends Model
         return $checkout;
     }
 
-    public function gateway()
+    public function gateway(): RedirectResponseInterface
     {
         $company = $this->campaign->partner;
 
         $gateway = Omnipay::create('Redsys_Redirect');
 
-        return $gateway->purchase([
+        $response = $gateway->purchase([
             'amount' => $this->amount,
             'currency' => 'EUR',
             'merchantId' => $company->merchant_code,
@@ -195,9 +206,13 @@ class Checkout extends Model
             'description' => sprintf('Evento %s ', $company->name).now()->year,
             'testMode' => config('app.env') === 'local',
         ])->send();
+
+        throw_unless($response instanceof RedirectResponseInterface, InvalidResponseException::class, 'Payment gateway did not return a redirect response.');
+
+        return $response;
     }
 
-    public function gatewayResponse()
+    public function gatewayResponse(): ResponseInterface
     {
         $company = $this->campaign->partner;
 
@@ -231,7 +246,16 @@ class Checkout extends Model
     public function registrationsStatus(string $status): static
     {
         foreach ($this->registrations()->get() as $registration) {
-            $registration->$status();
+            match ($status) {
+                'accept' => $registration->accept(),
+                'invite' => $registration->invite(),
+                'cancel' => $registration->cancel(),
+                'pay' => $registration->pay(),
+                'hang' => $registration->hang(),
+                'deny' => $registration->deny(),
+                'verify' => $registration->verify(),
+                default => throw new BadMethodCallException(sprintf('Unsupported registration transition [%s].', $status)),
+            };
         }
 
         return $this;
@@ -260,7 +284,7 @@ class Checkout extends Model
         $noCumulableDiscountToApply = null;
         foreach ($noCumulables as $discount) {
             if ($discount->applicable($this)) {
-                if ($noCumulableDiscountToApply) {
+                if ($noCumulableDiscountToApply !== null) {
                     if ($discount->amount($this) > $noCumulableDiscountToApply->amount($this)) {
                         $noCumulableDiscountToApply = $discount;
                     }
@@ -270,7 +294,7 @@ class Checkout extends Model
             }
         }
 
-        if ($noCumulableDiscountToApply) {
+        if ($noCumulableDiscountToApply !== null) {
             $noCumulableDiscountToApply->apply($this);
         }
 
@@ -326,6 +350,7 @@ class Checkout extends Model
         $this->user->notify($notification);
     }
 
+    /** @return array{names: array<array-key, string>, counts: array<array-key, int>, prices: array<array-key, int>} */
     public function productsArray(): array
     {
         $names = [];
@@ -345,7 +370,7 @@ class Checkout extends Model
         ];
     }
 
-    public function productQuantity($id)
+    public function productQuantity(int|string $id): int
     {
         if ($id === self::PREMIOSMESA_ID) {
             return 1;

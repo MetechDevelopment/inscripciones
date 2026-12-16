@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Partner;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PartnerController extends Controller
@@ -23,7 +26,7 @@ class PartnerController extends Controller
         return view('partners.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -48,8 +51,8 @@ class PartnerController extends Controller
 
     public function show(Partner $partner): Factory|View
     {
-        $partner = Partner::with(['products' => function ($query): void {
-            $query->withCount(['registrations' => function ($query): void {
+        $partner = Partner::with(['products' => function (HasManyThrough $query): void {
+            $query->withCount(['registrations' => function (Builder $query): void {
                 $query->where('status', '!=', 'cancelled');
                 $query->where('status', '!=', 'denied');
             }]);
@@ -68,7 +71,7 @@ class PartnerController extends Controller
         ]);
     }
 
-    public function update(Request $request, Partner $partner)
+    public function update(Request $request, Partner $partner): RedirectResponse
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -78,7 +81,7 @@ class PartnerController extends Controller
             'corporation' => ['required', 'string', 'max:255'],
         ]);
 
-        if ($request->image) {
+        if ($request->hasFile('image')) {
             $path = $request->file('image')->store('partners', 'public');
         }
 
@@ -98,7 +101,7 @@ class PartnerController extends Controller
         return to_route('partners.show', ['partner' => $partner]);
     }
 
-    public function destroy(Partner $partner)
+    public function destroy(Partner $partner): RedirectResponse
     {
         $partner->delete();
 

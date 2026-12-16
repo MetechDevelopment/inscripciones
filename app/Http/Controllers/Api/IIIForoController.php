@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use DateTimeImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use RuntimeException;
 
 class IIIForoController extends Controller
 {
-    public function streaming(Request $request)
+    /** @return array{now: string, stream: int, lang: mixed, streaming: string}|JsonResponse */
+    public function streaming(Request $request): array|JsonResponse
     {
         $user = auth()->user();
 
@@ -20,7 +24,7 @@ class IIIForoController extends Controller
                 continue;
             }
 
-            if (! in_array($registration->product_id, $products)) {
+            if (! in_array($registration->product_id, $products, true)) {
                 continue;
             }
 
@@ -31,26 +35,32 @@ class IIIForoController extends Controller
             return response()->json(['error' => 'Unauthenticated.'], 401);
         }
 
-        return $this->getStream($request->lang ?: 'es');
+        $lang = $request->input('lang');
+
+        return $this->getStream(in_array($lang, [null, false, 0, 0.0, '', '0', []], true) ? 'es' : $lang);
     }
 
+    /** @return array{now: string, stream: int, lang: mixed, streaming: string} */
     public function streamingNoAuth(Request $request): array
     {
-        return $this->getStream($request->lang ?: 'es');
+        $lang = $request->input('lang');
+
+        return $this->getStream(in_array($lang, [null, false, 0, 0.0, '', '0', []], true) ? 'es' : $lang);
     }
 
-    private function getStream($lang): array
+    /** @return array{now: string, stream: int, lang: mixed, streaming: string} */
+    private function getStream(mixed $lang): array
     {
         $now = gmdate('Y-m-d H:i:s', time());
 
-        if ($now >= gmdate('Y-m-d H:i:s', mktime(6, 0, 0, 6, 9, 2022)) && $now < gmdate('Y-m-d H:i:s', mktime(14, 0, 0, 6, 9, 2022))) {
+        if ($now >= gmdate('Y-m-d H:i:s', (new DateTimeImmutable('2022-06-09 06:00:00'))->getTimestamp()) && $now < gmdate('Y-m-d H:i:s', (new DateTimeImmutable('2022-06-09 14:00:00'))->getTimestamp())) {
             $stream = 2;
             if ($lang === 'en') {
                 $streaming = '<iframe src="https://vimeo.com/event/2175507/embed" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;"></iframe>';
             } else {
                 $streaming = '<iframe src="https://vimeo.com/event/2175476/embed" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;"></iframe>';
             }
-        } elseif ($now < gmdate('Y-m-d H:i:s', mktime(6, 0, 0, 6, 9, 2022))) {
+        } elseif ($now < gmdate('Y-m-d H:i:s', (new DateTimeImmutable('2022-06-09 06:00:00'))->getTimestamp())) {
             $stream = 1;
             if ($lang === 'en') {
                 $streaming = '<iframe src="https://vimeo.com/event/2167476/embed" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;"></iframe>';
@@ -74,7 +84,8 @@ class IIIForoController extends Controller
         ];
     }
 
-    public function registrations()
+    /** @return array<string, array<int, mixed>>|JsonResponse */
+    public function registrations(): array|JsonResponse
     {
         $user = auth()->user();
 
@@ -87,7 +98,7 @@ class IIIForoController extends Controller
                 continue;
             }
 
-            if (! in_array($registration->product_id, $products)) {
+            if (! in_array($registration->product_id, $products, true)) {
                 continue;
             }
 
@@ -102,6 +113,7 @@ class IIIForoController extends Controller
         return $this->getRegistrations($productId);
     }
 
+    /** @return array<string, array<int, mixed>> */
     public function registrationsNoAuth(): array
     {
         $productId = 2;
@@ -116,6 +128,7 @@ class IIIForoController extends Controller
     {
         $url = 'https://foro.expansion.com/api/speakers.json';
         $JSON = file_get_contents($url);
+        throw_if($JSON === false, RuntimeException::class, 'Unable to read the forum speakers feed.');
 
         $speakers = json_decode($JSON, true);
 
@@ -156,6 +169,7 @@ class IIIForoController extends Controller
         return $sortedRegistrations;
     }
 
+    /** @return list<array{name: string, last_name: string, description: string, speaker: bool, online: bool}> */
     private function manualRegistrations(): array
     {
         return [

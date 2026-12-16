@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('number', 36)->nullable();
             $table->string('order')->nullable();
             $table->string('concept')->nullable();
-            $table->datetime('billed_at')->nullable();
+            $table->dateTime('billed_at')->nullable();
             $table->timestamps();
         });
     }

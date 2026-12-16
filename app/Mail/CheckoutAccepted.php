@@ -17,10 +17,7 @@ class CheckoutAccepted extends Mailable implements ShouldQueue
 
     public int $tries = 1;
 
-    /**
-     * @var Checkout
-     */
-    public $checkout;
+    public Checkout $checkout;
 
     /**
      * Create a new message instance.
@@ -32,10 +29,8 @@ class CheckoutAccepted extends Mailable implements ShouldQueue
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): self
     {
         $partner = $this->checkout->campaign->partner;
 
@@ -53,14 +48,17 @@ class CheckoutAccepted extends Mailable implements ShouldQueue
         $fromAddress = $this->checkout->campaign->from_address;
         $fromName = $this->checkout->campaign->from_name;
 
-        return $this->subject('Pago '.$this->checkout->campaign->name)
+        $this->subject('Pago '.$this->checkout->campaign->name)
             ->from($fromAddress, $fromName)
             ->with([
                 'promo' => $promo,
                 'discount' => $discount,
                 'partner' => $partner,
-            ])
-            ->view('emails.'.$folder.'.checkouts.accepted')
-            ->text('emails.'.$folder.'.checkouts.accepted_plain');
+            ]);
+
+        $this->view = 'emails.'.$folder.'.checkouts.accepted';
+        $this->textView = 'emails.'.$folder.'.checkouts.accepted_plain';
+
+        return $this;
     }
 }

@@ -16,47 +16,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-class DealControllerTest extends TestCase
+abstract class DealControllerTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_store_redirects_to_tpv_return_when_discount_leaves_amount_zero(): void
-    {
-        [$checkout, $product, $campaign] = $this->createCheckoutScenario(status: 'new', amount: 120);
-
-        DB::table('discounts')->insert([
-            'code' => 'FULLFREE',
-            'uses' => 0,
-            'discountable_type' => Campaign::class,
-            'discountable_id' => $campaign->id,
-            'value' => 120,
-            'type' => 'fixed',
-            'concept' => null,
-            'automatic' => false,
-            'cumulable' => false,
-            'min_amount' => 0,
-            'min_quantity' => 0,
-            'due_at' => null,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        $response = $this
-            ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
-            ->post(route('deals.store', ['checkout' => $checkout, 't' => $checkout->token]), [
-                'code' => 'FULLFREE',
-            ]);
-
-        $response->assertRedirect(route('tpv.return', ['checkout' => $checkout, 't' => $checkout->token]));
-
-        $checkout->refresh();
-        $this->assertSame(0.0, (float) $checkout->amount);
-    }
 
     /**
      * @return array{0: Checkout, 1: Product, 2: Campaign}
      */
-    private function createCheckoutScenario(string $status, float $amount): array
+    protected function createCheckoutScenario(string $status, float $amount): array
     {
         $client = Client::query()->create([
             'name' => 'Unidad Editorial',
@@ -150,3 +117,37 @@ class DealControllerTest extends TestCase
         return [$checkout, $product, $campaign];
     }
 }
+
+pest()->extend(DealControllerTest::class);
+
+test('store redirects to tpv return when discount leaves amount zero', function (): void {
+    [$checkout, , $campaign] = $this->createCheckoutScenario(status: 'new', amount: 120);
+
+    DB::table('discounts')->insert([
+        'code' => 'FULLFREE',
+        'uses' => 0,
+        'discountable_type' => Campaign::class,
+        'discountable_id' => $campaign->id,
+        'value' => 120,
+        'type' => 'fixed',
+        'concept' => null,
+        'automatic' => false,
+        'cumulable' => false,
+        'min_amount' => 0,
+        'min_quantity' => 0,
+        'due_at' => null,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $response = $this
+        ->withServerVariables(['HTTP_HOST' => 'inscripciones.expansion.com.test'])
+        ->post(route('deals.store', ['checkout' => $checkout, 't' => $checkout->token]), [
+            'code' => 'FULLFREE',
+        ]);
+
+    $response->assertRedirect(route('tpv.return', ['checkout' => $checkout, 't' => $checkout->token]));
+
+    $checkout->refresh();
+    expect((float) $checkout->amount)->toBe(0.0);
+});

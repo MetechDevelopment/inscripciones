@@ -16,10 +16,7 @@ class CheckoutCancelled
     use InteractsWithSockets;
     use SerializesModels;
 
-    /**
-     * @var Checkout
-     */
-    public $checkout;
+    public Checkout $checkout;
 
     /**
      * Create a new event instance.

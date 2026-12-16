@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ImbfController extends Controller
 {
-    public function streaming(Request $request)
+    /** @return array{streaming: string}|JsonResponse */
+    public function streaming(Request $request): array|JsonResponse
     {
         $user = auth()->user();
 
@@ -19,7 +21,7 @@ class ImbfController extends Controller
                 continue;
             }
 
-            if (! in_array($registration->product_id, $products)) {
+            if (! in_array($registration->product_id, $products, true)) {
                 continue;
             }
 
