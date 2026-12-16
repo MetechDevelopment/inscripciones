@@ -95,8 +95,10 @@ class DashboardPurchasesTest extends TestCase
             $this->assertSame(3, $cells->length);
             $this->assertStringNotContainsString('EUR', $cells->item(0)->textContent);
             $this->assertStringContainsString($endDate->translatedFormat('d M Y · H:i'), $cells->item(1)->textContent);
-            $this->assertSame(2, $xpath->query('.//*[@data-flux-link][contains(@class, "no-underline")]', $cells->item(0)->parentNode)->length);
-            $this->assertSame(1, $xpath->query('.//*[@data-flux-link][contains(., "Sin valorar")][contains(@class, "text-xs")]', $cells->item(0)->parentNode)->length);
+            $productUrl = route('products.show', ['product' => $product, 'from' => 'inicio', 'list_page' => 1]);
+            $reviewUrl = route('products.show', ['product' => $product, 'status' => 'new', 'from' => 'inicio', 'list_page' => 1]);
+            $this->assertSame(1, $xpath->query('.//a[@href="'.$productUrl.'"][contains(., "'.$product->name.'")]', $cells->item(0))->length);
+            $this->assertSame(1, $xpath->query('.//a[@href="'.$reviewUrl.'"][contains(., "Sin valorar")]', $cells->item(2))->length);
             $badges = $xpath->query('.//*[@data-flux-badge]', $cells->item(1));
 
             if ($product->is($free)) {
