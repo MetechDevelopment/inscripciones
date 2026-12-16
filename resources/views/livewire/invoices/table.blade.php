@@ -5,11 +5,17 @@
             <flux:radio value="sent" label="Enviadas a facturar ({{ $counts['sent'] }})" />
             <flux:radio value="billed" label="Facturadas ({{ $counts['billed'] }})" />
         </flux:radio.group>
-        @if ($section === 'pending')
-            <div class="flex flex-wrap gap-2">
+    </div>
+
+    @if ($section === 'pending')
+        <div class="flex flex-wrap items-center gap-3">
+            <flux:modal.trigger name="import-invoices">
+                <flux:button type="button" icon="arrow-up-tray">Importar facturas</flux:button>
+            </flux:modal.trigger>
+            <div class="flex flex-wrap items-center gap-3">
                 @if ($batchCount)
                     <flux:modal.trigger name="billing-batch">
-                        <flux:button variant="primary">Generar lote de facturación</flux:button>
+                        <flux:button variant="primary" icon="arrow-down-tray">Generar lote de facturación</flux:button>
                     </flux:modal.trigger>
                     <flux:modal name="billing-batch" class="space-y-4">
                         <flux:heading size="lg">Generar lote de facturación</flux:heading>
@@ -21,13 +27,11 @@
                             <flux:button type="submit" variant="primary">Generar y descargar</flux:button>
                         </form>
                     </flux:modal>
+                    <flux:text size="sm">Todas las cabeceras UE, sin aplicar los filtros de pantalla.</flux:text>
                 @endif
-                <flux:modal.trigger name="import-invoices">
-                    <flux:button type="button" variant="subtle" icon="arrow-up-tray">Importar</flux:button>
-                </flux:modal.trigger>
             </div>
-        @endif
-    </div>
+        </div>
+    @endif
 
     <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-end">
         <flux:input type="search" wire:model.live.debounce.300ms="search" label="Buscar facturas"

@@ -2,27 +2,27 @@
 
 @section('content')
     <section class="space-y-6">
-        <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-            <div class="space-y-2">
-
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
                 <flux:heading size="xl" level="1">Gestión de usuarios</flux:heading>
-                <flux:text>{{ Auth::user()->role === 'financial' ? 'Listado de asistentes.' : 'Listado de asistentes y administradores.' }}</flux:text>
+                @if (Auth::user()->role === 'financial')
+                    <flux:text>Listado de asistentes.</flux:text>
+                @endif
             </div>
 
             @if (Auth::user()->role !== 'financial')
-                <div class="flex flex-wrap gap-2">
-                    @if ($role === 'admin')
-                        <flux:button variant="subtle" href="{{ route('users.index', ['role' => 'customer']) }}">Asistentes</flux:button>
-                    @else
-                        <flux:button variant="subtle" href="{{ route('users.index', ['role' => 'admin']) }}">Administradores</flux:button>
-                    @endif
-
-                    @can('create', \App\Models\User::class)
-                        <flux:button variant="primary" href="{{ route('users.create') }}" icon="plus">Crear usuario</flux:button>
-                    @endcan
-                </div>
+                @can('create', \App\Models\User::class)
+                    <flux:button variant="primary" href="{{ route('users.create') }}" icon="plus">Crear usuario</flux:button>
+                @endcan
             @endif
         </div>
+
+        @if (Auth::user()->role !== 'financial')
+            <flux:navbar aria-label="Tipo de usuario">
+                <flux:navbar.item :href="route('users.index', ['role' => 'customer'])" :current="$role === 'customer'" :aria-current="$role === 'customer' ? 'page' : null">Asistentes</flux:navbar.item>
+                <flux:navbar.item :href="route('users.index', ['role' => 'admin'])" :current="$role === 'admin'" :aria-current="$role === 'admin' ? 'page' : null">Administradores</flux:navbar.item>
+            </flux:navbar>
+        @endif
 
         <flux:card>
             <livewire:users.table :role="$role" />

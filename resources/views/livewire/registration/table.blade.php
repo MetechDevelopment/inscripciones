@@ -1,4 +1,4 @@
-<div class="flex min-h-0 flex-col gap-4" data-registration-table
+<div class="flex min-h-0 flex-col gap-4 lg:[height:var(--registration-table-height)]" data-registration-table
     x-data="{
         height: 'calc(100dvh - 2rem)',
         observer: null,
@@ -20,7 +20,7 @@
             this.observer?.disconnect();
         }
     }"
-    x-bind:style="{ height }"
+    x-bind:style="{ '--registration-table-height': height }"
     x-on:resize.window.debounce.100ms="fit()">
     <div class="shrink-0 space-y-4 bg-white dark:bg-zinc-800">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

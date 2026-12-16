@@ -16,6 +16,8 @@ All notable changes to this project will be documented in this file.
 - Add bulk verification for registrations and campaign-specific transactional email templates.
 
 ### Changed
+- Make dashboard review links and invoice imports easier to spot, show the active user category, remove the duplicate registration creation action, let the registration list scroll with the page on mobile, and separate save and cancel from duplicate and delete in the product and campaign editors.
+- Keep product editing and duplication in the catalogue, simplify the product detail view, and make copyable public identifiers accessible through a visible button.
 - Show the user's given name without surnames beside the avatar in the sidebar and mobile account menu.
 - Require PHP 8.5 and replace the abandoned ticket QR generator with DefectiveCode QR Code, preserving ticket identifiers, colours and sizes.
 - Use public ULIDs in API resources, filters and public web links while retaining internal numeric keys; invalidate previous public links and QR codes by rotating checkout and ticket access credentials.

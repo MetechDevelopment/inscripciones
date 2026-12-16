@@ -2,7 +2,6 @@
 
 @section('content')
     @php
-        $listContext = request()->only('from', 'search', 'campaign', 'list_mode', 'list_page', 'catalog_partner', 'catalog_campaign', 'catalog_page');
         $fromDashboard = request('from') === 'inicio';
         $listUrl = $fromDashboard
             ? route('dashboard', request()->only('search', 'campaign') + ['mode' => request('list_mode'), 'page' => request('list_page', 1)])
@@ -17,16 +16,12 @@
             <flux:breadcrumbs.item :href="$listUrl">{{ $fromDashboard ? 'Inicio' : 'Productos' }}</flux:breadcrumbs.item>
             <flux:breadcrumbs.item>{{ $product->name }}</flux:breadcrumbs.item>
         </flux:breadcrumbs>
-        <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-                <flux:heading size="xl" level="1">{{ $product->name }}</flux:heading>
-                <flux:badge :color="$product->status === 'active' ? 'green' : 'zinc'">{{ $product->status === 'active' ? 'Inscripciones API activas' : 'Inscripciones API desactivadas' }}</flux:badge>
-                <flux:text>{{ $product->campaign->name }} · {{ $product->start_date->format('d/m/Y H:i') }} – {{ $product->end_date->format('d/m/Y H:i') }}</flux:text>
+        <div class="space-y-2">
+            <flux:heading size="xl" level="1" class="wrap-anywhere">{{ $product->name }}</flux:heading>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <flux:text>{{ $product->campaign->name }}</flux:text>
+                <flux:badge size="sm" :color="$product->status === 'active' ? 'green' : 'zinc'">{{ $product->status === 'active' ? 'Inscripciones API activas' : 'Inscripciones API desactivadas' }}</flux:badge>
             </div>
-            @if (Auth::user()->role === 'superadmin')
-                <flux:button :href="route('products.create', ['duplicate' => $product->id])">Duplicar producto</flux:button>
-                <flux:button :href="route('products.edit', ['product' => $product] + $listContext)" icon="pencil-square">Editar producto</flux:button>
-            @endif
         </div>
         @foreach (['success' => 'green', 'danger' => 'red'] as $key => $color)
             @if (session()->has($key))
@@ -47,24 +42,12 @@
             <flux:tab.panel name="details" class="space-y-6">
                 <div class="grid items-start gap-6 lg:grid-cols-3">
                     <flux:card body="inset" variant="soft" class="min-w-0 lg:col-span-2" aria-labelledby="product-details-heading">
-                        <flux:card.header>
+                        <flux:card.header class="flex flex-wrap items-center justify-between gap-3">
                             <flux:card.heading size="lg" level="2" id="product-details-heading">Ficha del producto</flux:card.heading>
-                            <flux:card.subheading>Información general del evento y su campaña.</flux:card.subheading>
+                            <x-public-identifiers :identifiers="['Producto' => $product->public_id, 'Campaña' => $product->campaign->public_id]" />
                         </flux:card.header>
-                        <flux:card.body class="space-y-6">
-                            <div class="flex flex-wrap gap-2">
-                                <flux:badge :icon="$product->mode === 'presencial' ? 'map-pin' : 'computer-desktop'">{{ ucfirst($product->mode) }}</flux:badge>
-                                <flux:badge color="blue" icon="ticket">{{ $product->price > 0 ? number_format($product->price, 2, ',', '.').' EUR' : 'Acceso gratuito' }}</flux:badge>
-                            </div>
-
-                            @if ($product->campaign->image)
-                                <figure class="rounded-xl bg-zinc-50 p-4 dark:bg-zinc-900/50">
-                                    <img src="{{ asset('storage/'.$product->campaign->image) }}" alt="{{ $product->campaign->name }}"
-                                        class="mx-auto max-h-48 w-full object-contain">
-                                </figure>
-                            @endif
-
-                            <dl class="grid gap-5 sm:grid-cols-2">
+                        <flux:card.body class="space-y-5">
+                            <dl class="grid gap-4 sm:grid-cols-3">
                                 <div class="min-w-0 space-y-1">
                                     <dt><flux:text size="sm">Cabecera</flux:text></dt>
                                     <dd><flux:heading class="break-words">{{ $product->campaign->partner->name }}</flux:heading></dd>
@@ -73,9 +56,11 @@
                                     <dt><flux:text size="sm">Campaña</flux:text></dt>
                                     <dd><flux:heading class="break-words">{{ $product->campaign->name }}</flux:heading></dd>
                                 </div>
+                                <div class="min-w-0 space-y-1">
+                                    <dt><flux:text size="sm">Precio</flux:text></dt>
+                                    <dd><flux:heading>{{ $product->price > 0 ? number_format($product->price, 2, ',', '.').' EUR' : 'Acceso gratuito' }}</flux:heading></dd>
+                                </div>
                             </dl>
-
-                            <x-public-identifiers :identifiers="['Producto' => $product->public_id, 'Campaña' => $product->campaign->public_id]" />
 
                             @if ($product->description)
                                 <flux:separator />
@@ -84,13 +69,17 @@
                                     <flux:text class="whitespace-pre-line break-words leading-relaxed">{{ $product->description }}</flux:text>
                                 </div>
                             @endif
+
+                            @if ($product->campaign->image)
+                                <img src="{{ asset('storage/'.$product->campaign->image) }}" alt="{{ $product->campaign->name }}"
+                                    class="max-h-32 max-w-full rounded-lg object-contain">
+                            @endif
                         </flux:card.body>
                     </flux:card>
 
                     <flux:card variant="soft" body="inset" class="min-w-0" aria-labelledby="product-schedule-heading">
                         <flux:card.header>
                             <flux:card.heading size="lg" level="2" id="product-schedule-heading">Cuándo y dónde</flux:card.heading>
-                            <flux:card.subheading>Calendario y lugar de celebración.</flux:card.subheading>
                         </flux:card.header>
                         <flux:card.body>
                             <dl class="space-y-5">
@@ -130,10 +119,7 @@
                 </div>
 
                 <section class="space-y-4" aria-labelledby="product-registration-summary">
-                    <div class="space-y-1">
-                        <flux:heading size="lg" level="2" id="product-registration-summary">Resumen de inscripciones</flux:heading>
-                        <flux:text size="sm">Una vista rápida del estado de las inscripciones.</flux:text>
-                    </div>
+                    <flux:heading size="lg" level="2" id="product-registration-summary">Resumen de inscripciones</flux:heading>
                     <div class="grid gap-4 sm:grid-cols-3">
                         <flux:card size="sm" class="min-w-0">
                             <div class="flex items-center justify-between gap-3">
@@ -141,7 +127,6 @@
                                 <flux:icon.check-circle class="size-5 text-green-600 dark:text-green-400" />
                             </div>
                             <flux:heading size="2xl" class="mt-3 tabular-nums">{{ $product->registrations_paid_count }}</flux:heading>
-                            <flux:text size="sm" class="mt-2">Inscripciones en estado completado.</flux:text>
                         </flux:card>
                         <flux:card size="sm" class="min-w-0">
                             <div class="flex items-center justify-between gap-3">
@@ -149,7 +134,7 @@
                                 <flux:icon.clock class="size-5 text-amber-600 dark:text-amber-400" />
                             </div>
                             <flux:heading size="2xl" class="mt-3 tabular-nums">{{ $product->registrations_pending_count }}</flux:heading>
-                            <flux:text size="sm" class="mt-2">Aceptadas o pendientes de pago.</flux:text>
+                            <flux:text size="sm" class="mt-1">Aceptadas o pendientes de pago</flux:text>
                         </flux:card>
                         <flux:card size="sm" class="min-w-0">
                             <div class="flex items-center justify-between gap-3">
@@ -157,7 +142,7 @@
                                 <flux:icon.users class="size-5 text-blue-600 dark:text-blue-400" />
                             </div>
                             <flux:heading size="2xl" class="mt-3 tabular-nums">{{ $product->registrations_entourage_count }}</flux:heading>
-                            <flux:text size="sm" class="mt-2">Inscripciones completadas y sus acompañantes.</flux:text>
+                            <flux:text size="sm" class="mt-1">Inscripciones completadas y sus acompañantes</flux:text>
                         </flux:card>
                     </div>
                 </section>

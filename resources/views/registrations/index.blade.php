@@ -13,7 +13,7 @@
         </div>
 
         <flux:card>
-            <x-registrations.table :registrations="$registrations" />
+            <x-registrations.table :registrations="$registrations" :show-create-action="false" />
         </flux:card>
     </section>
 @endsection

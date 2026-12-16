@@ -17,15 +17,23 @@
 
                 <x-public-identifiers :identifiers="['Campaña' => $campaign->public_id]" />
 
-                <div class="flex items-center justify-end gap-3">
-                    @if (!$campaign->products()->count())
-                        <flux:modal.trigger name="delete-campaign">
-                            <flux:button type="button" variant="danger">Eliminar</flux:button>
-                        </flux:modal.trigger>
-                    @endif
+                <flux:separator />
 
-                    <flux:button href="{{ route('campaigns.create', ['duplicate' => $campaign->id]) }}">Duplicar</flux:button>
-                    <flux:button type="submit" variant="primary">Guardar</flux:button>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        @if (!$campaign->products()->count())
+                            <flux:modal.trigger name="delete-campaign">
+                                <flux:button type="button" variant="outline" color="red">Eliminar</flux:button>
+                            </flux:modal.trigger>
+                        @endif
+
+                        <flux:button href="{{ route('campaigns.create', ['duplicate' => $campaign->id]) }}">Duplicar</flux:button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <flux:button :href="route('campaigns.index')">Cancelar</flux:button>
+                        <flux:button type="submit" variant="primary">Guardar cambios</flux:button>
+                    </div>
                 </div>
             </form>
         </flux:card>
@@ -68,9 +76,10 @@
                 <flux:heading size="lg">Eliminar campaña</flux:heading>
                 <flux:text>¿Seguro que quieres eliminar la campaña "{{ $campaign->name }}"?</flux:text>
 
-                <form action="{{ route('campaigns.destroy', ['campaign' => $campaign]) }}" method="POST" class="flex justify-end">
+                <form action="{{ route('campaigns.destroy', ['campaign' => $campaign]) }}" method="POST" class="flex flex-wrap justify-end gap-2">
                     @csrf
                     @method('delete')
+                    <flux:modal.close><flux:button type="button">Cancelar</flux:button></flux:modal.close>
                     <flux:button type="submit" variant="danger">Eliminar</flux:button>
                 </form>
             </div>

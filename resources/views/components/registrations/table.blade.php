@@ -1,3 +1,5 @@
+@props(['showCreateAction' => true])
+
 @php
     $claimableProduct = $product ?? $registrations->first()?->product;
 @endphp
@@ -10,9 +12,9 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <flux:button variant="subtle" href="{{ route('registrations.create') }}" icon="plus">
-                Nueva inscripción
-            </flux:button>
+            @if ($showCreateAction)
+                <flux:button href="{{ route('registrations.create') }}" icon="plus">Nueva inscripción</flux:button>
+            @endif
 
             @if ($claimableProduct && !$showProduct && $claimableProduct->registrations->count() > 0)
                 <flux:modal.trigger name="claim-registrations">

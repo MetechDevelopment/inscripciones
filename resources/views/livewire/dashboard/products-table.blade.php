@@ -22,7 +22,7 @@
 
             @if ($search || $campaign)
                 <div class="md:col-span-2">
-                    <flux:button wire:click="clearFilters" variant="ghost" size="sm">Limpiar filtros</flux:button>
+                    <flux:button wire:click="clearFilters" size="sm" icon="x-mark">Limpiar filtros</flux:button>
                 </div>
             @endif
         </div>
@@ -39,7 +39,7 @@
             <flux:table bleed container:class="pb-2" :paginate="$products">
                 <flux:table.columns>
                     <flux:table.column>Producto</flux:table.column>
-                    <flux:table.column>Fecha</flux:table.column>
+                    <flux:table.column>Finaliza</flux:table.column>
                     <flux:table.column>Inscripciones</flux:table.column>
                 </flux:table.columns>
 
@@ -48,7 +48,7 @@
                         <flux:table.row wire:key="dashboard-product-{{ $product->id }}">
                             <flux:table.cell class="align-top">
                                 <div class="max-w-52 space-y-2 whitespace-normal sm:max-w-none">
-                                    <flux:link variant="ghost" :href="route('products.show', ['product' => $product] + $context)">{{ $product->name }}</flux:link>
+                                    <flux:link class="font-medium wrap-anywhere" :href="route('products.show', ['product' => $product] + $context)">{{ $product->name }}</flux:link>
                                     <flux:text size="sm">{{ $product->campaign->name }}</flux:text>
                                     <flux:badge size="sm" :color="$product->status === 'active' ? 'green' : 'zinc'">{{ $product->status === 'active' ? 'Inscripciones API activas' : 'Inscripciones API desactivadas' }}</flux:badge>
                                 </div>
@@ -66,11 +66,13 @@
 
                             <flux:table.cell class="align-top">
                                 <div class="grid gap-2 sm:grid-cols-2">
-                                    <flux:link variant="ghost" class="text-xs" :href="route('products.show', ['product' => $product, 'status' => 'new'] + $context)">Sin valorar: {{ $product->new_registrations_count }}</flux:link>
                                     <flux:text size="sm">Aceptadas: {{ $product->accepted_registrations_count }}</flux:text>
                                     <flux:text size="sm">Pagadas: {{ $product->paid_registrations_count }}</flux:text>
                                     <flux:text size="sm">Sin pagar: {{ $product->pending_registrations_count }}</flux:text>
                                 </div>
+                                <flux:button class="mt-2" size="sm" icon:trailing="arrow-right" :href="route('products.show', ['product' => $product, 'status' => 'new'] + $context)">
+                                    Sin valorar: {{ $product->new_registrations_count }}
+                                </flux:button>
                             </flux:table.cell>
                         </flux:table.row>
                     @endforeach
