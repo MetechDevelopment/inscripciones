@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - Add bulk verification for registrations and campaign-specific transactional email templates.
 
 ### Changed
+- Show the user's given name without surnames beside the avatar in the sidebar and mobile account menu.
 - Require PHP 8.5 and replace the abandoned ticket QR generator with DefectiveCode QR Code, preserving ticket identifiers, colours and sizes.
 - Use public ULIDs in API resources, filters and public web links while retaining internal numeric keys; invalidate previous public links and QR codes by rotating checkout and ticket access credentials.
 - Require checkout credentials throughout billing, discounts and payment, accept only the buyer's billing addresses, and prevent caching or referrer leakage from private links.

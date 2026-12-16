@@ -76,7 +76,7 @@
                     <flux:dropdown position="top" align="start" class="max-lg:hidden">
                         <flux:sidebar.profile
                             avatar="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name . ' ' . Auth::user()->last_name) }}&background=e5e7eb&color=111827"
-                            name="{{ Auth::user()->name }} {{ Auth::user()->last_name }}" />
+                            name="{{ Auth::user()->name }}" />
 
                         <flux:menu>
                             <flux:menu.item icon="building-office-2" disabled>
@@ -108,7 +108,8 @@
 
                     <flux:dropdown position="top" align="start">
                         <flux:profile
-                            avatar="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name . ' ' . Auth::user()->last_name) }}&background=e5e7eb&color=111827" />
+                            avatar="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name . ' ' . Auth::user()->last_name) }}&background=e5e7eb&color=111827"
+                            name="{{ Auth::user()->name }}" />
 
                         <flux:menu>
                             <flux:menu.item icon="building-office-2" disabled>
