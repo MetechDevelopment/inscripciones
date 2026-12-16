@@ -75,6 +75,8 @@
                                 </div>
                             </dl>
 
+                            <x-public-identifiers :identifiers="['Producto' => $product->public_id, 'Campaña' => $product->campaign->public_id]" />
+
                             @if ($product->description)
                                 <flux:separator />
                                 <div class="space-y-2">

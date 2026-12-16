@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Show read-only, copyable public ULIDs in collapsed backoffice detail and edit sections, without adding table columns.
 - Protect API registration with a 15-request-per-minute IP limit and a 15-minute temporary block; limit mail originating from the API to 20 attempts per minute and 100 per hour across tenants, preserving its origin through queued jobs and logging budget warnings and blocks without automatic resends. Administrative imports and other non-API mail do not consume this budget.
 - Allow only one acknowledgement attempt per recipient and event, mentioning only newly requested events; limit verification mail and login codes by recipient and to 10 per IP every 15 minutes while preserving registrations when mail is blocked.
 - Generate independent registration tokens automatically for new and duplicated campaigns, store only their hashes, and let super-admins generate or renew them with one-time secret display. Warn when creating or duplicating products that they use their campaign's token.

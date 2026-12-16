@@ -14,6 +14,8 @@
                 @method('PUT')
                 @csrf
 
+                <x-public-identifiers :identifiers="['Usuario' => $user->public_id]" />
+
                 <div class="grid gap-4 2xl:grid-cols-12">
                     <flux:field class="2xl:col-span-5">
                         <flux:label for="name">Nombre</flux:label>

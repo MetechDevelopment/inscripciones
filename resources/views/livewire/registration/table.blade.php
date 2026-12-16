@@ -263,6 +263,8 @@
                                     </div>
                                 </header>
 
+                                <x-public-identifiers :identifiers="['Inscripción' => $registration->public_id, 'Compra' => $registration->checkout->public_id, 'Usuario' => $registration->user->public_id]" />
+
                                 <section class="space-y-4 rounded-xl bg-zinc-50 p-5 dark:bg-zinc-900/50">
                                     <flux:heading level="3">Datos de contacto</flux:heading>
                                     <dl class="grid gap-4 sm:grid-cols-2">

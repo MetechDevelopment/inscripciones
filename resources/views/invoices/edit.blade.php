@@ -15,6 +15,7 @@
 
         <flux:card class="space-y-4">
             <flux:heading size="lg">Datos de la compra</flux:heading>
+            <x-public-identifiers :identifiers="['Compra' => $invoice->checkout->public_id, 'Dirección de facturación' => $address->public_id]" />
             <p class="mb-1">
                 <strong>Usuario:</strong> {{ $invoice->checkout->user->full_name }}
                 &lt;<a href="mailto:{{ $invoice->checkout->user->email }}">{{ $invoice->checkout->user->email }}</a>&gt;

@@ -15,6 +15,8 @@
 
                 @include('campaigns._fields')
 
+                <x-public-identifiers :identifiers="['Campaña' => $campaign->public_id]" />
+
                 <div class="flex items-center justify-end gap-3">
                     @if (!$campaign->products()->count())
                         <flux:modal.trigger name="delete-campaign">

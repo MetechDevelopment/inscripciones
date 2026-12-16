@@ -37,6 +37,8 @@
             </div>
         </flux:card>
 
+        <x-public-identifiers :identifiers="['Usuario' => $user->public_id]" />
+
         @can('manageTokens', $user)
             <flux:card class="space-y-6">
                 <div class="space-y-2">

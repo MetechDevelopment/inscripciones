@@ -13,6 +13,8 @@
                 @csrf
                 @method('PUT')
 
+                <x-public-identifiers :identifiers="['Inscripción' => $registration->public_id, 'Compra' => $registration->checkout->public_id, 'Usuario' => $registration->user->public_id]" />
+
                 <div class="grid gap-4 xl:grid-cols-2">
                     <flux:field>
                         <flux:label for="product_id">Producto</flux:label>

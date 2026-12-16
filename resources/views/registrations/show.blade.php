@@ -38,5 +38,7 @@
                 </div>
             </div>
         </flux:card>
+
+        <x-public-identifiers :identifiers="['Inscripción' => $registration->public_id, 'Compra' => $registration->checkout->public_id, 'Usuario' => $registration->user->public_id]" />
     </section>
 @endsection
